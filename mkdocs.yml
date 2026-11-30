@@ -89,6 +89,7 @@ nav:
           - Hexagonal design: analysis/05-architecture/hexagonal-design.md
           - Request flow: analysis/05-architecture/request-flow.md
           - Module structure: analysis/05-architecture/module-structure.md
+          - Selecting the outbound adapter: analysis/05-architecture/data-source-selection.md
       - Open questions: analysis/06-open-questions.md
   - Decisions:
       - adr/README.md
@@ -120,6 +121,7 @@ nav:
       - 0026 System boundary: adr/0026-system-boundary.md
       - 0027 HTML rendered on the server: adr/0027-html-rendered-on-the-server.md
       - 0028 Tenant configuration in YAML: adr/0028-tenant-configuration-in-yaml.md
+      - 0029 Routing resources to repositories: adr/0029-route-resources-to-repositories-outside-the-core.md
       - Template: adr/template.md
   - Specifications:
       - 001 Dereference a resource as RDF:

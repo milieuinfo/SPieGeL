@@ -34,3 +34,4 @@ Use [`template.md`](template.md) for new records.
 | [0026](0026-system-boundary.md) | Draw SPieGeL's boundary by what answers requests, what runs in CI, what holds data, and what runs at the consumer | Accepted |
 | [0027](0027-html-rendered-on-the-server.md) | Render HTML on the server, as one more format of the same description, with islands for interaction | Proposed |
 | [0028](0028-tenant-configuration-in-yaml.md) | Configure tenants in YAML, bound by Spring in spiegel-bootstrap | Accepted |
+| [0029](0029-route-resources-to-repositories-outside-the-core.md) | Route each resource to one repository by tenant and URI template, outside the core | Proposed |
