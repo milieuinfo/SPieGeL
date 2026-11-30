@@ -73,7 +73,7 @@ The decisions behind this feature are recorded in the ADRs; this spec states wha
 - [ ] **AC-2.4** Given other resources in the data source link to the subject When the description is returned Then it contains none of their triples: the only triples whose object is the subject are those of the subject's own blank nodes and those of AC-2.5
 - [ ] **AC-2.5** Given a description of `<…/id/organisatie/42>` at `<…/doc/organisatie/42>` When it is returned in any RDF format Then it contains `<…/doc/organisatie/42> foaf:primaryTopic <…/id/organisatie/42>` and `<…/id/organisatie/42> foaf:page <…/doc/organisatie/42>`
 - [ ] **AC-2.6** Given the data source holds no triples with `<…/id/organisatie/999>` as subject When a client requests `GET /doc/organisatie/999` Then the response is `404` with problem type `not-found`
-- [ ] **AC-2.7** Given a resource type is configured with two queries on two different data sources When its description is returned Then it contains the triples of both results, merged into one graph
+- [ ] **AC-2.7** *Deferred by [ADR 0029](../../adr/0029-route-resources-to-repositories-outside-the-core.md).* Given a resource type is configured with two queries on two different data sources When its description is returned Then it contains the triples of both results, merged into one graph
 - [ ] **AC-2.8** Given a request for a host name that is not configured When any path is requested Then the response is `404` with problem type `not-found`
 
 ### Story 3: Choose the format
@@ -244,4 +244,5 @@ None block this feature. The defaults for the blank-node depth (3) and the time-
 - Feature 003: JSON-LD framed with a frozen context per domain, and `application/json`.
 - Feature 004: paged lists of large properties and incoming relations.
 - Feature 005: HTML pages and HTML error pages; HTML becomes the default format.
+- Later: merging the results of queries on several data sources into one description (AC-2.7, deferred by [ADR 0029](../../adr/0029-route-resources-to-repositories-outside-the-core.md)).
 - Phase 2: profiles, several domains, `ns` pages, Skolem IRIs, ELI paths, moved and removed URIs, authentication and access levels.

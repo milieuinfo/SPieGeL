@@ -19,15 +19,16 @@ Forces:
 ## Decision
 
 1. **The route is part of the `Resource`.** `SpResource` gets an opaque route key, which the web adapter fills in from the tenant and the URI template it matched (request flow, step 2). The core passes it on and does not interpret it. It replaces `configid`.
-2. **Each kind of outbound adapter contributes a factory** as a Spring bean, which creates a `ResourceRepository` from that adapter's own configuration type. `spiegel-bootstrap` creates one instance per tenant and URI template from the YAML. The instances are plain objects, not Spring beans.
-3. **One routing `ResourceRepository` selects the instance** by the route key, and is the only `ResourceRepository` bean. It lives in `spiegel-bootstrap`. The core is not changed by the selection: `GetResourceService` keeps one `ResourceRepository`.
-4. **One route leads to exactly one repository.** Within a SPARQL repository each query keeps naming its own data source, so merging several SPARQL sources stays in the SPARQL adapter.
-5. **The routing is validated at start-up.** A URI template without a repository, or a repository that names an unknown data source, stops start-up.
+2. **Each kind of outbound adapter contributes a factory** as a Spring bean, which creates a `ResourceRepository` from that adapter's own configuration type. The YAML declares the repositories by name, each with its kind and its configuration, and `spiegel-bootstrap` creates one instance per configured repository. The instances are plain objects, not Spring beans. The configuration of a tenant and URI template refers to one of them by name; several templates and tenants can refer to the same one.
+3. **One routing `ResourceRepository` selects the instance** that the tenant and URI template refer to, by the route key, and is the only `ResourceRepository` bean. It lives in `spiegel-bootstrap`. The core is not changed by the selection: `GetResourceService` keeps one `ResourceRepository`.
+4. **One route leads to exactly one repository.** All queries of a URI template run on the repository it refers to. Merging the results of several data sources into one description (AC-2.7 of feature 001) is deferred.
+5. **The routing is validated at start-up.** A URI template that refers to no repository, or to one that is not configured, stops start-up.
 
 ## Consequences
 
 - The core and its tests do not change. The router is tested on its own with lambdas as repositories, and the wiring with Spring's application context.
 - A new kind of adapter is a new module with a factory bean; the router and the core do not change.
 - No beans have to be registered dynamically, and the configuration does not refer to bean names.
+- AC-2.7 of feature 001 is deferred. When a description must merge several data sources, either one repository spans them, or the core merges the results of several repositories (approach B of the analysis).
 - A description that combines different *kinds* of adapter, for example a SPARQL source and a search index, is not possible. When it is needed, a selector port in the core replaces the router, and merging moves into the core (approach B of the analysis). That needs a new ADR.
 - `SpResource` changes: the route key replaces `configid`. The web adapter must always fill it in.

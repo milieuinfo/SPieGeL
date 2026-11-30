@@ -25,7 +25,7 @@ The combination of the tenant and the matching URI template decides which `Resou
 ## What is already fixed
 
 - **Mostly one kind of adapter, with several instances.** A relational source such as PostgreSQL is reached through Ontop, which offers a SPARQL endpoint ([ADR 0009](../../adr/0009-ontop-for-relational-sources.md)). Fuseki and Virtuoso speak SPARQL too. A set such as "PostgreSQL, two Virtuoso stores and a Fuseki store" is therefore mostly **several instances of one kind of adapter** (`SparqlEndpointRepository` with a different endpoint and credentials), plus the occasional kind of its own, such as `VirtuosoResourceRepository`. The real question is how to build N instances from the YAML configuration and choose among them; which Java class each one is matters less.
-- **The documents choose a data source per query.** Each query names its data source (FR-DS-01; [request flow](request-flow.md#steps), step 11), and AC-2.7 of [feature 001](../../specs/001-dereference-resource-as-rdf/spec.md) merges the results of two queries on two data sources into one description. The SPARQL adapter selects, runs and merges the queries (steps 10 to 12).
+- **The documents choose a data source per query.** Each query names its data source (FR-DS-01; [request flow](request-flow.md#steps), step 11), and AC-2.7 of [feature 001](../../specs/001-dereference-resource-as-rdf/spec.md) merges the results of two queries on two data sources into one description (deferred by ADR 0029). The SPARQL adapter selects, runs and merges the queries (steps 10 to 12).
 - **Only the web adapter knows the tenant and the URI template.** The core knows no URI templates ([hexagonal design](hexagonal-design.md)), so the result of the match has to reach the outbound side through the `Resource` (`SpResource`). Today the candidates are `resourceType` (experimental) and `configid`, which its Javadoc calls a temporary hack.
 - **Wiring today.** `ApplicationConfig` creates a single `ResourceRepository` bean and `GetResourceService` takes exactly one.
 - **The configuration is bound by `spiegel-bootstrap`** and mapped to the adapters' own configuration types ([ADR 0028](../../adr/0028-tenant-configuration-in-yaml.md)). The number of data sources is known only from the YAML.
@@ -41,7 +41,7 @@ public interface ResourceRepositoryFactory {
 }
 ```
 
-`spiegel-bootstrap` receives every factory as a `List<ResourceRepositoryFactory>`, creates one instance per configured data source or template, and validates the references at start-up. The instances are plain objects, not beans, because their number comes from the YAML. Where the factory interface lives (in an adapter module that the others share, or in bootstrap's own API) follows the [dependency rules](module-structure.md#dependency-rules).
+`spiegel-bootstrap` receives every factory as a `List<ResourceRepositoryFactory>`, creates one instance per configured repository, and validates at start-up that every tenant and URI template refers to one of them by name. The instances are plain objects, not beans, because their number comes from the YAML. Where the factory interface lives (in an adapter module that the others share, or in bootstrap's own API) follows the [dependency rules](module-structure.md#dependency-rules).
 
 ## Approaches
 
@@ -129,7 +129,7 @@ public interface ResourceRepositories {
 
 1. **Build the instances with a factory per kind of adapter** and create them from the YAML in `spiegel-bootstrap`.
 2. **Give the route a proper place in `SpResource`**: an opaque key that the web adapter fills in from the tenant and the URI template, and that the core passes on without interpreting it. It replaces `configid`.
-3. **Route with a composite (A) to one repository per tenant and URI template.** Inside a SPARQL repository each query keeps naming its own data source, so merging several SPARQL sources (AC-2.7) stays in the SPARQL adapter, as the request flow describes. Combining different *kinds* of adapter for one template is not supported until it is needed.
+3. **Route with a composite (A).** Each tenant and URI template refers by name to one of the configured repositories; several can refer to the same one. All queries of a template run on that repository, so merging several data sources into one description (AC-2.7) is deferred. Combining different *kinds* of adapter for one template is not supported until it is needed.
 4. **Move to B** when one description must come from different kinds of adapter. Merging then belongs in the core.
 
 The decision that shapes all of this is **whether a data source is chosen per URI template or per query**. [ADR 0029](../../adr/0029-route-resources-to-repositories-outside-the-core.md) proposes both: per template for the repository, per query for the data source within it.
