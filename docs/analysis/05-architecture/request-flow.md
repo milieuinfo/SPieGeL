@@ -16,7 +16,6 @@ This chapter follows a request through SPieGeL, from arrival to response. It com
 
 ```mermaid
 sequenceDiagram
-    autonumber
     participant C as Client
     participant P as Reverse proxy
     participant W as Web adapter (Spring MVC)
@@ -24,31 +23,34 @@ sequenceDiagram
     participant K as Cache
     participant D as Data source
     C->>P: GET https://{host}/doc/{concept}/{id}
-    Note over P: TLS, HSTS, X-Forwarded-*<br/>flood protection per address
+    Note over P: 0. TLS, HSTS, X-Forwarded-*<br/>flood protection per address
     P->>W: GET /doc/{concept}/{id} (Accept, Accept-Profile)
-    W->>W: match tenant (host name or path variable, per URI template)
-    W->>W: authenticate caller → UserContext (phase 2)
-    W->>W: rate limit per client, tenant and kind (429)
-    W->>W: match URI template → Resource
+    W->>W: 1. receive: request id, timing, log
+    W->>W: 2. match tenant and URI template → Resource
+    W->>W: 3. authenticate caller → UserContext (phase 2)
+    W->>W: 4. rate limit per client, tenant and kind (429)
     alt id template
-        W-->>P: 303 See Other → doc URI
+        W-->>P: 5. 303 See Other → doc URI
         P-->>C: 303
     end
-    W->>W: negotiate media type and profile
-    W->>U: Resource, Profile, UserContext
-    U->>K: lookup (Resource, profile, caller's level)
+    W->>W: 6–7a. negotiate media type, profile and language
+    W->>U: 8. Resource, Profile, UserContext
+    U->>K: 9. lookup (Resource, profile, caller's level)
     alt cache miss
-        U->>D: describe Resource for profile
-        Note over D: adapter chooses the queries<br/>from its configuration, runs and merges them
-        D-->>U: RDF description
-        U->>U: check: empty, moved, removed
-        U->>K: store
+        U->>D: 10–11. describe Resource for profile
+        Note over D: 10. adapter selects the queries from its configuration<br/>11. and runs them
+        D-->>U: 12. merged RDF description
+        U->>U: 12. check: empty, moved, removed
+        U->>K: 13. store
     end
     U-->>W: RDF description or not found
-    W->>W: render (media type, profile, presentation rules)
-    W-->>P: 200 with Vary, Link, Content-Location, ETag, CORS, CSP
+    W->>W: 14. render (media type, profile, presentation rules)
+    W-->>P: 15. 200 with Vary, Link, Content-Location, ETag, CORS, CSP
     P-->>C: 200
+    W->>W: 16. log and measure
 ```
+
+The numbers in the diagram are those of the steps below.
 
 ### Steps
 
@@ -56,17 +58,16 @@ sequenceDiagram
 |---|---|---|---|
 | 0 | **Edge.** The reverse proxy terminates TLS, adds HSTS and passes the original host, scheme and client address in `X-Forwarded-*` headers. SPieGeL trusts those headers only from the proxy's configured addresses. The proxy also sets generic limits (sizes, connections, time-outs) and protects against floods with a generous limit per address. It does not filter on content, answer the `303` or set CORS headers: SPieGeL does ([ADR 0022](../../adr/0022-edge-concerns.md)). | reverse proxy | NFR-OPS-08 |
 | 1 | **Receive.** Assign a request identifier, start timing, and log in a structured format, without personal data from the request (NFR-PRIV-02). | web adapter | NFR-OPS-05, NFR-PRIV-02 |
-| 2 | **Resolve the tenant**, among the tenants that `spiegel-bootstrap` gave the web adapter at start-up. Per tenant and URI template, the configuration says how a request that matches the template also matches the tenant: by host name or by a path variable. A tenant matched by host name is known here; one matched by a path variable is known with the template match of step 4. A request that matches no tenant gets `404`. | web adapter | FR-MT-01, FR-MT-02 |
+| 2 | **Match the tenant and the URI template** in one step, among the tenants that `spiegel-bootstrap` gave the web adapter at start-up. Per tenant and URI template, the configuration says how a request that matches the template also matches the tenant: by host name or by a path variable. Only a request that matches both matches that template for that tenant. When several match, the most specific wins: more literal characters, then more variables. Variables are typed by a pattern, so an invalid value gives `404` (no match) without a query, not an error. No match gives `404`. A value that matches is not checked against a list: the data decides whether the resource exists (step 12), and a negative result is cached per data version ([ADR 0028](../../adr/0028-tenant-configuration-in-yaml.md)). The match leads to a specific configuration within the tenant, and the web adapter creates a `Resource` from it: tenant id, resource type, variable values and resource IRI. The match needs no data, so it comes first, and the steps after it always know the tenant. | web adapter | FR-MT-01, FR-MT-02, FR-URI-01, FR-URI-03 to 05 |
 | 3 | **Identify the caller** *(phase 2)*. A bearer token (OpenID Connect or client credentials) is validated on every request, with no server-side session. A caller without a token is an unauthenticated client and gets the *public* level, the lowest. In phase 1 every caller is one. The web adapter creates a `UserContext` with the caller's username and roles; it does not determine an access level. The level is the highest one granted by the roles, derived in the core or in an outbound adapter ([open question 44](../06-open-questions.md#architecture-and-operations)). | web adapter (Spring Security) | FR-AC-01, FR-AC-02, NFR-OPS-01 |
-| 3a | **Check the rate limit** for this client, tenant and kind of request, through `RateLimitPort`. Over the limit gives `429` with `Retry-After` (step E7). No query has been run yet. A limit per authenticated client can only be applied after step 3. In phase 1 each node counts up to its share of the limit ([ADR 0022](../../adr/0022-edge-concerns.md)). | web adapter → `RateLimitPort` | NFR-OPS-08 |
-| 4 | **Match the URI template.** When several match, the most specific wins: more literal characters, then more variables. Variables are typed by a pattern, so an invalid value gives `404` (no match) without a query, not an error. No match gives `404`. A value that matches is not checked against a list: the data decides whether the resource exists (step 12), and a negative result is cached per data version ([ADR 0028](../../adr/0028-tenant-configuration-in-yaml.md)). The match leads to a specific configuration within the tenant, and the web adapter creates a `Resource` from it: tenant id, resource type, variable values and resource IRI. | web adapter | FR-URI-01, FR-URI-03 to 05 |
+| 4 | **Check the rate limit** for this client, tenant and kind of request, through `RateLimitPort`. Over the limit gives `429` with `Retry-After` (step E7). No query has been run yet. A limit per authenticated client can only be applied after step 3. A request that matched no tenant or template has already had its `404` in step 2; only the proxy's flood protection per address (step 0) counts it. In phase 1 each node counts up to its share of the limit ([ADR 0022](../../adr/0022-edge-concerns.md)). | web adapter → `RateLimitPort` | NFR-OPS-08 |
 | 5 | **`id` → `doc`.** If the template is an `id` template, answer `303 See Other` with the matching `doc` URI in `Location`, for every media type. The data is not consulted, so the redirect reveals nothing about whether the resource exists or is visible. | web adapter | FR-URI-02, NFR-SEC-07 |
 | 6 | **Negotiate the media type.** A format suffix or `_format` overrides `Accept`. Otherwise the client's quality values are weighed against SPieGeL's quality per format; no `Accept`, or only `*/*`, gives HTML. Nothing acceptable gives `406`. | web adapter | FR-CN-01, FR-CN-02, FR-CN-05, FR-CN-08 |
 | 7 | **Negotiate the profile.** `_profile` overrides `Accept-Profile`. If nothing is asked for, or the request cannot be met, the resource type's default profile *for this media type* applies, for example a lighter HTML profile. The response says which profile was used. | web adapter | FR-CN-03 |
 | 7a | **Choose the language** for HTML: `?lang=`, then `Accept-Language`, then the tenant's default, among the languages the tenant offers. It affects rendering only, not the queries or the cache. | web adapter | FR-HTML-12 |
 | 8 | **Call the use case** `GetResourceUseCase` with the `Resource`, the `Profile` and the `UserContext`. | web adapter → core | — |
-| 9 | **Select the queries** on a cache miss (step 10): those configured for the `Resource`'s resource type whose conditions hold for the profile. The core does not know them. | SPARQL adapter, from its configuration | FR-RA-01 to 03 |
-| 10 | **Look up the cache** under the `Resource` (tenant and resource IRI), the profile and the caller's access level (see open question 44). The media type is not part of the key, because the cache holds RDF: a read-only description that every format of the profile is serialised from ([ADR 0020](../../adr/0020-cache-key-and-entity-tag.md)). | core → `CachePort` | NFR-SEC-03, NFR-OPS-03 |
+| 9 | **Look up the cache** under the `Resource` (tenant and resource IRI), the profile and the caller's access level (see open question 44). The media type is not part of the key, because the cache holds RDF: a read-only description that every format of the profile is serialised from ([ADR 0020](../../adr/0020-cache-key-and-entity-tag.md)). | core → `CachePort` | NFR-SEC-03, NFR-OPS-03 |
+| 10 | **Select the queries** on a cache miss: those configured for the `Resource`'s resource type whose conditions hold for the profile. The core does not know them. | SPARQL adapter, from its configuration | FR-RA-01 to 03 |
 | 11 | **Run the queries** on a miss, on each query's named data source, with the credentials for the caller's access level. The resource IRI is bound as a term, not pasted into text. Queries run concurrently, within a bounded pool per data source and with a timeout. | core → `ResourceRepository` (SPARQL adapter) | FR-DS-01, FR-AC-03, NFR-SEC-02, NFR-SEC-04, NFR-OPS-02 |
 | 12 | **Merge and check.** The SPARQL adapter merges the results into one RDF description, with blank nodes to the configured depth and `owl:unionOf` lists expanded for vocabularies. If a query failed or timed out, the request fails (step E2), and nothing is cached. A description that reaches the tenant's ceiling on triples is not a failure: it is served and cached, marked as incomplete in the RDF and in a header (NFR-OPS-09). The core then checks the description. If it is empty, SPieGeL looks for a recorded move or removal of this URI: a move gives `301` to the new URI, a removal gives `410` with its tombstone (FR-URI-08, FR-URI-10, FR-URI-11). Otherwise the result is *not found*: the resource does not exist, or the caller may not see it. Otherwise, add the links between the document and the thing it describes (`foaf:primaryTopic`, `foaf:page`). | SPARQL adapter, then core | FR-RA-01, FR-RA-04, FR-RA-05, FR-URI-06 to 08, FR-URI-10, FR-URI-11, NFR-OPS-09, NFR-SEC-07 |
 | 13 | **Store** a complete description in the cache, under the tenant's current data version, configuration version and SPieGeL version. It stays valid until one of them changes, usually because the loading chain signals a new data version; the tenant's fixed lifetime is only a fallback. | core → `CachePort` | NFR-OPS-03 |
@@ -112,11 +113,11 @@ Every error is an HTML page for a browser and `application/problem+json` for any
 | E4. Pool or queue full for a data source | `503` with `Retry-After` | NFR-OPS-02. Concerns the service as a whole, unlike E7. Problem type `overloaded`. |
 | E5. No acceptable media type | `406` | FR-CN-05. Problem type `not-acceptable`. |
 | E6. Requested profile not available | `200` with the default profile | Allowed by Content Negotiation by Profile. The `Link` header names the profile actually used. |
-| E7. Client over its rate limit | `429` with `Retry-After` | NFR-OPS-08. Checked at step 3a, before any query. Unlike `503`, it concerns one client, not the service. Problem type `rate-limited`. |
+| E7. Client over its rate limit | `429` with `Retry-After` | NFR-OPS-08. Checked at step 4, before any query. Unlike `503`, it concerns one client, not the service. Problem type `rate-limited`. |
 
 ## `/sparql`
 
-1. Steps 1 to 3a as above: receive, resolve the tenant, identify the caller, and check the rate limit, which is stricter for `/sparql` (NFR-OPS-08).
+1. Steps 1 to 4 as above: receive, match the tenant, identify the caller, and check the rate limit, which is stricter for `/sparql` (NFR-OPS-08).
 2. **Read the query** from `query` (GET, or a `POST` form) or from a `POST` body of type `application/sparql-query`. A request without a query gets, by content negotiation, the SPARQL Service Description in an RDF format (FR-META-03), or for a browser the HTML editor opened on the tenant's default query (FR-SPARQL-03, FR-SPARQL-04).
 3. **Check it against the query policy.** `RunSparqlQuery` passes the query to the `QueryInspector`, which parses it with strict SPARQL 1.1 syntax, knowing the tenant's prefixes. An update fails as a parse error. Anything other than `SELECT`, `CONSTRUCT`, `ASK` or `DESCRIBE`, and any `SERVICE`, is rejected with `400`. Graphs are not checked: the store's account for the level decides what is visible. This is defence in depth: read-only access is guaranteed by the store's credentials (NFR-SEC-01). See [ADR 0011](../../adr/0011-query-policy.md). Besides any violations, the inspector returns the **query form**, which the next step needs.
 4. **Negotiate the result format, before the query runs.** `Accept` is weighed against the formats of the query form (FR-SPARQL-02):
@@ -142,7 +143,7 @@ A list follows the same steps as dereferencing: tenant, identity, rate limit, ca
 
 - **Front page** (FR-HTML-02, FR-HTML-09): `GET /` on a tenant's host name. Steps 1 and 2 select the tenant from the host, so every host name, such as `data.imjv.omgeving.vlaanderen.be` or `data.bodemenondergrond.vlaanderen.be`, gets its own front page. The page is built from **discovery blocks**: the tenant's block queries (by default DCAT catalogues with their datasets, SKOS concept schemes, and `rdfs:Class` and `owl:Class`) run like any other configured query, at the *public* access level, bounded, with a timeout, and cached (steps 9 to 13). The template renders the non-empty blocks after an optional configured introduction, example queries and search terms. If one block fails, the page shows the other blocks and says that one could not be loaded. Unlike a resource description, a front page is a list of independent blocks. An unknown host gets `404`, as in step 2.
 - **Portal page** (FR-HTML-08): the front page of the umbrella tenant (`algemeen`) also lists every published domain and links to its front page. The list is discovered from the tenant configuration (all tenants), from the actual publication (a query on the umbrella domain's open data catalogue), or from both, merged with configured entries for domains published elsewhere. Which source is used is [open question 25](../06-open-questions.md#front-end).
-- **Keyword search** (FR-SRCH-01): steps 1 to 3, then two queries through the search port (a count, then a page of results) with the same bounds and timeouts, rendered as a list. Whether it stays is [open question 4](../06-open-questions.md#product-and-scope).
+- **Keyword search** (FR-SRCH-01): steps 1 to 4, then two queries through the search port (a count, then a page of results) with the same bounds and timeouts, rendered as a list. Whether it stays is [open question 4](../06-open-questions.md#product-and-scope).
 
 ## Choices this chapter makes
 

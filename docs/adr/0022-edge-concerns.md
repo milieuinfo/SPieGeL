@@ -26,7 +26,7 @@ In phase 1 every caller is anonymous, and the proxy is the first defence. SPieGe
 4. **The proxy sets generic limits only:** the size of the request, the URL and the headers, connection limits and time-outs. It does not filter on content.
 5. **Rate limiting has two layers, each with its own role:**
     - the **proxy** protects against floods, with a generous limit per client address, well above SPieGeL's own limits;
-    - **SPieGeL** sets the real limits: per client, per tenant and per kind of request, with a stricter limit for `/sparql`, answered with `429`, `Retry-After` and `problem+json` (request flow, step 3a). The limits are tenant configuration, with shared defaults ([ADR 0012](0012-tenant-configuration-as-rdf.md)).
+    - **SPieGeL** sets the real limits: per client, per tenant and per kind of request, with a stricter limit for `/sparql`, answered with `429`, `Retry-After` and `problem+json` (request flow, step 4). The limits are tenant configuration, with shared defaults ([ADR 0012](0012-tenant-configuration-as-rdf.md)).
 6. **A client is identified** by its address as passed on by the proxy, and from phase 2 by its identity once it is authenticated. Counters never reach a log ([ADR 0018](0018-personal-data-in-requests-and-caches.md)).
 7. **SPieGeL counts behind a port, `RateLimitPort`.**
     - The **first adapter**, for phase 1, counts in memory on each node, up to the limit divided by the number of nodes. That number is deployment configuration.

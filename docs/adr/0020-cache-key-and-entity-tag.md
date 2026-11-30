@@ -5,7 +5,7 @@
 
 ## Context
 
-The [request flow](../analysis/05-architecture/request-flow.md) caches the assembled `ResourceDescription`, an RDF graph, under (tenant, resource IRI, profile, access level) in step 10. The media type is not part of the key: a description cached for a Turtle request serves a later JSON-LD or HTML request with the same profile, and only serialisation is repeated. The chapter asks for this choice to be confirmed in an ADR.
+The [request flow](../analysis/05-architecture/request-flow.md) caches the assembled `ResourceDescription`, an RDF graph, under (tenant, resource IRI, profile, access level) in step 9. The media type is not part of the key: a description cached for a Turtle request serves a later JSON-LD or HTML request with the same profile, and only serialisation is repeated. The chapter asks for this choice to be confirmed in an ADR.
 
 The `ETag` is the tenant's data version, combined with the variant: media type, profile and language (NFR-OPS-03). A cached description stays valid until the loading chain signals a new data version.
 
