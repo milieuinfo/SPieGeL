@@ -20,7 +20,7 @@ sequenceDiagram
     participant C as Client
     participant P as Reverse proxy
     participant W as Web adapter (Spring MVC)
-    participant U as DereferenceResource (core)
+    participant U as GetResourceUseCase (core)
     participant K as Cache
     participant D as Data source
     C->>P: GET https://{host}/doc/{concept}/{id}
@@ -64,10 +64,10 @@ sequenceDiagram
 | 6 | **Negotiate the media type.** A format suffix or `_format` overrides `Accept`. Otherwise the client's quality values are weighed against SPieGeL's quality per format; no `Accept`, or only `*/*`, gives HTML. Nothing acceptable gives `406`. | web adapter | FR-CN-01, FR-CN-02, FR-CN-05, FR-CN-08 |
 | 7 | **Negotiate the profile.** `_profile` overrides `Accept-Profile`. If nothing is asked for, or the request cannot be met, the resource type's default profile *for this media type* applies, for example a lighter HTML profile. The response says which profile was used. | web adapter | FR-CN-03 |
 | 7a | **Choose the language** for HTML: `?lang=`, then `Accept-Language`, then the tenant's default, among the languages the tenant offers. It affects rendering only, not the queries or the cache. | web adapter | FR-HTML-12 |
-| 8 | **Call the use case** `DereferenceResource` with the `Resource`, the `Profile` and the `UserContext`. | web adapter → core | — |
+| 8 | **Call the use case** `GetResourceUseCase` with the `Resource`, the `Profile` and the `UserContext`. | web adapter → core | — |
 | 9 | **Select the queries** on a cache miss (step 10): those configured for the `Resource`'s resource type whose conditions hold for the profile. The core does not know them. | SPARQL adapter, from its configuration | FR-RA-01 to 03 |
 | 10 | **Look up the cache** under the `Resource` (tenant and resource IRI), the profile and the caller's access level (see open question 44). The media type is not part of the key, because the cache holds RDF: a read-only description that every format of the profile is serialised from ([ADR 0020](../../adr/0020-cache-key-and-entity-tag.md)). | core → `CachePort` | NFR-SEC-03, NFR-OPS-03 |
-| 11 | **Run the queries** on a miss, on each query's named data source, with the credentials for the caller's access level. The resource IRI is bound as a term, not pasted into text. Queries run concurrently, within a bounded pool per data source and with a timeout. | core → `DataSourcePort` (SPARQL adapter) | FR-DS-01, FR-AC-03, NFR-SEC-02, NFR-SEC-04, NFR-OPS-02 |
+| 11 | **Run the queries** on a miss, on each query's named data source, with the credentials for the caller's access level. The resource IRI is bound as a term, not pasted into text. Queries run concurrently, within a bounded pool per data source and with a timeout. | core → `ResourceRepository` (SPARQL adapter) | FR-DS-01, FR-AC-03, NFR-SEC-02, NFR-SEC-04, NFR-OPS-02 |
 | 12 | **Merge and check.** The SPARQL adapter merges the results into one RDF description, with blank nodes to the configured depth and `owl:unionOf` lists expanded for vocabularies. If a query failed or timed out, the request fails (step E2), and nothing is cached. A description that reaches the tenant's ceiling on triples is not a failure: it is served and cached, marked as incomplete in the RDF and in a header (NFR-OPS-09). The core then checks the description. If it is empty, SPieGeL looks for a recorded move or removal of this URI: a move gives `301` to the new URI, a removal gives `410` with its tombstone (FR-URI-08, FR-URI-10, FR-URI-11). Otherwise the result is *not found*: the resource does not exist, or the caller may not see it. Otherwise, add the links between the document and the thing it describes (`foaf:primaryTopic`, `foaf:page`). | SPARQL adapter, then core | FR-RA-01, FR-RA-04, FR-RA-05, FR-URI-06 to 08, FR-URI-10, FR-URI-11, NFR-OPS-09, NFR-SEC-07 |
 | 13 | **Store** a complete description in the cache, under the tenant's current data version, configuration version and SPieGeL version. It stays valid until one of them changes, usually because the loading chain signals a new data version; the tenant's fixed lifetime is only a fallback. | core → `CachePort` | NFR-OPS-03 |
 | 14 | **Render.** For RDF formats, serialise with Jena RIOT, streaming where possible. For HTML, see [Rendering HTML](#rendering-html). | web adapter | FR-CN-01, FR-HTML-01 |

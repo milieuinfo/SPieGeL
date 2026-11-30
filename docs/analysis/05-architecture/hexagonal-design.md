@@ -45,7 +45,7 @@ flowchart LR
         REN[Rendering: RDF formats, HTML]
     end
     subgraph core [Domain core]
-        UC1([DereferenceResource])
+        UC1([GetResourceUseCase])
         UC2([RunSparqlQuery: guarded pass-through])
         UC3([Search])
         M[Resource · UserContext · Profile · RDF description · AccessLevel · QueryPolicy]
@@ -102,7 +102,7 @@ Tenants, URI templates, resource types, data sources and queries are not part of
 
 Use cases (inbound ports):
 
-- **`DereferenceResource`**: given a `Resource`, a `Profile` and a `UserContext`, return the RDF description, a redirect for a moved resource (`301`), a tombstone (`410`), or "not found".
+- **`GetResourceUseCase`**: given a `Resource`, a `Profile` and a `UserContext`, return the RDF description, a redirect for a moved resource (`301`), a tombstone (`410`), or "not found".
 - **`RunSparqlQuery`**: run a read-only query for a tenant on behalf of a `UserContext`, on the one data source the tenant names for `/sparql`. This is a guarded pass-through rather than domain logic: the core does not interpret the query, but checks it against the `QueryPolicy` through the `QueryInspector` port, and applies the bounded pool, the timeout and the result limit.
 - **`Search`**: keyword search for a tenant on behalf of a `UserContext`.
 
@@ -110,7 +110,7 @@ Outbound ports:
 
 | Port | Adapters |
 |---|---|
-| `DataSourcePort` | Describes a `Resource` for a `Profile` and a caller: SPARQL over HTTP (Jena), for triple stores and for Ontop endpoints over relational sources ([ADR 0009](../../adr/0009-ontop-for-relational-sources.md)). The adapter chooses the queries from its configuration and runs them with the credentials for the caller's level |
+| `ResourceRepository` | Describes a `Resource` for a `Profile` and a caller: SPARQL over HTTP (Jena), for triple stores and for Ontop endpoints over relational sources ([ADR 0009](../../adr/0009-ontop-for-relational-sources.md)). The adapter chooses the queries from its configuration and runs them with the credentials for the caller's level |
 | `QueryInspector` | Checks query text against a `QueryPolicy`: strict SPARQL 1.1 parsing and a walk over the syntax tree, in `spiegel-adapter-out-virtuoso` ([ADR 0011](../../adr/0011-query-policy.md)) |
 | `SearchPort` | The data source's own full-text index through SPARQL, such as `bif:contains` or `ql:contains-word` (FR-SRCH-01) |
 | `CachePort` | In-memory; later a shared cache. The key is built from the `Resource`, the `Profile` and the caller's level (NFR-SEC-03); how the level is known follows open question 44 |
