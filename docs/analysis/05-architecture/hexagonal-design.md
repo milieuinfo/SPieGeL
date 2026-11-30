@@ -91,7 +91,7 @@ The core has a domain model of its own: a set of Java classes used by the inboun
 
 | Concept | Responsibility |
 |---|---|
-| `Resource` | A structured identifier of a resource: the tenant id, the key of the configuration within the tenant that the web adapter found through the URI template (the resource type), the values of the template's variables, and the resource IRI. It holds enough for an outbound adapter to map it back to the specific configuration within the tenant. |
+| `Resource` | A structured identifier of a resource (`SpResource`): `namespace`, `pad` and `localid`, which together identify the resource; `resourceType`, which the web adapter found through the URI template; and the values of the template's variables. It holds enough for an outbound adapter to map it back to the specific configuration within the tenant. |
 | `UserContext` | The username and the roles of an authenticated caller, created by the web adapter with Spring Security. Empty for an unauthenticated caller, who has the *public* level. |
 | `Profile` | A named view of a resource (for example *summary* or *full*), negotiated per Content Negotiation by Profile. |
 | RDF description | The merged RDF result, independent of format. Whether it is Jena's `org.apache.jena.rdf.model.Model`, Jena's `Graph` or `org.apache.commons.rdf.api.Graph` is still to be decided ([ADR 0010](../../adr/0010-jena-graph-types-in-the-core.md), [open question 14](../06-open-questions.md#architecture-and-operations)). |
