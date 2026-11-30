@@ -15,9 +15,8 @@ spiegel/                                       (parent POM, packaging pom)
 │   └── spiegel-adapter-out                    (packaging pom) adapters behind the outbound ports
 │       ├── spiegel-adapter-out-sparqlendpoint ResourceRepository over SPARQL 1.1 using Apache Jena;
 │       │                                      knows the queries per resource type and profile
-│       ├── spiegel-adapter-out-virtuoso       ResourceRepository over SPARQL 1.1 against Virtuoso, using Apache Jena;
-│       │                                      knows the queries per resource type and profile
-│       └── spiegel-adapter-out-elastic        outbound adapter for Elasticsearch
+│       └── spiegel-adapter-out-virtuoso       ResourceRepository over SPARQL 1.1 against Virtuoso, using Apache Jena;
+│                                              knows the queries per resource type and profile
 └── spiegel-bootstrap                          Spring Boot application: tenant configuration (YAML, @ConfigurationProperties),
                                                wiring, caching, health, packaging
 ```
@@ -29,7 +28,59 @@ spiegel-tools                            command-line tools for configuration an
                                          vocabulary extractor, configuration validator
 ```
 
-The package layout per module is listed in [Project modules](project-modules.md).
+## Packages
+
+All packages start with `be.vlaanderen.omgeving.spiegel`, left out below.
+
+### `spiegel-model`
+
+| Package | Contents |
+|---|---|
+| `model` | The domain model |
+| `model.exception` | Exceptions of the domain model |
+
+### `spiegel-application`
+
+| Package | Contents |
+|---|---|
+| `application.port` | The ports |
+| `application.port.in` | Inbound ports (interfaces): the use cases that adapters call |
+| `application.port.out` | Outbound ports: the interfaces the core needs from the outside world, such as data sources |
+| `application.service` | Application services: they implement the use cases and are not exposed outside the hexagon |
+
+### `spiegel-adapter-in-rest`
+
+| Package | Contents |
+|---|---|
+| `adapter.in.rest` | Inbound HTTP adapter (Spring MVC): redirecting, dereferencing, content negotiation, generating views and responses |
+| `adapter.in.rest.controller` | Web controllers that serve the configured REST endpoints through inbound ports |
+| `adapter.in.rest.mapper` | Mappers from the domain model to the REST model |
+| `adapter.in.rest.model` | The REST model |
+| `adapter.in.rest.model.exception` | Exceptions of the REST model |
+| `adapter.in.rest.view` | RDF serialisation with Jena RIOT, HTML templates |
+
+### `spiegel-adapter-out-sparqlendpoint`
+
+`ResourceRepository` over SPARQL 1.1.
+
+| Package | Contents |
+|---|---|
+| `adapter.out.sparqlendpoint` | Generic SPARQL endpoint adapter |
+| `adapter.out.sparqlendpoint.repository` | The SPARQL endpoint's resource repository |
+| `adapter.out.sparqlendpoint.mapper` | Mappers from the adapter's model (Jena) to the domain model |
+
+### `spiegel-adapter-out-virtuoso`
+
+| Package | Contents |
+|---|---|
+| `adapter.out.virtuoso` | Virtuoso-specific adapter |
+| `adapter.out.virtuoso.repository` | Virtuoso's resource repository |
+
+### `spiegel-bootstrap`
+
+| Package | Contents |
+|---|---|
+| (root) | The application class and the configuration classes of the bootstrap |
 
 ## Dependency rules
 
@@ -40,8 +91,7 @@ flowchart BT
     rest[spiegel-adapter-in-rest] --> application
     sparqlendpoint[spiegel-adapter-out-sparqlendpoint] --> application
     virtuoso[spiegel-adapter-out-virtuoso] --> sparqlendpoint
-    elastic[spiegel-adapter-out-elastic] --> application
-    bootstrap[spiegel-bootstrap] --> rest & virtuoso & elastic
+    bootstrap[spiegel-bootstrap] --> rest & virtuoso
 ```
 
 - `spiegel-model` depends on nothing in this project, and only on a minimal set of libraries.
