@@ -5,14 +5,14 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 /**
- * Entry point of SPieGeL. Lives in the root package so that component scanning covers every
- * adapter module.
+ * Entry point of SPieGeL. Lives in the root package so that component scanning covers every adapter
+ * module.
  */
 @SpringBootApplication
 @EnableConfigurationProperties(ApplicationProperties.class)
 public class SpiegelApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(SpiegelApplication.class, args);
-    }
+  public static void main(String[] args) {
+    SpringApplication.run(SpiegelApplication.class, args);
+  }
 }
