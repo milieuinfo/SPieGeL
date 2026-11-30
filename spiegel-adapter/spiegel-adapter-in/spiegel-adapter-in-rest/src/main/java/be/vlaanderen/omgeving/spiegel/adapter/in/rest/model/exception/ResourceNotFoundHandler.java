@@ -6,14 +6,12 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/**
- * Turns {@link ResourceNotFoundException} into a {@code 404} problem response (RFC 9457).
- */
+/** Turns {@link ResourceNotFoundException} into a {@code 404} problem response (RFC 9457). */
 @RestControllerAdvice
 public class ResourceNotFoundHandler {
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ProblemDetail handle(ResourceNotFoundException exception) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
-    }
+  @ExceptionHandler(ResourceNotFoundException.class)
+  public ProblemDetail handle(ResourceNotFoundException exception) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+  }
 }

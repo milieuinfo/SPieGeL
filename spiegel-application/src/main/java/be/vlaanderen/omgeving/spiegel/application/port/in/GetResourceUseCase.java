@@ -8,12 +8,12 @@ import org.apache.commons.rdf.api.Graph;
 
 public interface GetResourceUseCase {
 
-    /**
-     * Returns a description of the resource.
-     *
-     * @param spResource, structured identifier of requested resource
-     * @return the resource description (a rdf model)
-     * @throws ResourceNotFoundException if no resource is known for the SpResource
-     */
-    Graph getResourceDescription(UserContext userContext, SpResource spResource, Profile profile);
+  /**
+   * Returns a description of the resource.
+   *
+   * @param spResource, structured identifier of requested resource
+   * @return the resource description (a rdf model)
+   * @throws ResourceNotFoundException if no resource is known for the SpResource
+   */
+  Graph getResourceDescription(UserContext userContext, SpResource spResource, Profile profile);
 }

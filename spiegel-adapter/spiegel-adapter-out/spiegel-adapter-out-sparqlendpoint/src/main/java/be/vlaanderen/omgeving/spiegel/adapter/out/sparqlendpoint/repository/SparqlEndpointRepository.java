@@ -1,5 +1,7 @@
 package be.vlaanderen.omgeving.spiegel.adapter.out.sparqlendpoint.repository;
 
+import be.vlaanderen.omgeving.spiegel.adapter.out.sparqlendpoint.mapper.JenaModelMapper;
+import be.vlaanderen.omgeving.spiegel.adapter.out.sparqlendpoint.service.QueryCatalog;
 import be.vlaanderen.omgeving.spiegel.application.port.out.ResourceRepository;
 import be.vlaanderen.omgeving.spiegel.model.Profile;
 import be.vlaanderen.omgeving.spiegel.model.SpResource;
@@ -13,7 +15,9 @@ import org.apache.jena.query.QuerySolutionMap;
 import org.apache.jena.query.Syntax;
 import org.apache.jena.rdf.model.Model;
 import org.apache.jena.rdf.model.ModelFactory;
+import org.apache.jena.rdf.model.ResourceFactory;
 import org.apache.jena.sparql.exec.http.QueryExecutionHTTP;
+import org.apache.jena.sparql.exec.http.QueryExecutionHTTPBuilder;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -21,33 +25,33 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Reads resources from a generic SPARQL endpoint using the standard SPARQL 1.1 Protocol
+ * ResourceRepository that reads resources from a generic SPARQL endpoint using the standard SPARQL 1.1 Protocol
  * <p>
  * Todo: Configure this repository instance with the appropriate configuration class(es) during bootstrap.
- * Todo: For a given resource and profile get the query-templates to use (i.e. from its configuration instantiated during bootstrap)..
  */
 public class SparqlEndpointRepository implements ResourceRepository {
 
-    /**
-     * Endpoint that implements the SPARQL 1.1 Query operations of the SPARQL 1.1 protocol
-     *
-     * @see <http://www.w3.org/TR/sparql11-query/>
-     *
-     */
     private URI sparqlQueryEndpoint;
     private HttpClient httpClient;
+    private QueryCatalog sparqlQueryCatalog;
+    private JenaModelMapper mapper = new JenaModelMapper();
 
-    public SparqlEndpointRepository(URI sparqlQueryEndpoint, HttpClient httpClient) {
+    public SparqlEndpointRepository(URI sparqlQueryEndpoint, HttpClient httpClient, QueryCatalog sparqlQueryCatalog) {
         this.sparqlQueryEndpoint = sparqlQueryEndpoint;
         this.httpClient = httpClient;
+        this.sparqlQueryCatalog = sparqlQueryCatalog;
     }
 
     @Override
     public Optional<Graph> findByResource(UserContext userContext, SpResource spResource, Profile profile) {
-        // todo get query-templates based on resource object and profile and configuration
-        // todo resolve query-templates and execute queries
-        // todo map and return the resulting jena model to the commons rdf graph model
-        return Optional.empty();
+        // todo decide about the used template mechanism and where and how they are resolved to actual queries. This is a temporary solution:
+        List<String> queries = sparqlQueryCatalog.lookupQueries(spResource, profile);
+        QuerySolutionMap bindings = new QuerySolutionMap();
+        bindings.add("resource", ResourceFactory.createResource(toUri(spResource)));
+
+        Model model = executeConstructQueries(queries, bindings);
+        Graph graph = mapper.toRdfGraph(model);
+        return graph.size() > 0 ? Optional.of(graph) : Optional.empty();
     }
 
 
@@ -66,7 +70,11 @@ public class SparqlEndpointRepository implements ResourceRepository {
 
         query = buildQuery(query, bindings);
         String sparqlEndpointUrl = sparqlQueryEndpoint.toString();
-        try (QueryExecution queryExecution = QueryExecutionHTTP.service(sparqlEndpointUrl).httpClient(httpClient).query(query).timeout(-1).build()) {
+
+        QueryExecutionHTTPBuilder service = QueryExecutionHTTP.service(sparqlEndpointUrl);
+        if (httpClient != null) {service.httpClient(httpClient);}
+
+        try (QueryExecution queryExecution = service.query(query).timeout(-1).build()) {
 //   TODO   if (modelContentType != null) queryExecution.setModelContentType(modelContentType);
             return queryExecution.execConstruct();
         }
@@ -79,6 +87,11 @@ public class SparqlEndpointRepository implements ResourceRepository {
         ParameterizedSparqlString string = new ParameterizedSparqlString(query.toString(), bindings);
         query = string.asQuery();
         return query;
+    }
+
+    // todo
+    private String toUri(SpResource spResource) {
+        return spResource.namespace() + spResource.pad() + "/" + spResource.localid();
     }
 
 //    protected HttpClient initJavaHttpClient(String user, String password) {
