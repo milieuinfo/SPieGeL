@@ -1,6 +1,19 @@
 spring:
   application:
     name: spiegel
+  mvc:
+    problemdetails:
+      enabled: true
+    contentnegotiation:
+      favor-parameter: true
+      parameter-name: _format
+      media-types:
+        ttl: text/turtle
+        nt: application/n-triples
+        rdf: application/rdf+xml
+        jsonld: application/ld+json
+        rj: application/rdf+json
+        html: text/html
 
 management:
   endpoints:

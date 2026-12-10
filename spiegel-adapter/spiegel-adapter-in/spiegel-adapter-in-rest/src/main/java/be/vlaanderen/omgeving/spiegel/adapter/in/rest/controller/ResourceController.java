@@ -63,8 +63,10 @@ public class ResourceController {
     this.restAdapterConfiguration = restAdapterConfiguration;
   }
 
-  @GetMapping("/{*path}")
-  public ResponseEntity<Resource> get(
+  @GetMapping(
+      path = "/{*path}",
+      produces = {"text/turtle", "application/rdf+xml"})
+  public ResponseEntity<Model> get(
       @PathVariable("path") String path,
       HttpServletRequest request,
       HttpServletResponse response,
@@ -95,10 +97,11 @@ public class ResourceController {
 
     // send requested representation based on content negotiation
     HttpHeaders responseHeaders = new HttpHeaders();
-    return ResponseEntity.ok()
-        .headers(responseHeaders)
-        .contentType(MediaType.parseMediaType("text/turtle"))
-        .body(utf8Resource(writeModel(model, Lang.TURTLE)));
+    //    return ResponseEntity.ok()
+    //        .headers(responseHeaders)
+    //        .contentType(MediaType.parseMediaType("text/turtle"))
+    //        .body(utf8Resource(writeModel(model, Lang.TURTLE)));
+    return ResponseEntity.ok().headers(responseHeaders).body(model);
 
     // todo
     // 0. Before this controller method is entered some http servlet filters will be executed (i.e
