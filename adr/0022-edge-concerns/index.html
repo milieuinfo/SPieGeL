@@ -1432,14 +1432,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../analysis/05-architecture/project-modules/" class="md-nav__link">
+      <a href="../../analysis/05-architecture/data-source-selection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Project modules
+    Selecting the outbound adapter
   
 
     
@@ -1509,6 +1509,8 @@
       
         
           
+        
+      
         
       
         
@@ -2494,6 +2496,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0029-route-resources-to-repositories-outside-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0029 Routing resources to repositories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2872,7 +2902,7 @@
 <li><strong>The proxy sets generic limits only:</strong> the size of the request, the URL and the headers, connection limits and time-outs. It does not filter on content.</li>
 <li><strong>Rate limiting has two layers, each with its own role:</strong><ul>
 <li>the <strong>proxy</strong> protects against floods, with a generous limit per client address, well above SPieGeL's own limits;</li>
-<li><strong>SPieGeL</strong> sets the real limits: per client, per tenant and per kind of request, with a stricter limit for <code>/sparql</code>, answered with <code>429</code>, <code>Retry-After</code> and <code>problem+json</code> (request flow, step 3a). The limits are tenant configuration, with shared defaults (<a href="../0012-tenant-configuration-as-rdf/">ADR 0012</a>).</li>
+<li><strong>SPieGeL</strong> sets the real limits: per client, per tenant and per kind of request, with a stricter limit for <code>/sparql</code>, answered with <code>429</code>, <code>Retry-After</code> and <code>problem+json</code> (request flow, step 4). The limits are tenant configuration, with shared defaults (<a href="../0012-tenant-configuration-as-rdf/">ADR 0012</a>).</li>
 </ul>
 </li>
 <li><strong>A client is identified</strong> by its address as passed on by the proxy, and from phase 2 by its identity once it is authenticated. Counters never reach a log (<a href="../0018-personal-data-in-requests-and-caches/">ADR 0018</a>).</li>

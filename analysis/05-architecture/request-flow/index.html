@@ -1599,14 +1599,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../project-modules/" class="md-nav__link">
+      <a href="../data-source-selection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Project modules
+    Selecting the outbound adapter
   
 
     
@@ -1674,6 +1674,8 @@
       
         
           
+        
+      
         
       
         
@@ -2579,6 +2581,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0029 Routing resources to repositories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -3031,38 +3061,39 @@
 </ol>
 <h2 id="dereferencing-a-resource-id-doc-ns-skolem-iris-and-eli">Dereferencing a resource: <code>/id</code>, <code>/doc</code>, <code>/ns</code>, Skolem IRIs and ELI<a class="headerlink" href="#dereferencing-a-resource-id-doc-ns-skolem-iris-and-eli" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>sequenceDiagram
-    autonumber
     participant C as Client
     participant P as Reverse proxy
     participant W as Web adapter (Spring MVC)
-    participant U as DereferenceResource (core)
+    participant U as GetResourceUseCase (core)
     participant K as Cache
     participant D as Data source
     C-&gt;&gt;P: GET https://{host}/doc/{concept}/{id}
-    Note over P: TLS, HSTS, X-Forwarded-*&lt;br/&gt;flood protection per address
+    Note over P: 0. TLS, HSTS, X-Forwarded-*&lt;br/&gt;flood protection per address
     P-&gt;&gt;W: GET /doc/{concept}/{id} (Accept, Accept-Profile)
-    W-&gt;&gt;W: match tenant (host name or path variable, per URI template)
-    W-&gt;&gt;W: authenticate caller → UserContext (phase 2)
-    W-&gt;&gt;W: rate limit per client, tenant and kind (429)
-    W-&gt;&gt;W: match URI template → Resource
+    W-&gt;&gt;W: 1. receive: request id, timing, log
+    W-&gt;&gt;W: 2. match tenant and URI template → Resource
+    W-&gt;&gt;W: 3. authenticate caller → UserContext (phase 2)
+    W-&gt;&gt;W: 4. rate limit per client, tenant and kind (429)
     alt id template
-        W--&gt;&gt;P: 303 See Other → doc URI
+        W--&gt;&gt;P: 5. 303 See Other → doc URI
         P--&gt;&gt;C: 303
     end
-    W-&gt;&gt;W: negotiate media type and profile
-    W-&gt;&gt;U: Resource, Profile, UserContext
-    U-&gt;&gt;K: lookup (Resource, profile, caller's level)
+    W-&gt;&gt;W: 6–7a. negotiate media type, profile and language
+    W-&gt;&gt;U: 8. Resource, Profile, UserContext
+    U-&gt;&gt;K: 9. lookup (Resource, profile, caller's level)
     alt cache miss
-        U-&gt;&gt;D: describe Resource for profile
-        Note over D: adapter chooses the queries&lt;br/&gt;from its configuration, runs and merges them
-        D--&gt;&gt;U: RDF description
-        U-&gt;&gt;U: check: empty, moved, removed
-        U-&gt;&gt;K: store
+        U-&gt;&gt;D: 10–11. describe Resource for profile
+        Note over D: 10. adapter selects the queries from its configuration&lt;br/&gt;11. and runs them
+        D--&gt;&gt;U: 12. merged RDF description
+        U-&gt;&gt;U: 12. check: empty, moved, removed
+        U-&gt;&gt;K: 13. store
     end
     U--&gt;&gt;W: RDF description or not found
-    W-&gt;&gt;W: render (media type, profile, presentation rules)
-    W--&gt;&gt;P: 200 with Vary, Link, Content-Location, ETag, CORS, CSP
-    P--&gt;&gt;C: 200</code></pre>
+    W-&gt;&gt;W: 14. render (media type, profile, presentation rules)
+    W--&gt;&gt;P: 15. 200 with Vary, Link, Content-Location, ETag, CORS, CSP
+    P--&gt;&gt;C: 200
+    W-&gt;&gt;W: 16. log and measure</code></pre>
+<p>The numbers in the diagram are those of the steps below.</p>
 <h3 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3088,9 +3119,9 @@
 </tr>
 <tr>
 <td>2</td>
-<td><strong>Resolve the tenant</strong>, among the tenants that <code>spiegel-bootstrap</code> gave the web adapter at start-up. Per tenant and URI template, the configuration says how a request that matches the template also matches the tenant: by host name or by a path variable. A tenant matched by host name is known here; one matched by a path variable is known with the template match of step 4. A request that matches no tenant gets <code>404</code>.</td>
+<td><strong>Match the tenant and the URI template</strong> in one step, among the tenants that <code>spiegel-bootstrap</code> gave the web adapter at start-up. Per tenant and URI template, the configuration says how a request that matches the template also matches the tenant: by host name or by a path variable. Only a request that matches both matches that template for that tenant. When several match, the most specific wins: more literal characters, then more variables. Variables are typed by a pattern, so an invalid value gives <code>404</code> (no match) without a query, not an error. No match gives <code>404</code>. A value that matches is not checked against a list: the data decides whether the resource exists (step 12), and a negative result is cached per data version (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>). The match leads to a specific configuration within the tenant, and the web adapter creates a <code>Resource</code> from it: <code>namespace</code>, <code>pad</code>, <code>localid</code>, <code>resourceType</code> and variable values. The match needs no data, so it comes first, and the steps after it always know the tenant.</td>
 <td>web adapter</td>
-<td>FR-MT-01, FR-MT-02</td>
+<td>FR-MT-01, FR-MT-02, FR-URI-01, FR-URI-03 to 05</td>
 </tr>
 <tr>
 <td>3</td>
@@ -3099,16 +3130,10 @@
 <td>FR-AC-01, FR-AC-02, NFR-OPS-01</td>
 </tr>
 <tr>
-<td>3a</td>
-<td><strong>Check the rate limit</strong> for this client, tenant and kind of request, through <code>RateLimitPort</code>. Over the limit gives <code>429</code> with <code>Retry-After</code> (step E7). No query has been run yet. A limit per authenticated client can only be applied after step 3. In phase 1 each node counts up to its share of the limit (<a href="../../../adr/0022-edge-concerns/">ADR 0022</a>).</td>
+<td>4</td>
+<td><strong>Check the rate limit</strong> for this client, tenant and kind of request, through <code>RateLimitPort</code>. Over the limit gives <code>429</code> with <code>Retry-After</code> (step E7). No query has been run yet. A limit per authenticated client can only be applied after step 3. A request that matched no tenant or template has already had its <code>404</code> in step 2; only the proxy's flood protection per address (step 0) counts it. In phase 1 each node counts up to its share of the limit (<a href="../../../adr/0022-edge-concerns/">ADR 0022</a>).</td>
 <td>web adapter → <code>RateLimitPort</code></td>
 <td>NFR-OPS-08</td>
-</tr>
-<tr>
-<td>4</td>
-<td><strong>Match the URI template.</strong> When several match, the most specific wins: more literal characters, then more variables. Variables are typed by a pattern, so an invalid value gives <code>404</code> (no match) without a query, not an error. No match gives <code>404</code>. A value that matches is not checked against a list: the data decides whether the resource exists (step 12), and a negative result is cached per data version (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>). The match leads to a specific configuration within the tenant, and the web adapter creates a <code>Resource</code> from it: tenant id, resource type, variable values and resource IRI.</td>
-<td>web adapter</td>
-<td>FR-URI-01, FR-URI-03 to 05</td>
 </tr>
 <tr>
 <td>5</td>
@@ -3136,26 +3161,26 @@
 </tr>
 <tr>
 <td>8</td>
-<td><strong>Call the use case</strong> <code>DereferenceResource</code> with the <code>Resource</code>, the <code>Profile</code> and the <code>UserContext</code>.</td>
+<td><strong>Call the use case</strong> <code>GetResourceUseCase</code> with the <code>Resource</code>, the <code>Profile</code> and the <code>UserContext</code>.</td>
 <td>web adapter → core</td>
 <td>—</td>
 </tr>
 <tr>
 <td>9</td>
-<td><strong>Select the queries</strong> on a cache miss (step 10): those configured for the <code>Resource</code>'s resource type whose conditions hold for the profile. The core does not know them.</td>
-<td>SPARQL adapter, from its configuration</td>
-<td>FR-RA-01 to 03</td>
-</tr>
-<tr>
-<td>10</td>
-<td><strong>Look up the cache</strong> under the <code>Resource</code> (tenant and resource IRI), the profile and the caller's access level (see open question 44). The media type is not part of the key, because the cache holds RDF: a read-only description that every format of the profile is serialised from (<a href="../../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>).</td>
+<td><strong>Look up the cache</strong> under the <code>Resource</code> (<code>namespace</code>, <code>pad</code> and <code>localid</code>), the profile and the caller's access level (see open question 44). The media type is not part of the key, because the cache holds RDF: a read-only description that every format of the profile is serialised from (<a href="../../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>).</td>
 <td>core → <code>CachePort</code></td>
 <td>NFR-SEC-03, NFR-OPS-03</td>
 </tr>
 <tr>
+<td>10</td>
+<td><strong>Select the queries</strong> on a cache miss: those configured for the <code>Resource</code>'s resource type whose conditions hold for the profile. The core does not know them.</td>
+<td>SPARQL adapter, from its configuration</td>
+<td>FR-RA-01 to 03</td>
+</tr>
+<tr>
 <td>11</td>
-<td><strong>Run the queries</strong> on a miss, on each query's named data source, with the credentials for the caller's access level. The resource IRI is bound as a term, not pasted into text. Queries run concurrently, within a bounded pool per data source and with a timeout.</td>
-<td>core → <code>DataSourcePort</code> (SPARQL adapter)</td>
+<td><strong>Run the queries</strong> on a miss, on the repository that the tenant and URI template refer to (<a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a>), with the credentials for the caller's access level. The resource IRI is bound as a term, not pasted into text. Queries run concurrently, within a bounded pool per data source and with a timeout.</td>
+<td>core → <code>ResourceRepository</code> (SPARQL adapter)</td>
 <td>FR-DS-01, FR-AC-03, NFR-SEC-02, NFR-SEC-04, NFR-OPS-02</td>
 </tr>
 <tr>
@@ -3311,13 +3336,13 @@
 <tr>
 <td>E7. Client over its rate limit</td>
 <td><code>429</code> with <code>Retry-After</code></td>
-<td>NFR-OPS-08. Checked at step 3a, before any query. Unlike <code>503</code>, it concerns one client, not the service. Problem type <code>rate-limited</code>.</td>
+<td>NFR-OPS-08. Checked at step 4, before any query. Unlike <code>503</code>, it concerns one client, not the service. Problem type <code>rate-limited</code>.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="sparql"><code>/sparql</code><a class="headerlink" href="#sparql" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Steps 1 to 3a as above: receive, resolve the tenant, identify the caller, and check the rate limit, which is stricter for <code>/sparql</code> (NFR-OPS-08).</li>
+<li>Steps 1 to 4 as above: receive, match the tenant, identify the caller, and check the rate limit, which is stricter for <code>/sparql</code> (NFR-OPS-08).</li>
 <li><strong>Read the query</strong> from <code>query</code> (GET, or a <code>POST</code> form) or from a <code>POST</code> body of type <code>application/sparql-query</code>. A request without a query gets, by content negotiation, the SPARQL Service Description in an RDF format (FR-META-03), or for a browser the HTML editor opened on the tenant's default query (FR-SPARQL-03, FR-SPARQL-04).</li>
 <li><strong>Check it against the query policy.</strong> <code>RunSparqlQuery</code> passes the query to the <code>QueryInspector</code>, which parses it with strict SPARQL 1.1 syntax, knowing the tenant's prefixes. An update fails as a parse error. Anything other than <code>SELECT</code>, <code>CONSTRUCT</code>, <code>ASK</code> or <code>DESCRIBE</code>, and any <code>SERVICE</code>, is rejected with <code>400</code>. Graphs are not checked: the store's account for the level decides what is visible. This is defence in depth: read-only access is guaranteed by the store's credentials (NFR-SEC-01). See <a href="../../../adr/0011-query-policy/">ADR 0011</a>. Besides any violations, the inspector returns the <strong>query form</strong>, which the next step needs.</li>
 <li>
@@ -3356,7 +3381,7 @@
 <ul>
 <li><strong>Front page</strong> (FR-HTML-02, FR-HTML-09): <code>GET /</code> on a tenant's host name. Steps 1 and 2 select the tenant from the host, so every host name, such as <code>data.imjv.omgeving.vlaanderen.be</code> or <code>data.bodemenondergrond.vlaanderen.be</code>, gets its own front page. The page is built from <strong>discovery blocks</strong>: the tenant's block queries (by default DCAT catalogues with their datasets, SKOS concept schemes, and <code>rdfs:Class</code> and <code>owl:Class</code>) run like any other configured query, at the <em>public</em> access level, bounded, with a timeout, and cached (steps 9 to 13). The template renders the non-empty blocks after an optional configured introduction, example queries and search terms. If one block fails, the page shows the other blocks and says that one could not be loaded. Unlike a resource description, a front page is a list of independent blocks. An unknown host gets <code>404</code>, as in step 2.</li>
 <li><strong>Portal page</strong> (FR-HTML-08): the front page of the umbrella tenant (<code>algemeen</code>) also lists every published domain and links to its front page. The list is discovered from the tenant configuration (all tenants), from the actual publication (a query on the umbrella domain's open data catalogue), or from both, merged with configured entries for domains published elsewhere. Which source is used is <a href="../../06-open-questions/#front-end">open question 25</a>.</li>
-<li><strong>Keyword search</strong> (FR-SRCH-01): steps 1 to 3, then two queries through the search port (a count, then a page of results) with the same bounds and timeouts, rendered as a list. Whether it stays is <a href="../../06-open-questions/#product-and-scope">open question 4</a>.</li>
+<li><strong>Keyword search</strong> (FR-SRCH-01): steps 1 to 4, then two queries through the search port (a count, then a page of results) with the same bounds and timeouts, rendered as a list. Whether it stays is <a href="../../06-open-questions/#product-and-scope">open question 4</a>.</li>
 </ul>
 <h2 id="choices-this-chapter-makes">Choices this chapter makes<a class="headerlink" href="#choices-this-chapter-makes" title="Permanent link">&para;</a></h2>
 <p>These follow from the requirements, but deserve confirmation in an ADR when the code is written:</p>

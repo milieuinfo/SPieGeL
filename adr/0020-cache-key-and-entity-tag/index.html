@@ -1432,14 +1432,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../analysis/05-architecture/project-modules/" class="md-nav__link">
+      <a href="../../analysis/05-architecture/data-source-selection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Project modules
+    Selecting the outbound adapter
   
 
     
@@ -1509,6 +1509,8 @@
       
         
           
+        
+      
         
       
         
@@ -2494,6 +2496,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0029-route-resources-to-repositories-outside-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0029 Routing resources to repositories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2854,7 +2884,7 @@
 <li><strong>Date:</strong> 2026-10-26</li>
 </ul>
 <h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
-<p>The <a href="../../analysis/05-architecture/request-flow/">request flow</a> caches the assembled <code>ResourceDescription</code>, an RDF graph, under (tenant, resource IRI, profile, access level) in step 10. The media type is not part of the key: a description cached for a Turtle request serves a later JSON-LD or HTML request with the same profile, and only serialisation is repeated. The chapter asks for this choice to be confirmed in an ADR.</p>
+<p>The <a href="../../analysis/05-architecture/request-flow/">request flow</a> caches the assembled <code>ResourceDescription</code>, an RDF graph, under (tenant, resource IRI, profile, access level) in step 9. The media type is not part of the key: a description cached for a Turtle request serves a later JSON-LD or HTML request with the same profile, and only serialisation is repeated. The chapter asks for this choice to be confirmed in an ADR.</p>
 <p>The <code>ETag</code> is the tenant's data version, combined with the variant: media type, profile and language (NFR-OPS-03). A cached description stays valid until the loading chain signals a new data version.</p>
 <p>A response, however, depends on more than the data:</p>
 <ul>

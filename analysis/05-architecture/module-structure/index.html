@@ -16,7 +16,7 @@
         <link rel="prev" href="../request-flow/">
       
       
-        <link rel="next" href="../project-modules/">
+        <link rel="next" href="../data-source-selection/">
       
       
         
@@ -1468,6 +1468,89 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Packages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Packages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-application
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-adapter-in-rest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-adapter-in-rest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-adapter-out-sparqlendpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-adapter-out-sparqlendpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-adapter-out-virtuoso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-adapter-out-virtuoso
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-bootstrap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dependency-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1527,14 +1610,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../project-modules/" class="md-nav__link">
+      <a href="../data-source-selection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Project modules
+    Selecting the outbound adapter
   
 
     
@@ -1602,6 +1685,8 @@
       
         
           
+        
+      
         
       
         
@@ -2507,6 +2592,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0029 Routing resources to repositories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2804,6 +2917,89 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Packages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Packages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-application
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-adapter-in-rest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-adapter-in-rest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-adapter-out-sparqlendpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-adapter-out-sparqlendpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-adapter-out-virtuoso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-adapter-out-virtuoso
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spiegel-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        spiegel-bootstrap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dependency-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2886,9 +3082,8 @@
 │   └── spiegel-adapter-out                    (packaging pom) adapters behind the outbound ports
 │       ├── spiegel-adapter-out-sparqlendpoint ResourceRepository over SPARQL 1.1 using Apache Jena;
 │       │                                      knows the queries per resource type and profile
-│       ├── spiegel-adapter-out-virtuoso       ResourceRepository over SPARQL 1.1 against Virtuoso, using Apache Jena;
-│       │                                      knows the queries per resource type and profile
-│       └── spiegel-adapter-out-elastic        outbound adapter for Elasticsearch
+│       └── spiegel-adapter-out-virtuoso       ResourceRepository over SPARQL 1.1 against Virtuoso, using Apache Jena;
+│                                              knows the queries per resource type and profile
 └── spiegel-bootstrap                          Spring Boot application: tenant configuration (YAML, @ConfigurationProperties),
                                                wiring, caching, health, packaging
 </code></pre></div>
@@ -2896,7 +3091,147 @@
 <div class="highlight"><pre><span></span><code>spiegel-tools                            command-line tools for configuration and CI: context generator,
                                          vocabulary extractor, configuration validator
 </code></pre></div>
-<p>The package layout per module is listed in <a href="../project-modules/">Project modules</a>.</p>
+<h2 id="packages">Packages<a class="headerlink" href="#packages" title="Permanent link">&para;</a></h2>
+<p>All packages start with <code>be.vlaanderen.omgeving.spiegel</code>, left out below.</p>
+<h3 id="spiegel-model"><code>spiegel-model</code><a class="headerlink" href="#spiegel-model" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td>The domain model</td>
+</tr>
+<tr>
+<td><code>model.exception</code></td>
+<td>Exceptions of the domain model</td>
+</tr>
+</tbody>
+</table>
+<h3 id="spiegel-application"><code>spiegel-application</code><a class="headerlink" href="#spiegel-application" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>application.port</code></td>
+<td>The ports</td>
+</tr>
+<tr>
+<td><code>application.port.in</code></td>
+<td>Inbound ports (interfaces): the use cases that adapters call</td>
+</tr>
+<tr>
+<td><code>application.port.out</code></td>
+<td>Outbound ports: the interfaces the core needs from the outside world, such as data sources</td>
+</tr>
+<tr>
+<td><code>application.service</code></td>
+<td>Application services: they implement the use cases and are not exposed outside the hexagon</td>
+</tr>
+</tbody>
+</table>
+<h3 id="spiegel-adapter-in-rest"><code>spiegel-adapter-in-rest</code><a class="headerlink" href="#spiegel-adapter-in-rest" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>adapter.in.rest</code></td>
+<td>Inbound HTTP adapter (Spring MVC): redirecting, dereferencing, content negotiation, generating views and responses</td>
+</tr>
+<tr>
+<td><code>adapter.in.rest.controller</code></td>
+<td>Web controllers that serve the configured REST endpoints through inbound ports</td>
+</tr>
+<tr>
+<td><code>adapter.in.rest.mapper</code></td>
+<td>Mappers from the domain model to the REST model</td>
+</tr>
+<tr>
+<td><code>adapter.in.rest.model</code></td>
+<td>The REST model</td>
+</tr>
+<tr>
+<td><code>adapter.in.rest.model.exception</code></td>
+<td>Exceptions of the REST model</td>
+</tr>
+<tr>
+<td><code>adapter.in.rest.view</code></td>
+<td>RDF serialisation with Jena RIOT, HTML templates</td>
+</tr>
+</tbody>
+</table>
+<h3 id="spiegel-adapter-out-sparqlendpoint"><code>spiegel-adapter-out-sparqlendpoint</code><a class="headerlink" href="#spiegel-adapter-out-sparqlendpoint" title="Permanent link">&para;</a></h3>
+<p><code>ResourceRepository</code> over SPARQL 1.1.</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>adapter.out.sparqlendpoint</code></td>
+<td>Generic SPARQL endpoint adapter</td>
+</tr>
+<tr>
+<td><code>adapter.out.sparqlendpoint.repository</code></td>
+<td>The SPARQL endpoint's resource repository</td>
+</tr>
+<tr>
+<td><code>adapter.out.sparqlendpoint.mapper</code></td>
+<td>Mappers from the adapter's model (Jena) to the domain model</td>
+</tr>
+</tbody>
+</table>
+<h3 id="spiegel-adapter-out-virtuoso"><code>spiegel-adapter-out-virtuoso</code><a class="headerlink" href="#spiegel-adapter-out-virtuoso" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>adapter.out.virtuoso</code></td>
+<td>Virtuoso-specific adapter</td>
+</tr>
+<tr>
+<td><code>adapter.out.virtuoso.repository</code></td>
+<td>Virtuoso's resource repository</td>
+</tr>
+</tbody>
+</table>
+<h3 id="spiegel-bootstrap"><code>spiegel-bootstrap</code><a class="headerlink" href="#spiegel-bootstrap" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(root)</td>
+<td>The application class and the configuration classes of the bootstrap</td>
+</tr>
+</tbody>
+</table>
 <h2 id="dependency-rules">Dependency rules<a class="headerlink" href="#dependency-rules" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart BT
     model[spiegel-model]
@@ -2904,8 +3239,7 @@
     rest[spiegel-adapter-in-rest] --&gt; application
     sparqlendpoint[spiegel-adapter-out-sparqlendpoint] --&gt; application
     virtuoso[spiegel-adapter-out-virtuoso] --&gt; sparqlendpoint
-    elastic[spiegel-adapter-out-elastic] --&gt; application
-    bootstrap[spiegel-bootstrap] --&gt; rest &amp; virtuoso &amp; elastic</code></pre>
+    bootstrap[spiegel-bootstrap] --&gt; rest &amp; virtuoso</code></pre>
 <ul>
 <li><code>spiegel-model</code> depends on nothing in this project, and only on a minimal set of libraries.</li>
 <li><code>spiegel-application</code> depends on <code>spiegel-model</code> only. It holds the use cases (<code>port.in</code>), the ports to the outside world (<code>port.out</code>) and the services that implement the use cases. It has no Spring dependency: <code>spiegel-bootstrap</code> creates its services as beans.</li>
@@ -2985,13 +3319,13 @@
         
         
           
-          <a href="../project-modules/" class="md-footer__link md-footer__link--next" aria-label="Next: Project modules">
+          <a href="../data-source-selection/" class="md-footer__link md-footer__link--next" aria-label="Next: Selecting the outbound adapter">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Project modules
+                Selecting the outbound adapter
               </div>
             </div>
             <div class="md-footer__button md-icon">

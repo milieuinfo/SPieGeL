@@ -1538,14 +1538,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../project-modules/" class="md-nav__link">
+      <a href="../data-source-selection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Project modules
+    Selecting the outbound adapter
   
 
     
@@ -1613,6 +1613,8 @@
       
         
           
+        
+      
         
       
         
@@ -2518,6 +2520,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0029 Routing resources to repositories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2932,7 +2962,7 @@
         REN[Rendering: RDF formats, HTML]
     end
     subgraph core [Domain core]
-        UC1([DereferenceResource])
+        UC1([GetResourceUseCase])
         UC2([RunSparqlQuery: guarded pass-through])
         UC3([Search])
         M[Resource · UserContext · Profile · RDF description · AccessLevel · QueryPolicy]
@@ -2977,7 +3007,7 @@
 <tbody>
 <tr>
 <td><code>Resource</code></td>
-<td>A structured identifier of a resource: the tenant id, the key of the configuration within the tenant that the web adapter found through the URI template (the resource type), the values of the template's variables, and the resource IRI. It holds enough for an outbound adapter to map it back to the specific configuration within the tenant.</td>
+<td>A structured identifier of a resource (<code>SpResource</code>): <code>namespace</code>, <code>pad</code> and <code>localid</code>, which together identify the resource; <code>resourceType</code>, which the web adapter found through the URI template; and the values of the template's variables. It holds enough for an outbound adapter to map it back to the specific configuration within the tenant.</td>
 </tr>
 <tr>
 <td><code>UserContext</code></td>
@@ -3004,7 +3034,7 @@
 <p>Tenants, URI templates, resource types, data sources and queries are not part of the domain model. They are configuration of the adapters that use them, bound by <code>spiegel-bootstrap</code> (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>).</p>
 <p>Use cases (inbound ports):</p>
 <ul>
-<li><strong><code>DereferenceResource</code></strong>: given a <code>Resource</code>, a <code>Profile</code> and a <code>UserContext</code>, return the RDF description, a redirect for a moved resource (<code>301</code>), a tombstone (<code>410</code>), or "not found".</li>
+<li><strong><code>GetResourceUseCase</code></strong>: given a <code>Resource</code>, a <code>Profile</code> and a <code>UserContext</code>, return the RDF description, a redirect for a moved resource (<code>301</code>), a tombstone (<code>410</code>), or "not found".</li>
 <li><strong><code>RunSparqlQuery</code></strong>: run a read-only query for a tenant on behalf of a <code>UserContext</code>, on the one data source the tenant names for <code>/sparql</code>. This is a guarded pass-through rather than domain logic: the core does not interpret the query, but checks it against the <code>QueryPolicy</code> through the <code>QueryInspector</code> port, and applies the bounded pool, the timeout and the result limit.</li>
 <li><strong><code>Search</code></strong>: keyword search for a tenant on behalf of a <code>UserContext</code>.</li>
 </ul>
@@ -3018,7 +3048,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>DataSourcePort</code></td>
+<td><code>ResourceRepository</code></td>
 <td>Describes a <code>Resource</code> for a <code>Profile</code> and a caller: SPARQL over HTTP (Jena), for triple stores and for Ontop endpoints over relational sources (<a href="../../../adr/0009-ontop-for-relational-sources/">ADR 0009</a>). The adapter chooses the queries from its configuration and runs them with the credentials for the caller's level</td>
 </tr>
 <tr>

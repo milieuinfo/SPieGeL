@@ -10,31 +10,31 @@
       
       
       
-        <link rel="canonical" href="https://milieuinfo.github.io/SPieGeL/analysis/05-architecture/project-modules/">
+        <link rel="canonical" href="https://milieuinfo.github.io/SPieGeL/adr/0029-route-resources-to-repositories-outside-the-core/">
       
       
-        <link rel="prev" href="../module-structure/">
+        <link rel="prev" href="../0028-tenant-configuration-in-yaml/">
       
       
-        <link rel="next" href="../../06-open-questions/">
+        <link rel="next" href="../template/">
       
       
         
       
       
-      <link rel="icon" href="../../../assets/images/favicon.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>Project modules - SPieGeL</title>
+        <title>0029 Routing resources to repositories - SPieGeL</title>
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#project-modules" class="md-skip">
+        <a href="#0029-route-each-resource-to-one-repository-by-tenant-and-uri-template-outside-the-core" class="md-skip">
           Skip to content
         </a>
       
@@ -94,7 +94,7 @@
 
 <header class="md-header md-header--shadow" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../.." title="SPieGeL" class="md-header__button md-logo" aria-label="SPieGeL" data-md-component="logo">
+    <a href="../.." title="SPieGeL" class="md-header__button md-logo" aria-label="SPieGeL" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Project modules
+              0029 Routing resources to repositories
             
           </span>
         </div>
@@ -230,7 +230,7 @@
 
 <nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../.." title="SPieGeL" class="md-nav__button md-logo" aria-label="SPieGeL" data-md-component="logo">
+    <a href="../.." title="SPieGeL" class="md-nav__button md-logo" aria-label="SPieGeL" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -260,7 +260,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../.." class="md-nav__link">
+      <a href="../.." class="md-nav__link">
         
   
   
@@ -287,7 +287,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../hexagonal-architecture/" class="md-nav__link">
+      <a href="../../hexagonal-architecture/" class="md-nav__link">
         
   
   
@@ -311,8 +311,6 @@
       
   
   
-    
-  
   
   
     
@@ -343,15 +341,15 @@
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../" class="md-nav__link ">
+            <a href="../../analysis/" class="md-nav__link ">
               
   
   
@@ -375,7 +373,7 @@
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
@@ -452,7 +450,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../01-context/background/" class="md-nav__link">
+      <a href="../../analysis/01-context/background/" class="md-nav__link">
         
   
   
@@ -480,7 +478,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../01-context/scope/" class="md-nav__link">
+      <a href="../../analysis/01-context/scope/" class="md-nav__link">
         
   
   
@@ -508,7 +506,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../01-context/glossary/" class="md-nav__link">
+      <a href="../../analysis/01-context/glossary/" class="md-nav__link">
         
   
   
@@ -609,7 +607,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../02-current-platform/functional-overview/" class="md-nav__link">
+      <a href="../../analysis/02-current-platform/functional-overview/" class="md-nav__link">
         
   
   
@@ -637,7 +635,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../02-current-platform/data-domains/" class="md-nav__link">
+      <a href="../../analysis/02-current-platform/data-domains/" class="md-nav__link">
         
   
   
@@ -665,7 +663,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../02-current-platform/uri-patterns/" class="md-nav__link">
+      <a href="../../analysis/02-current-platform/uri-patterns/" class="md-nav__link">
         
   
   
@@ -693,7 +691,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../02-current-platform/request-flows/" class="md-nav__link">
+      <a href="../../analysis/02-current-platform/request-flows/" class="md-nav__link">
         
   
   
@@ -721,7 +719,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../02-current-platform/query-catalogue/" class="md-nav__link">
+      <a href="../../analysis/02-current-platform/query-catalogue/" class="md-nav__link">
         
   
   
@@ -749,7 +747,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../02-current-platform/client-components/" class="md-nav__link">
+      <a href="../../analysis/02-current-platform/client-components/" class="md-nav__link">
         
   
   
@@ -777,7 +775,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../02-current-platform/html-rendering/" class="md-nav__link">
+      <a href="../../analysis/02-current-platform/html-rendering/" class="md-nav__link">
         
   
   
@@ -876,7 +874,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../03-requirements/functional/" class="md-nav__link">
+      <a href="../../analysis/03-requirements/functional/" class="md-nav__link">
         
   
   
@@ -904,7 +902,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../03-requirements/non-functional/" class="md-nav__link">
+      <a href="../../analysis/03-requirements/non-functional/" class="md-nav__link">
         
   
   
@@ -932,7 +930,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../03-requirements/standards/" class="md-nav__link">
+      <a href="../../analysis/03-requirements/standards/" class="md-nav__link">
         
   
   
@@ -960,7 +958,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../03-requirements/traceability/" class="md-nav__link">
+      <a href="../../analysis/03-requirements/traceability/" class="md-nav__link">
         
   
   
@@ -988,7 +986,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../03-requirements/performance/" class="md-nav__link">
+      <a href="../../analysis/03-requirements/performance/" class="md-nav__link">
         
   
   
@@ -1016,7 +1014,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../03-requirements/design-system/" class="md-nav__link">
+      <a href="../../analysis/03-requirements/design-system/" class="md-nav__link">
         
   
   
@@ -1115,7 +1113,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../04-landscape/comparison/" class="md-nav__link">
+      <a href="../../analysis/04-landscape/comparison/" class="md-nav__link">
         
   
   
@@ -1143,7 +1141,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../04-landscape/lodview-code-review/" class="md-nav__link">
+      <a href="../../analysis/04-landscape/lodview-code-review/" class="md-nav__link">
         
   
   
@@ -1171,7 +1169,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../04-landscape/trifid-code-review/" class="md-nav__link">
+      <a href="../../analysis/04-landscape/trifid-code-review/" class="md-nav__link">
         
   
   
@@ -1199,7 +1197,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../04-landscape/prez-code-review/" class="md-nav__link">
+      <a href="../../analysis/04-landscape/prez-code-review/" class="md-nav__link">
         
   
   
@@ -1227,7 +1225,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../04-landscape/elda-code-review/" class="md-nav__link">
+      <a href="../../analysis/04-landscape/elda-code-review/" class="md-nav__link">
         
   
   
@@ -1255,7 +1253,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../04-landscape/uniprot-reference/" class="md-nav__link">
+      <a href="../../analysis/04-landscape/uniprot-reference/" class="md-nav__link">
         
   
   
@@ -1288,10 +1286,8 @@
                 
   
   
-    
   
   
-  
     
     
       
@@ -1309,11 +1305,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
         
           
           <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
@@ -1334,7 +1330,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="true">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_3_6">
             <span class="md-nav__icon md-icon"></span>
             
@@ -1352,7 +1348,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../hexagonal-design/" class="md-nav__link">
+      <a href="../../analysis/05-architecture/hexagonal-design/" class="md-nav__link">
         
   
   
@@ -1380,7 +1376,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../request-flow/" class="md-nav__link">
+      <a href="../../analysis/05-architecture/request-flow/" class="md-nav__link">
         
   
   
@@ -1408,7 +1404,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../module-structure/" class="md-nav__link">
+      <a href="../../analysis/05-architecture/module-structure/" class="md-nav__link">
         
   
   
@@ -1416,6 +1412,990 @@
     
   
     Module structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/05-architecture/data-source-selection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Selecting the outbound adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../analysis/06-open-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0001-record-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0001 Record architecture decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0002-documentation-as-markdown-with-mkdocs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0002 Documentation with MkDocs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0003-build-with-jenkins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 Build with Jenkins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0004-technology-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0004 Technology baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0005-flux-design-system-for-html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0005 Flux design system for HTML
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0006-resources-and-event-streams/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0006 Resources and event streams
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0007-uri-as-shared-identifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007 URI as shared identifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0008-neo4j-not-a-data-source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0008 Neo4j not a data source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0009-ontop-for-relational-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0009 Ontop for relational sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0010-jena-graph-types-in-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0010 Jena graph types in the core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0011-query-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0011 Query policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0012-tenant-configuration-as-rdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0012 Tenant configuration as RDF
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0013-tenant-configuration-delivery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0013 Tenant configuration delivery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0014-placement-of-linked-data-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0014 Placement of Linked Data components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0015-paged-lists-as-resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0015 Paged lists as resources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0016-problem-details-for-errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0016 Problem details for errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0017-framed-json-ld-with-a-frozen-context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0017 Framed JSON-LD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0018-personal-data-in-requests-and-caches/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0018 Personal data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0019-findability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0019 Findability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0020-cache-key-and-entity-tag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0020 Cache key and entity tag
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0021-labels-of-external-vocabularies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0021 Labels of external vocabularies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0022-edge-concerns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0022 Edge concerns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0023-event-stream-discovery-and-versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0023 Event stream discovery and versions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0024-json-ld-from-sparql-construct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0024 JSON-LD from SPARQL CONSTRUCT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0025-federated-query-in-the-portal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0025 Federated query in the portal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0026-system-boundary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0026 System boundary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0027-html-rendered-on-the-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0027 HTML rendered on the server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0028-tenant-configuration-in-yaml/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0028 Tenant configuration in YAML
   
 
     
@@ -1452,7 +2432,7 @@
   <span class="md-ellipsis">
     
   
-    Project modules
+    0029 Routing resources to repositories
   
 
     
@@ -1470,7 +2450,7 @@
   <span class="md-ellipsis">
     
   
-    Project modules
+    0029 Routing resources to repositories
   
 
     
@@ -1496,10 +2476,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#maven-modules" class="md-nav__link">
+  <a href="#context" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Maven modules
+        Context
       
     </span>
   </a>
@@ -1507,85 +2487,24 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#packages" class="md-nav__link">
+  <a href="#decision" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Packages
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Packages">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#model" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Model
+        Decision
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#application" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Application
+        Consequences
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#adapter-in-rest" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Adapter in: Rest
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#adapter-out-sparqlendpoint-resourcerepository-over-sparql-11" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Adapter out: Sparqlendpoint (ResourceRepository over SPARQL 1.1)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#adapter-out-virtuoso" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Adapter out: Virtuoso
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bootstrap" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Bootstrap
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1598,14 +2517,6 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
               
                 
   
@@ -1613,951 +2524,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../06-open-questions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Open questions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="../../../adr/" class="md-nav__link ">
-              
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Decisions
-  
-
-    
-  </span>
-  
-  
-
-            </a>
-            
-              
-              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Decisions
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0001-record-architecture-decisions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0001 Record architecture decisions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0002-documentation-as-markdown-with-mkdocs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0002 Documentation with MkDocs
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0003-build-with-jenkins/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0003 Build with Jenkins
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0004-technology-baseline/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0004 Technology baseline
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0005-flux-design-system-for-html/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0005 Flux design system for HTML
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0006-resources-and-event-streams/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0006 Resources and event streams
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0007-uri-as-shared-identifier/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0007 URI as shared identifier
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0008-neo4j-not-a-data-source/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0008 Neo4j not a data source
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0009-ontop-for-relational-sources/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0009 Ontop for relational sources
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0010-jena-graph-types-in-the-core/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0010 Jena graph types in the core
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0011-query-policy/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0011 Query policy
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0012-tenant-configuration-as-rdf/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0012 Tenant configuration as RDF
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0013-tenant-configuration-delivery/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0013 Tenant configuration delivery
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0014-placement-of-linked-data-components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0014 Placement of Linked Data components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0015-paged-lists-as-resources/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0015 Paged lists as resources
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0016-problem-details-for-errors/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0016 Problem details for errors
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0017-framed-json-ld-with-a-frozen-context/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0017 Framed JSON-LD
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0018-personal-data-in-requests-and-caches/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0018 Personal data
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0019-findability/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0019 Findability
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0020-cache-key-and-entity-tag/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0020 Cache key and entity tag
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0021-labels-of-external-vocabularies/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0021 Labels of external vocabularies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0022-edge-concerns/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0022 Edge concerns
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0023-event-stream-discovery-and-versions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0023 Event stream discovery and versions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0024-json-ld-from-sparql-construct/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0024 JSON-LD from SPARQL CONSTRUCT
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0025-federated-query-in-the-portal/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0025 Federated query in the portal
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0026-system-boundary/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0026 System boundary
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0027-html-rendered-on-the-server/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0027 HTML rendered on the server
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/0028-tenant-configuration-in-yaml/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    0028 Tenant configuration in YAML
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../adr/template/" class="md-nav__link">
+      <a href="../template/" class="md-nav__link">
         
   
   
@@ -2707,7 +2674,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/spec/" class="md-nav__link">
+      <a href="../../specs/001-dereference-resource-as-rdf/spec/" class="md-nav__link">
         
   
   
@@ -2735,7 +2702,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
+      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
         
   
   
@@ -2763,7 +2730,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/contracts/api/" class="md-nav__link">
+      <a href="../../specs/001-dereference-resource-as-rdf/contracts/api/" class="md-nav__link">
         
   
   
@@ -2791,7 +2758,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/spring-content-negotiation/" class="md-nav__link">
+      <a href="../../specs/001-dereference-resource-as-rdf/spring-content-negotiation/" class="md-nav__link">
         
   
   
@@ -2854,10 +2821,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#maven-modules" class="md-nav__link">
+  <a href="#context" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Maven modules
+        Context
       
     </span>
   </a>
@@ -2865,85 +2832,24 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#packages" class="md-nav__link">
+  <a href="#decision" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Packages
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Packages">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#model" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Model
+        Decision
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#application" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Application
+        Consequences
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#adapter-in-rest" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Adapter in: Rest
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#adapter-out-sparqlendpoint-resourcerepository-over-sparql-11" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Adapter out: Sparqlendpoint (ResourceRepository over SPARQL 1.1)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#adapter-out-virtuoso" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Adapter out: Virtuoso
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bootstrap" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Bootstrap
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2964,7 +2870,7 @@
 
 
   
-    <a href="https://github.com/milieuinfo/SPieGeL/edit/main/docs/analysis/05-architecture/project-modules.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+    <a href="https://github.com/milieuinfo/SPieGeL/edit/main/docs/adr/0029-route-resources-to-repositories-outside-the-core.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
     </a>
@@ -2972,62 +2878,38 @@
   
 
 
-<h1 id="project-modules">Project modules<a class="headerlink" href="#project-modules" title="Permanent link">&para;</a></h1>
-<p>The Maven modules and the packages in each. See <a href="../module-structure/">Module structure</a> for the dependency rules.</p>
-<h2 id="maven-modules">Maven modules<a class="headerlink" href="#maven-modules" title="Permanent link">&para;</a></h2>
+<h1 id="0029-route-each-resource-to-one-repository-by-tenant-and-uri-template-outside-the-core">0029. Route each resource to one repository by tenant and URI template, outside the core<a class="headerlink" href="#0029-route-each-resource-to-one-repository-by-tenant-and-uri-template-outside-the-core" title="Permanent link">&para;</a></h1>
 <ul>
-<li>spiegel-model</li>
-<li>spiegel-application</li>
-<li>spiegel-bootstrap</li>
-<li>spiegel-adapter</li>
-<li>spiegel-adapter-in<ul>
-<li>spiegel-adapter-in-rest</li>
+<li><strong>Status:</strong> Proposed</li>
+<li><strong>Date:</strong> 2026-11-30</li>
 </ul>
-</li>
-<li>spiegel-adapter-out<ul>
-<li>spiegel-adapter-out-sparqlendpoint</li>
-<li>spiegel-adapter-out-virtuoso</li>
-<li>spiegel-adapter-out-elastic</li>
-<li>...</li>
-</ul>
-</li>
-</ul>
-<h2 id="packages">Packages<a class="headerlink" href="#packages" title="Permanent link">&para;</a></h2>
-<h3 id="model">Model<a class="headerlink" href="#model" title="Permanent link">&para;</a></h3>
+<h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
+<p>Several outbound adapters can be configured at start-up, all implementing the same outbound port, <code>ResourceRepository</code>. The combination of the tenant and the matching URI template decides which one describes a resource (<a href="../../specs/001-dereference-resource-as-rdf/adapter-selection-logic/">adapter selection logic</a>). The approaches are compared in <a href="../../analysis/05-architecture/data-source-selection/">Selecting the outbound adapter</a>.</p>
+<p>Forces:</p>
 <ul>
-<li>be.vlaanderen.omgeving.spiegel.model</li>
-<li>be.vlaanderen.omgeving.spiegel.model.exception</li>
+<li>The model and application modules depend on no adapter and on no Spring (<a href="../../analysis/05-architecture/module-structure/#dependency-rules">module structure</a>).</li>
+<li>Only the web adapter knows the tenant and the URI template. The core knows no URI templates.</li>
+<li>Most sources speak SPARQL, relational ones through Ontop (<a href="../0009-ontop-for-relational-sources/">ADR 0009</a>). The adapters are therefore mostly several instances of one kind, which differ by endpoint and credentials.</li>
+<li>Each query names its own data source (FR-DS-01), and one description may merge queries on two data sources (AC-2.7 of feature 001). The SPARQL adapter selects, runs and merges the queries (<a href="../../analysis/05-architecture/request-flow/#steps">request flow</a>, steps 10 to 12).</li>
+<li>The number of data sources is known only from the YAML configuration (<a href="../0028-tenant-configuration-in-yaml/">ADR 0028</a>).</li>
+<li>Today <code>SpResource</code> carries an experimental <code>configid</code>, described as a temporary hack, and <code>GetResourceService</code> takes exactly one <code>ResourceRepository</code>.</li>
 </ul>
-<h3 id="application">Application<a class="headerlink" href="#application" title="Permanent link">&para;</a></h3>
+<h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>The route is part of the <code>Resource</code>.</strong> <code>SpResource</code> gets an opaque route key, which the web adapter fills in from the tenant and the URI template it matched (request flow, step 2). The core passes it on and does not interpret it. It replaces <code>configid</code>.</li>
+<li><strong>Each kind of outbound adapter contributes a factory</strong> as a Spring bean, which creates a <code>ResourceRepository</code> from that adapter's own configuration type. The YAML declares the repositories by name, each with its kind and its configuration, and <code>spiegel-bootstrap</code> creates one instance per configured repository. The instances are plain objects, not Spring beans. The configuration of a tenant and URI template refers to one of them by name; several templates and tenants can refer to the same one.</li>
+<li><strong>One routing <code>ResourceRepository</code> selects the instance</strong> that the tenant and URI template refer to, by the route key, and is the only <code>ResourceRepository</code> bean. It lives in <code>spiegel-bootstrap</code>. The core is not changed by the selection: <code>GetResourceService</code> keeps one <code>ResourceRepository</code>.</li>
+<li><strong>One route leads to exactly one repository.</strong> All queries of a URI template run on the repository it refers to. Merging the results of several data sources into one description (AC-2.7 of feature 001) is deferred.</li>
+<li><strong>The routing is validated at start-up.</strong> A URI template that refers to no repository, or to one that is not configured, stops start-up.</li>
+</ol>
+<h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
 <ul>
-<li>be.vlaanderen.omgeving.spiegel.application.port</li>
-<li>be.vlaanderen.omgeving.spiegel.application.port.in (inbound ports (interfaces): the use cases that adapters call)</li>
-<li>be.vlaanderen.omgeving.spiegel.application.port.out (outbound ports: the interfaces the core needs from the outside world, such as data sources)</li>
-<li>be.vlaanderen.omgeving.spiegel.application.service (application services: i.e implementing services that are not exposed to the outside world of the hexagon)</li>
-</ul>
-<h3 id="adapter-in-rest">Adapter in: Rest<a class="headerlink" href="#adapter-in-rest" title="Permanent link">&para;</a></h3>
-<ul>
-<li>be.vlaanderen.omgeving.spiegel.adapter.in.rest (inbound HTTP adapter code (spring mvc). i.e redirecting, dereferencing, content negotiation, view/response generation,...)</li>
-<li>be.vlaanderen.omgeving.spiegel.adapter.in.rest.controller (web controllers, i.e controller serving configured rest endpoints using inbound port(s))</li>
-<li>be.vlaanderen.omgeving.spiegel.adapter.in.rest.mapper (mappers, mapping domain model to REST model)</li>
-<li>be.vlaanderen.omgeving.spiegel.adapter.in.rest.model (REST model)</li>
-<li>be.vlaanderen.omgeving.spiegel.adapter.in.rest.model.exception (exceptions in REST model)</li>
-<li>be.vlaanderen.omgeving.spiegel.adapter.in.rest.view (RDF serialisation with Jena RIOT, HTML templates)</li>
-</ul>
-<h3 id="adapter-out-sparqlendpoint-resourcerepository-over-sparql-11">Adapter out: Sparqlendpoint (ResourceRepository over SPARQL 1.1)<a class="headerlink" href="#adapter-out-sparqlendpoint-resourcerepository-over-sparql-11" title="Permanent link">&para;</a></h3>
-<ul>
-<li>be.vlaanderen.omgeving.spiegel.adapter.out.sparqlendpoint (generic sparql endpoint adapter)</li>
-<li>be.vlaanderen.omgeving.spiegel.adapter.out.sparqlendpoint.repository (sparql endpoint resource repository)</li>
-<li>be.vlaanderen.omgeving.spiegel.adapter.out.sparqlendpoint.mapper (mappers, mapping used adapter model (i.e Jena) to domain model)</li>
-</ul>
-<h3 id="adapter-out-virtuoso">Adapter out: Virtuoso<a class="headerlink" href="#adapter-out-virtuoso" title="Permanent link">&para;</a></h3>
-<ul>
-<li>be.vlaanderen.omgeving.spiegel.adapter.out.virtuoso (virtuoso specific adapter)</li>
-<li>be.vlaanderen.omgeving.spiegel.adapter.out.virtuoso.repository (virtuoso resource repository)</li>
-</ul>
-<h3 id="bootstrap">Bootstrap<a class="headerlink" href="#bootstrap" title="Permanent link">&para;</a></h3>
-<ul>
-<li>be.vlaanderen.omgeving.spiegel (bootstrap class en bootstrap configuration classes)</li>
+<li>The core and its tests do not change. The router is tested on its own with lambdas as repositories, and the wiring with Spring's application context.</li>
+<li>A new kind of adapter is a new module with a factory bean; the router and the core do not change.</li>
+<li>No beans have to be registered dynamically, and the configuration does not refer to bean names.</li>
+<li>AC-2.7 of feature 001 is deferred. When a description must merge several data sources, either one repository spans them, or the core merges the results of several repositories (approach B of the analysis).</li>
+<li>A description that combines different <em>kinds</em> of adapter, for example a SPARQL source and a search index, is not possible. When it is needed, a selector port in the core replaces the router, and merging moves into the core (approach B of the analysis). That needs a new ADR.</li>
+<li><code>SpResource</code> changes: the route key replaces <code>configid</code>. The web adapter must always fill it in.</li>
 </ul>
 
 
@@ -3064,7 +2946,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../module-structure/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Module structure">
+          <a href="../0028-tenant-configuration-in-yaml/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 0028 Tenant configuration in YAML">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3074,20 +2956,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Module structure
+                0028 Tenant configuration in YAML
               </div>
             </div>
           </a>
         
         
           
-          <a href="../../06-open-questions/" class="md-footer__link md-footer__link--next" aria-label="Next: Open questions">
+          <a href="../template/" class="md-footer__link md-footer__link--next" aria-label="Next: Template">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Open questions
+                Template
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -3128,10 +3010,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

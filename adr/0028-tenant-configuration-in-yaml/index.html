@@ -16,7 +16,7 @@
         <link rel="prev" href="../0027-html-rendered-on-the-server/">
       
       
-        <link rel="next" href="../template/">
+        <link rel="next" href="../0029-route-resources-to-repositories-outside-the-core/">
       
       
         
@@ -1432,14 +1432,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../analysis/05-architecture/project-modules/" class="md-nav__link">
+      <a href="../../analysis/05-architecture/data-source-selection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Project modules
+    Selecting the outbound adapter
   
 
     
@@ -1509,6 +1509,8 @@
       
         
           
+        
+      
         
       
         
@@ -2494,6 +2496,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0029-route-resources-to-repositories-outside-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0029 Routing resources to repositories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2867,7 +2897,7 @@
 <li><strong>No secrets in the configuration.</strong> A data source names its credentials by a key; their values come from the platform's secret store as Spring properties (<a href="../0013-tenant-configuration-delivery/">ADR 0013</a>).</li>
 <li><strong>The decisions of ADR 0012 that do not depend on the format remain:</strong><ol>
 <li><strong>One generic template covers every concept.</strong> A tenant normally declares one resource type with <code>/id/{concept}/{id}</code> and <code>/doc/{concept}/{id}</code>. Without anything else, it uses SPieGeL's default queries. A new concept in the data works at once, with no change to the configuration.</li>
-<li><strong>Exceptions are optional and describe only what differs.</strong> A more specific template, such as <code>/doc/emissie/{id}</code>, adds its own queries, profiles or layout and inherits everything else. The most specific template wins (step 4 of the <a href="../../analysis/05-architecture/request-flow/#steps">request flow</a>). An exception is chosen by path.</li>
+<li><strong>Exceptions are optional and describe only what differs.</strong> A more specific template, such as <code>/doc/emissie/{id}</code>, adds its own queries, profiles or layout and inherits everything else. The most specific template wins (step 2 of the <a href="../../analysis/05-architecture/request-flow/#steps">request flow</a>). An exception is chosen by path.</li>
 <li><strong>Queries are defaults plus the tenant's own.</strong> SPieGeL ships default queries for the generic description, labels, one page of a large property and the default front-page blocks. They take bindings such as <code>?resource</code>, <code>?property</code> and <code>?lang</code>. A tenant replaces a default or adds to it. A limit is an attribute of the query, applied by the SPARQL adapter.</li>
 <li><strong>Large properties are declared once</strong>, for all tenants in the shared defaults or per tenant, with a page size. A specific template may override this.</li>
 <li><strong>Template variables are typed by a pattern, and the data decides whether a resource exists.</strong> A value that does not match gives <code>404</code> without a query. A value that matches is looked up, and a negative result is cached per data version (NFR-OPS-03).</li>
@@ -2963,13 +2993,13 @@
         
         
           
-          <a href="../template/" class="md-footer__link md-footer__link--next" aria-label="Next: Template">
+          <a href="../0029-route-resources-to-repositories-outside-the-core/" class="md-footer__link md-footer__link--next" aria-label="Next: 0029 Routing resources to repositories">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Template
+                0029 Routing resources to repositories
               </div>
             </div>
             <div class="md-footer__button md-icon">

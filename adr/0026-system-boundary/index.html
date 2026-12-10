@@ -1432,14 +1432,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../analysis/05-architecture/project-modules/" class="md-nav__link">
+      <a href="../../analysis/05-architecture/data-source-selection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Project modules
+    Selecting the outbound adapter
   
 
     
@@ -1509,6 +1509,8 @@
       
         
           
+        
+      
         
       
         
@@ -2494,6 +2496,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0029-route-resources-to-repositories-outside-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0029 Routing resources to repositories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2868,7 +2898,7 @@
 <ol>
 <li><strong>What answers HTTP requests on a tenant's host, from configuration, is part of SPieGeL, in the same artefact.</strong> This includes the portal, as the front page of the umbrella domain's tenant, and the federated editor on it. A cross-domain feature that only presents what other tenants publish is a page of a tenant, not a separate service.</li>
 <li><strong>What is used to write, check or prepare configuration, and not while a request is handled, is a separate artefact in the same repository:</strong> a Maven module <code>spiegel-tools</code>, delivered as a command-line tool. It holds the context generator, the vocabulary extractor and the configuration validator. It shares code with the adapters, such as the configuration model and its SHACL shapes, so that CI and the server check the same rules. The scripts under <code>tools/</code> in the repository, such as the latency measurement, stay outside the build.</li>
-<li><strong>What holds data gathered from several domains is never built or held by SPieGeL.</strong> Such an index, of labels or for search across domains, is a store of its own, filled by the loading chain. SPieGeL reads it as an ordinary data source, through <code>DataSourcePort</code> or <code>SearchPort</code>, with the same access levels as any other. Whether such an index is needed is decided per case (open question 42, FR-SRCH-02).</li>
+<li><strong>What holds data gathered from several domains is never built or held by SPieGeL.</strong> Such an index, of labels or for search across domains, is a store of its own, filled by the loading chain. SPieGeL reads it as an ordinary data source, through <code>ResourceRepository</code> or <code>SearchPort</code>, with the same access levels as any other. Whether such an index is needed is decided per case (open question 42, FR-SRCH-02).</li>
 <li><strong>What runs at the consumer is not part of SPieGeL.</strong> Query engines, LDES clients and integrations belong to the consumer, even when SPieGeL ships them to the browser, as the portal does with Comunica (ADR 0025).</li>
 <li><strong>Defaults have two layers.</strong> SPieGeL ships built-in defaults, such as the generic template and the default queries, that make it work without configuration. The organisation's shared defaults, such as the list of external vocabularies and the large properties, live in the configuration repository and are maintained by the Linked Data team (ADR 0013).</li>
 <li><strong>Conventions that SPieGeL defines are documented and published with SPieGeL</strong>: the configuration vocabulary and its shapes, the problem types, and the link relations it sends. They are versioned with SPieGeL's releases.</li>

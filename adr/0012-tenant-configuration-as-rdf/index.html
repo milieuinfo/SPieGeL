@@ -1432,14 +1432,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../analysis/05-architecture/project-modules/" class="md-nav__link">
+      <a href="../../analysis/05-architecture/data-source-selection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Project modules
+    Selecting the outbound adapter
   
 
     
@@ -1509,6 +1509,8 @@
       
         
           
+        
+      
         
       
         
@@ -2494,6 +2496,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0029-route-resources-to-repositories-outside-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0029 Routing resources to repositories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2871,7 +2901,7 @@
 <li><strong>The core never sees Turtle.</strong> The configuration adapter turns it into the core's types: <code>Tenant</code>, <code>DataSource</code>, <code>UriTemplate</code>, <code>ResourceType</code>, <code>QuerySpec</code> and <code>Profile</code>.</li>
 <li><strong>No secrets in the configuration.</strong> A data source names its credentials by a key; their values come from the platform's secret store (<a href="../0013-tenant-configuration-delivery/">ADR 0013</a>).</li>
 <li><strong>One generic template covers every concept.</strong> A tenant normally declares one <code>ResourceType</code> with <code>/id/{concept}/{id}</code> and <code>/doc/{concept}/{id}</code>. Without anything else, it uses SPieGeL's default queries. A new concept in the data works at once, with no change to the configuration.</li>
-<li><strong>Exceptions are optional and describe only what differs.</strong> A more specific template, such as <code>/doc/emissie/{id}</code>, adds its own queries, profiles or layout and inherits everything else. The most specific template wins (step 4 of the <a href="../../analysis/05-architecture/request-flow/#steps">request flow</a>). An exception is chosen by <strong>path</strong>, which is known before any query runs. Choosing by <code>rdf:type</code> may be added later, first for the HTML layout (FR-HTML-06), where the type is known after the queries anyway.</li>
+<li><strong>Exceptions are optional and describe only what differs.</strong> A more specific template, such as <code>/doc/emissie/{id}</code>, adds its own queries, profiles or layout and inherits everything else. The most specific template wins (step 2 of the <a href="../../analysis/05-architecture/request-flow/#steps">request flow</a>). An exception is chosen by <strong>path</strong>, which is known before any query runs. Choosing by <code>rdf:type</code> may be added later, first for the HTML layout (FR-HTML-06), where the type is known after the queries anyway.</li>
 <li>
 <p><strong>Queries are default templates plus hand-written files.</strong> SPieGeL ships <code>.rq</code> templates for:</p>
 <ul>

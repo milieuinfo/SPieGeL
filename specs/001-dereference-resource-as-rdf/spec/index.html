@@ -1432,14 +1432,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../analysis/05-architecture/project-modules/" class="md-nav__link">
+      <a href="../../../analysis/05-architecture/data-source-selection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Project modules
+    Selecting the outbound adapter
   
 
     
@@ -1507,6 +1507,8 @@
       
         
           
+        
+      
         
       
         
@@ -2392,6 +2394,34 @@
     
   
     0028 Tenant configuration in YAML
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0029 Routing resources to repositories
   
 
     
@@ -3362,7 +3392,7 @@
 <li>[ ] <strong>AC-2.4</strong> Given other resources in the data source link to the subject When the description is returned Then it contains none of their triples: the only triples whose object is the subject are those of the subject's own blank nodes and those of AC-2.5</li>
 <li>[ ] <strong>AC-2.5</strong> Given a description of <code>&lt;…/id/organisatie/42&gt;</code> at <code>&lt;…/doc/organisatie/42&gt;</code> When it is returned in any RDF format Then it contains <code>&lt;…/doc/organisatie/42&gt; foaf:primaryTopic &lt;…/id/organisatie/42&gt;</code> and <code>&lt;…/id/organisatie/42&gt; foaf:page &lt;…/doc/organisatie/42&gt;</code></li>
 <li>[ ] <strong>AC-2.6</strong> Given the data source holds no triples with <code>&lt;…/id/organisatie/999&gt;</code> as subject When a client requests <code>GET /doc/organisatie/999</code> Then the response is <code>404</code> with problem type <code>not-found</code></li>
-<li>[ ] <strong>AC-2.7</strong> Given a resource type is configured with two queries on two different data sources When its description is returned Then it contains the triples of both results, merged into one graph</li>
+<li>[ ] <strong>AC-2.7</strong> <em>Deferred by <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a>.</em> Given a resource type is configured with two queries on two different data sources When its description is returned Then it contains the triples of both results, merged into one graph</li>
 <li>[ ] <strong>AC-2.8</strong> Given a request for a host name that is not configured When any path is requested Then the response is <code>404</code> with problem type <code>not-found</code></li>
 </ul>
 <h3 id="story-3-choose-the-format">Story 3: Choose the format<a class="headerlink" href="#story-3-choose-the-format" title="Permanent link">&para;</a></h3>
@@ -3561,6 +3591,7 @@
 <li>Feature 003: JSON-LD framed with a frozen context per domain, and <code>application/json</code>.</li>
 <li>Feature 004: paged lists of large properties and incoming relations.</li>
 <li>Feature 005: HTML pages and HTML error pages; HTML becomes the default format.</li>
+<li>Later: merging the results of queries on several data sources into one description (AC-2.7, deferred by <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a>).</li>
 <li>Phase 2: profiles, several domains, <code>ns</code> pages, Skolem IRIs, ELI paths, moved and removed URIs, authentication and access levels.</li>
 </ul>
 
