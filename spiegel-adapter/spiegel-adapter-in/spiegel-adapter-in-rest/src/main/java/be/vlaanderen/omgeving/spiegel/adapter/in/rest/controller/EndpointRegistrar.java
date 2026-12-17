@@ -14,6 +14,7 @@ import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ClassUtils;
+import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
@@ -25,7 +26,7 @@ class EndpointRegistrar implements SmartInitializingSingleton {
       ClassUtils.getMethod(RedirectController.class, "redirect", HttpServletRequest.class);
 
   private static final Method DESCRIBE =
-      ClassUtils.getMethod(DocumentController.class, "describe", HttpServletRequest.class);
+      ClassUtils.getMethod(DocumentController.class, "describe", ServletWebRequest.class);
 
   private final RestAdapterConfiguration configuration;
   private final GetResourceUseCase getResource;

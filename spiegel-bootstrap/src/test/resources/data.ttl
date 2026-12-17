@@ -37,3 +37,8 @@ org:8 a ex:Region ;
 
 <https://other.example/emissie/5#id> rdfs:label "Emission five" ;
   ex:note "has a hash URI" .
+
+# RDF/XML has no way to write a property whose name starts with a digit, nor a control character.
+org:43 rdfs:label "Drieënveertig" ;
+  <https://example.org/ns/eigenschap/123> "not possible in RDF/XML" .
+org:44 rdfs:label "control \u0001 character" .

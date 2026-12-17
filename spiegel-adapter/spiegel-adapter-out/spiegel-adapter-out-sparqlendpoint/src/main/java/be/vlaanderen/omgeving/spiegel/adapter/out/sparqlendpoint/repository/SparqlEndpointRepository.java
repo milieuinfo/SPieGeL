@@ -47,7 +47,6 @@ public class SparqlEndpointRepository implements ResourceRepository {
         HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)
             .followRedirects(HttpClient.Redirect.NEVER)
-            .connectTimeout(configuration.timeout())
             .build();
   }
 
@@ -103,8 +102,8 @@ public class SparqlEndpointRepository implements ResourceRepository {
   }
 
   /**
-   * Runs a query within the time-out. The time-out of an HTTP client ends when the answer starts;
-   * this one also covers an answer that stops halfway.
+   * Runs a query within the time-out, from connecting to the end of the answer. The time-outs of
+   * the HTTP client are not used: they do not cover an answer that stops halfway.
    */
   private Graph run(String query, String endpoint) {
     Future<Graph> answer = executor.submit(() -> send(query));

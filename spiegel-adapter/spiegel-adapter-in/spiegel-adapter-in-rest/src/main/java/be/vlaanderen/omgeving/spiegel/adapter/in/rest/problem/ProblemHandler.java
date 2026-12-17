@@ -18,7 +18,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
  * Turns every exception into a problem (RFC 9457, ADR 0016). It sets the media type itself, so that
- * Spring does not negotiate the format of an error. The body says nothing of the exception.
+ * Spring does not negotiate the format of an error. The body says nothing of an exception, except
+ * the detail of a {@link ProblemException}.
  */
 @RestControllerAdvice
 class ProblemHandler {
@@ -30,6 +31,14 @@ class ProblemHandler {
     return problem(ProblemType.METHOD_NOT_ALLOWED)
         .header(HttpHeaders.ALLOW, allowed == null ? "" : String.join(", ", allowed))
         .body(body(ProblemType.METHOD_NOT_ALLOWED, request));
+  }
+
+  @ExceptionHandler
+  ResponseEntity<ProblemDetail> handle(ProblemException exception, HttpServletRequest request) {
+    ProblemDetail body = body(exception.type(), request);
+    body.setDetail(exception.getMessage());
+    ResponseEntity.BodyBuilder response = problem(exception.type());
+    return (exception.variesOnAccept() ? response.varyBy(HttpHeaders.ACCEPT) : response).body(body);
   }
 
   @ExceptionHandler

@@ -9,8 +9,6 @@ import jakarta.servlet.Filter;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
-import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -122,7 +120,7 @@ class ErrorTest {
   @ValueSource(strings = {"/id/a/<b>", "/id/a/b%2Fc", "/id/a/%zz"})
   @DisplayName("AC-4.1, AC-4.7 a path that Tomcat itself refuses gives a problem, logged once")
   void answersProblemForUnreadablePath(String path, CapturedOutput output) throws IOException {
-    String response = rawRequest(path);
+    String response = new Http(port).raw(path);
 
     assertThat(response)
         .startsWith("HTTP/1.1 400")
@@ -134,15 +132,5 @@ class ErrorTest {
 
   private static String[] linesWith(CapturedOutput output, String text) {
     return output.toString().lines().filter(line -> line.contains(text)).toArray(String[]::new);
-  }
-
-  /** Sends a path that Java's HTTP client would refuse to send. */
-  private String rawRequest(String path) throws IOException {
-    try (Socket socket = new Socket("localhost", port)) {
-      String request =
-          "GET " + path + " HTTP/1.1\r\nHost: " + HOST + "\r\nConnection: close\r\n\r\n";
-      socket.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
-      return new String(socket.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-    }
   }
 }

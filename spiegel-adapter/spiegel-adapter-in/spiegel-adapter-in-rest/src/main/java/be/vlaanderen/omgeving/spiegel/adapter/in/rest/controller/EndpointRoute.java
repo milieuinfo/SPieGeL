@@ -2,12 +2,12 @@ package be.vlaanderen.omgeving.spiegel.adapter.in.rest.controller;
 
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.PathTemplate;
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.TenantConfiguration;
+import be.vlaanderen.omgeving.spiegel.adapter.in.rest.problem.ProblemException;
+import be.vlaanderen.omgeving.spiegel.adapter.in.rest.problem.ProblemType;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * A route of an endpoint whose URLs can end in a format suffix. Each format has a route of its own,
@@ -40,8 +40,7 @@ record EndpointRoute(TenantConfiguration tenant, PathTemplate path, RdfFormat fo
    * @throws HttpRequestMethodNotSupportedException for a method other than {@code GET} and {@code
    *     HEAD}. The routes do not name their methods to Spring, because its own {@code 405} does not
    *     look at the tenant.
-   * @throws ResponseStatusException with {@code 404}, if this is not a URL of the endpoint after
-   *     all
+   * @throws ProblemException with {@code not-found}, if this is not a URL of the endpoint after all
    */
   Requested read(HttpServletRequest request) throws HttpRequestMethodNotSupportedException {
     if (!METHODS.contains(request.getMethod())) {
@@ -76,7 +75,7 @@ record EndpointRoute(TenantConfiguration tenant, PathTemplate path, RdfFormat fo
     return null;
   }
 
-  private static ResponseStatusException notFound() {
-    return new ResponseStatusException(HttpStatus.NOT_FOUND);
+  private static ProblemException notFound() {
+    return new ProblemException(ProblemType.NOT_FOUND);
   }
 }

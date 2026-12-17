@@ -66,6 +66,10 @@ spiegel:
                 - "CONSTRUCT { ?s ?p ?resource } WHERE { ?s ?p ?resource }"
                 - "CONSTRUCT { ?o ?p2 ?o2 } WHERE { ?resource ?p ?o . ?o ?p2 ?o2 }"
                 - "PREFIX ex: <https://example.org/ns/> CONSTRUCT { ?b4 ex:level ?n } WHERE { ?resource ex:address/ex:next/ex:next/ex:next ?b4 . ?b4 ex:level ?n }"
+        deep:
+          kind: document
+          path: "/deep/{*path}"
+          resource: "{base}/id/{path}"
         describe:
           kind: document
           path: /describe/{id}

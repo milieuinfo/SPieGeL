@@ -2,10 +2,12 @@ package be.vlaanderen.omgeving.spiegel;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Sends requests to the SPieGeL under test, as a client or a reverse proxy would. Redirects are not
@@ -38,6 +40,16 @@ record Http(int port) {
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw new IllegalStateException(e);
+    }
+  }
+
+  /** The whole response to a path that Java's HTTP client would refuse to send. */
+  String raw(String path) throws IOException {
+    try (Socket socket = new Socket("localhost", port)) {
+      String request =
+          "GET " + path + " HTTP/1.1\r\nHost: " + HOST + "\r\nConnection: close\r\n\r\n";
+      socket.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
+      return new String(socket.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
     }
   }
 
