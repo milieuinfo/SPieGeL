@@ -105,6 +105,8 @@ spiegel:
   data-sources:                      # shared by all tenants
     imjv-store:
       kind: sparql
+      url: https://store.example/imjv/sparql
+      timeout: 10s                   # the default
       credential-key: imjv-public
   tenants:
     imjv:

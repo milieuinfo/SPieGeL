@@ -1,0 +1,47 @@
+# SPieGeL's default description of a resource (ADR 0032): its own triples, blank nodes to three
+# levels, and the label and type of every linked resource. No incoming relations.
+#
+# This is one query on purpose: a blank node that two queries return becomes two nodes.
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+CONSTRUCT {
+  ?subject ?property ?value .
+  ?value ?presentation ?text .
+}
+WHERE {
+  {
+    ?resource ?property ?value .
+    BIND (?resource AS ?subject)
+  }
+  UNION
+  {
+    ?resource ?p1 ?subject .
+    FILTER isBlank(?subject)
+    ?subject ?property ?value .
+  }
+  UNION
+  {
+    ?resource ?p1 ?node1 .
+    FILTER isBlank(?node1)
+    ?node1 ?p2 ?subject .
+    FILTER isBlank(?subject)
+    ?subject ?property ?value .
+  }
+  UNION
+  {
+    ?resource ?p1 ?node1 .
+    FILTER isBlank(?node1)
+    ?node1 ?p2 ?node2 .
+    FILTER isBlank(?node2)
+    ?node2 ?p3 ?subject .
+    FILTER isBlank(?subject)
+    ?subject ?property ?value .
+  }
+  OPTIONAL {
+    ?value ?presentation ?text .
+    FILTER (isIRI(?value) && ?presentation IN (rdfs:label, skos:prefLabel, dct:title, rdf:type))
+  }
+}

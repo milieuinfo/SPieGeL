@@ -25,7 +25,3 @@ management:
     health:
       probes:
         enabled: true
-
-spiegel:
-  baseUrl: https://data.omgeving.vlaanderen.be
-  sparqlEndpointUrl: https://data-ontwikkel.omgeving.vlaanderen.be/sparql

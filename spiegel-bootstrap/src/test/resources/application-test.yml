@@ -1,0 +1,10 @@
+# The smallest configuration with which SPieGeL starts.
+spiegel:
+  data-sources:
+    store:
+      kind: sparql
+      url: http://localhost:1/sparql
+  tenants:
+    example:
+      base: https://data.example.org
+      default-data-source: store

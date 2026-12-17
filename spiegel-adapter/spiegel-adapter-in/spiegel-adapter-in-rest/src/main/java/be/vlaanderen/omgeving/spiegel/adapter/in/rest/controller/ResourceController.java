@@ -85,7 +85,7 @@ public class ResourceController {
     String lastSegment = pathSegments.lastSegment();
     SpResource spResource =
         new SpResource(
-            restAdapterConfiguration.baseUrl(),
+            restAdapterConfiguration.tenants().getFirst().base().toString(),
             parentPath,
             lastSegment,
             "dummy",

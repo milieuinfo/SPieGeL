@@ -9,6 +9,7 @@ import be.vlaanderen.omgeving.spiegel.application.service.GetResourceService;
 import be.vlaanderen.omgeving.spiegel.model.Profile;
 import be.vlaanderen.omgeving.spiegel.model.SpResource;
 import java.util.List;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -21,15 +22,20 @@ import org.springframework.context.annotation.Configuration;
 @ComponentScan(basePackages = {"be.vlaanderen.omgeving.spiegel"})
 public class ApplicationConfig {
 
-  private final ApplicationProperties applicationProperties;
-
-  public ApplicationConfig(ApplicationProperties applicationProperties) {
-    this.applicationProperties = applicationProperties;
+  /** Spring Boot finds this validator by the name of the bean. */
+  @Bean(EnableConfigurationProperties.VALIDATOR_BEAN_NAME)
+  static ConfigurationValidator configurationValidator() {
+    return new ConfigurationValidator();
   }
 
   @Bean
-  RestAdapterConfiguration dummyRestConfiguration() {
-    return new RestAdapterConfiguration(applicationProperties.getBaseUrl());
+  ConfigurationMapper.Result adapterConfiguration(SpiegelProperties properties) {
+    return ConfigurationMapper.map(properties);
+  }
+
+  @Bean
+  RestAdapterConfiguration restAdapterConfiguration(ConfigurationMapper.Result configuration) {
+    return configuration.rest();
   }
 
   @Bean
@@ -38,9 +44,9 @@ public class ApplicationConfig {
   }
 
   @Bean
-  ResourceRepository resourceRepository() {
+  ResourceRepository resourceRepository(ConfigurationMapper.Result configuration) {
     return new SparqlEndpointRepository(
-        applicationProperties.getSparqlEndpointURI(), null, dummyQueryCatalog());
+        configuration.dataSources().getFirst().url(), null, dummyQueryCatalog());
   }
 
   private QueryCatalog dummyQueryCatalog() {

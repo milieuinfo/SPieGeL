@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
  * module.
  */
 @SpringBootApplication
-@EnableConfigurationProperties(ApplicationProperties.class)
+@EnableConfigurationProperties(SpiegelProperties.class)
 public class SpiegelApplication {
 
   public static void main(String[] args) {

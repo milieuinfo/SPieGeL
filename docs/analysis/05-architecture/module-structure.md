@@ -53,6 +53,7 @@ All packages start with `be.vlaanderen.omgeving.spiegel`, left out below.
 | Package | Contents |
 |---|---|
 | `adapter.in.rest` | Inbound HTTP adapter (Spring MVC): redirecting, dereferencing, content negotiation, generating views and responses |
+| `adapter.in.rest.configuration` | What the web adapter needs to know: the tenants, their endpoints and their templates |
 | `adapter.in.rest.controller` | One web controller per kind of endpoint, registered as a route per configured endpoint ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md)) |
 | `adapter.in.rest.mapper` | Mappers from the domain model to the REST model |
 | `adapter.in.rest.model` | The REST model |
@@ -66,6 +67,7 @@ All packages start with `be.vlaanderen.omgeving.spiegel`, left out below.
 | Package | Contents |
 |---|---|
 | `adapter.out.sparqlendpoint` | Generic SPARQL endpoint adapter |
+| `adapter.out.sparqlendpoint.configuration` | The data source and the queries per endpoint and profile, with SPieGeL's default queries |
 | `adapter.out.sparqlendpoint.repository` | The SPARQL endpoint's resource repository |
 | `adapter.out.sparqlendpoint.mapper` | Mappers from the adapter's model (Jena) to the domain model |
 
