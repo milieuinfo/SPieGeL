@@ -211,12 +211,12 @@ final class ConfigurationMapper {
           : new EndpointConfiguration.Redirect(key, path, location);
     }
     UriTemplate resource = template(where, "resource", endpoint.resource(), path);
-    if (resource != null && !resource.text().matches("(\\{base}|https?://).*")) {
+    if (resource != null && !resource.text().matches("(\\{base}|https?://[^/?#]+)/.*")) {
       violations.add(
           where
               + ": the resource '"
               + resource.text()
-              + "' starts with neither {base} nor http(s)");
+              + "' is not {base} or an http(s) address with a path");
     }
     Map<String, List<String>> queries = queries(tenant, endpoint);
     String defaultProfile = defaultProfile(where, endpoint, queries.keySet());

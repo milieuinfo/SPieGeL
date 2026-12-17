@@ -1,0 +1,96 @@
+# The endpoints that describe resources. The path prefix stands for the domain in a request.
+spiegel:
+  data-sources:
+    store: { kind: sparql, url: "${stub.base}/sparql" }
+    failing: { kind: sparql, url: "${stub.base}/failing" }
+    garbage: { kind: sparql, url: "${stub.base}/garbage" }
+    html: { kind: sparql, url: "${stub.base}/html" }
+    moved: { kind: sparql, url: "${stub.base}/moved" }
+    silent: { kind: sparql, url: "${stub.base}/silent", timeout: 300ms }
+    stalling: { kind: sparql, url: "${stub.base}/stalling", timeout: 300ms }
+    down: { kind: sparql, url: "http://localhost:1/sparql" }
+  tenants:
+    # No endpoints and no profiles: everything is SPieGeL's default
+    defaults:
+      base: https://data.example.org
+      match: { path-prefix: /defaults }
+      default-data-source: store
+    # Its own default queries
+    replaced:
+      base: https://data.example.org
+      match: { path-prefix: /replaced }
+      default-data-source: store
+      profiles:
+        default:
+          queries:
+            - "CONSTRUCT { ?resource a ?type } WHERE { ?resource a ?type }"
+    # Its own endpoints, and no redirect
+    example:
+      base: https://data.example.org
+      match: { host: data.example.org }
+      default-data-source: store
+      endpoints:
+        description:
+          kind: document
+          path: /doc/{concept}/{id}
+          resource: "{base}/id/{concept}/{id}"
+        emissie:
+          kind: document
+          path: /doc/emissie/{id}
+          resource: "https://other.example/emissie/{id}#id"
+          profiles:
+            only:
+              queries:
+                - |
+                  # It's a comment with a quote, about "?resource
+                  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+                  CONSTRUCT { ?resource rdfs:label ?l }
+                  WHERE { ?resource rdfs:label ?l FILTER (?l != "it's") }
+        same:
+          kind: document
+          path: /id/same/{id}
+          resource: "{base}/id/same/{id}"
+          profiles:
+            only: { queries: ["CONSTRUCT { ?resource a ?resource } WHERE {}"] }
+        full:
+          kind: document
+          path: /full/{id}
+          resource: "{base}/id/organisatie/{id}"
+          default-profile: full
+          profiles:
+            summary:
+              queries:
+                - "CONSTRUCT { ?resource a <https://example.org/ns/Summary> } WHERE {}"
+            full:
+              queries:
+                - "CONSTRUCT { ?s ?p ?resource } WHERE { ?s ?p ?resource }"
+                - "CONSTRUCT { ?o ?p2 ?o2 } WHERE { ?resource ?p ?o . ?o ?p2 ?o2 }"
+                - "PREFIX ex: <https://example.org/ns/> CONSTRUCT { ?b4 ex:level ?n } WHERE { ?resource ex:address/ex:next/ex:next/ex:next ?b4 . ?b4 ex:level ?n }"
+        describe:
+          kind: document
+          path: /describe/{id}
+          resource: "{base}/id/organisatie/{id}"
+          profiles:
+            only: { queries: ["DESCRIBE ?resource"] }
+        refused:
+          kind: document
+          path: /refused/{id}
+          resource: "{base}/id/organisatie/{id}"
+          profiles:
+            only:
+              queries:
+                - "CONSTRUCT { ?resource ?p ?o } WHERE { ?resource ?p ?o }"
+                - "CONSTRUCT { ?resource ?p ?o } WHERE { this is no SPARQL"
+        unusable:
+          kind: document
+          path: /unusable/{id}
+          resource: "{base}/id/organisatie/{id}"
+          profiles:
+            only: { queries: ["CONSTRUCT { ?resource ?p ?o } WHERE { ?resource ?p ?o FILTER (?o != '?resource') }"] }
+        failing: { kind: document, path: "/failing/{id}", resource: "{base}/id/{id}", data-source: failing }
+        garbage: { kind: document, path: "/garbage/{id}", resource: "{base}/id/{id}", data-source: garbage }
+        html: { kind: document, path: "/html/{id}", resource: "{base}/id/{id}", data-source: html }
+        moved: { kind: document, path: "/moved/{id}", resource: "{base}/id/{id}", data-source: moved }
+        silent: { kind: document, path: "/silent/{id}", resource: "{base}/id/{id}", data-source: silent }
+        stalling: { kind: document, path: "/stalling/{id}", resource: "{base}/id/{id}", data-source: stalling }
+        down: { kind: document, path: "/down/{id}", resource: "{base}/id/{id}", data-source: down }

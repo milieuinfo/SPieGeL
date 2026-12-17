@@ -8,7 +8,11 @@ enum ProblemType {
   INVALID_REQUEST(HttpStatus.BAD_REQUEST, "invalid-request", "The request is not valid"),
   NOT_FOUND(HttpStatus.NOT_FOUND, "not-found", "Not found"),
   METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "method-not-allowed", "Method not allowed"),
-  INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error", "Internal error");
+  NOT_ACCEPTABLE(HttpStatus.NOT_ACCEPTABLE, "not-acceptable", "Not acceptable"),
+  INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error", "Internal error"),
+  SOURCE_ERROR(HttpStatus.BAD_GATEWAY, "source-error", "A data source failed"),
+  SOURCE_TIMEOUT(
+      HttpStatus.GATEWAY_TIMEOUT, "source-timeout", "A data source did not answer in time");
 
   private final HttpStatus status;
   private final URI uri;

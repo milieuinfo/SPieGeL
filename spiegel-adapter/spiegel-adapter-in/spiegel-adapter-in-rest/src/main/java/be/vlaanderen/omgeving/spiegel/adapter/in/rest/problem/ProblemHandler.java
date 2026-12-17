@@ -1,6 +1,9 @@
 package be.vlaanderen.omgeving.spiegel.adapter.in.rest.problem;
 
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.filter.RequestFilter;
+import be.vlaanderen.omgeving.spiegel.model.exception.ResourceNotFoundException;
+import be.vlaanderen.omgeving.spiegel.model.exception.SourceFailedException;
+import be.vlaanderen.omgeving.spiegel.model.exception.SourceTimeoutException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import org.springframework.http.CacheControl;
@@ -32,10 +35,14 @@ class ProblemHandler {
   @ExceptionHandler
   ResponseEntity<ProblemDetail> handle(Exception exception, HttpServletRequest request) {
     ProblemType type =
-        exception instanceof ErrorResponse response
-            ? ProblemType.of(response.getStatusCode().value())
-            : ProblemType.INTERNAL_ERROR;
-    if (type == ProblemType.INTERNAL_ERROR) {
+        switch (exception) {
+          case ResourceNotFoundException e -> ProblemType.NOT_FOUND;
+          case SourceTimeoutException e -> ProblemType.SOURCE_TIMEOUT;
+          case SourceFailedException e -> ProblemType.SOURCE_ERROR;
+          case ErrorResponse response -> ProblemType.of(response.getStatusCode().value());
+          default -> ProblemType.INTERNAL_ERROR;
+        };
+    if (type.status().is5xxServerError()) {
       RequestFilter.logFailure(request, exception);
     }
     return answer(type, request);

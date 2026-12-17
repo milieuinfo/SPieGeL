@@ -13,14 +13,10 @@
   <description>Domain model. Free of framework dependencies.</description>
 
   <dependencies>
+    <!-- The graphs of descriptions (ADR 0010); SPARQL and RDF formats are for adapters -->
     <dependency>
-      <groupId>org.apache.commons</groupId>
-      <artifactId>commons-rdf-api</artifactId>
-    </dependency>
-    <!-- and at least one of the implementations: -->
-    <dependency>
-      <groupId>org.apache.commons</groupId>
-      <artifactId>commons-rdf-simple</artifactId>
+      <groupId>org.apache.jena</groupId>
+      <artifactId>jena-core</artifactId>
     </dependency>
   </dependencies>
 

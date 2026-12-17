@@ -1,0 +1,39 @@
+# Invented data, for the stub SPARQL endpoint of the tests.
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX ex: <https://example.org/ns/>
+PREFIX org: <https://data.example.org/id/organisatie/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+org:42 a ex:Organisation ;
+  rdfs:label "Voorbeeld"@nl , "Example"@en ;
+  ex:number 1 , "01"^^xsd:integer ;
+  ex:partner org:7 ;
+  ex:address [
+    ex:level 1 ;
+    ex:region org:8 ;
+    ex:next [
+      ex:level 2 ;
+      ex:next [
+        ex:level 3 ;
+        ex:next [ ex:level 4 ]
+      ]
+    ]
+  ] .
+
+org:7 a ex:Organisation ;
+  rdfs:label "Zeven" ;
+  skos:prefLabel "Seven" ;
+  dct:title "Title of seven" ;
+  ex:note "not part of a default description of 42" ;
+  ex:partner org:42 , org:99 .
+
+org:8 a ex:Region ;
+  rdfs:label "Acht" ;
+  ex:note "not part of a default description of 42" .
+
+<https://data.example.org/id/organisatie/a%20b> rdfs:label "Percent-encoded" .
+
+<https://other.example/emissie/5#id> rdfs:label "Emission five" ;
+  ex:note "has a hash URI" .

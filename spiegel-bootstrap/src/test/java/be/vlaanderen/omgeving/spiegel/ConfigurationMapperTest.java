@@ -132,6 +132,26 @@ class ConfigurationMapperTest {
     }
   }
 
+  @Test
+  @DisplayName("ADR 0031, decision 11: a resource URI without a path is refused")
+  void refusesResourceWithoutPath() throws IOException {
+    for (String resource : new String[] {"{base}#{id}", "https://{id}", "urn:x:{id}", "/id/{id}"}) {
+      var result =
+          map(
+              tenant(
+                  """
+                  endpoints:
+                    thing:
+                      kind: document
+                      path: /doc/{id}
+                      resource: "%s"
+                  """
+                      .formatted(resource)));
+
+      assertThat(result.violations()).singleElement().asString().contains("'thing'", resource);
+    }
+  }
+
   private static DescriptionQueries queries(
       ConfigurationMapper.Result result, String dataSource, String endpoint) {
     return result.dataSources().stream()

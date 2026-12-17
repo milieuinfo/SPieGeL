@@ -19,8 +19,14 @@ record EndpointRoute(TenantConfiguration tenant, PathTemplate path, RdfFormat fo
 
   private static final List<String> METHODS = List.of("GET", "HEAD");
 
-  /** What a request asked for: the variables as sent, and the format suffix or {@code null}. */
-  record Requested(Map<String, String> variables, RdfFormat format) {}
+  /**
+   * What a request asked for.
+   *
+   * @param path the path on the tenant's public address, as sent but without a format suffix
+   * @param variables the values of the variables, as sent
+   * @param format the format of the suffix, or {@code null} if there was none
+   */
+  record Requested(String path, Map<String, String> variables, RdfFormat format) {}
 
   /** The pattern to register with Spring MVC. */
   String pattern() {
@@ -58,7 +64,7 @@ record EndpointRoute(TenantConfiguration tenant, PathTemplate path, RdfFormat fo
     if (variables.values().stream().anyMatch(value -> value.isEmpty() || value.endsWith("/"))) {
       throw notFound();
     }
-    return new Requested(variables, suffix);
+    return new Requested(sent, variables, suffix);
   }
 
   private static RdfFormat suffixOf(String path) {

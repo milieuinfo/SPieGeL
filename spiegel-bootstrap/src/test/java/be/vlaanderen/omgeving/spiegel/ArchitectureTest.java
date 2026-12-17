@@ -41,6 +41,21 @@ class ArchitectureTest {
           .resideInAnyPackage("org.springframework..", "jakarta.servlet..", "..spiegel.adapter..")
           .because("use cases and ports (the hexagon) must not depend on frameworks or adapters");
 
+  @ArchTest
+  static final ArchRule coreKnowsOnlyGraphsOfJena =
+      noClasses()
+          .that()
+          .resideInAnyPackage("..spiegel.model..", "..spiegel.application..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "org.apache.jena.sparql..",
+              "org.apache.jena.query..",
+              "org.apache.jena.riot..",
+              "org.apache.jena.http..",
+              "org.apache.jena.rdflink..")
+          .because("the core uses Jena's graphs only, and no SPARQL or RDF formats (ADR 0010)");
+
   // vervangen met inboundAndOutboundadaptersAreIndependent
   //    @ArchTest
   //    static final ArchRule adaptersAreIndependent = slices()

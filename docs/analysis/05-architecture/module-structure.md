@@ -57,7 +57,7 @@ All packages start with `be.vlaanderen.omgeving.spiegel`, left out below.
 | `adapter.in.rest.controller` | One web controller per kind of endpoint, registered as a route per configured endpoint ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md)) |
 | `adapter.in.rest.filter` | What every request needs: identifier, CORS headers and log entry |
 | `adapter.in.rest.problem` | Errors as `application/problem+json` ([ADR 0016](../../adr/0016-problem-details-for-errors.md)) |
-| `adapter.in.rest.mapper` | Mappers from the domain model to the REST model |
+| `adapter.in.rest.mapper` | Mapping between requests and the domain model |
 | `adapter.in.rest.model` | The REST model |
 | `adapter.in.rest.model.exception` | Exceptions of the REST model |
 | `adapter.in.rest.view` | RDF serialisation with Jena RIOT, HTML templates |
@@ -71,7 +71,6 @@ All packages start with `be.vlaanderen.omgeving.spiegel`, left out below.
 | `adapter.out.sparqlendpoint` | Generic SPARQL endpoint adapter |
 | `adapter.out.sparqlendpoint.configuration` | The data source and the queries per endpoint and profile, with SPieGeL's default queries |
 | `adapter.out.sparqlendpoint.repository` | The SPARQL endpoint's resource repository |
-| `adapter.out.sparqlendpoint.mapper` | Mappers from the adapter's model (Jena) to the domain model |
 
 ### `spiegel-adapter-out-virtuoso`
 

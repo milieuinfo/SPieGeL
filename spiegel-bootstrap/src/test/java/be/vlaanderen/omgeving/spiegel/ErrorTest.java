@@ -93,6 +93,7 @@ class ErrorTest {
         .containsPattern("\\d+ ms")
         .doesNotContain("jan")
         .doesNotContain("127.0.0.1");
+    assertThat(linesWith(output, "/nothing")).hasSize(1);
   }
 
   @Test

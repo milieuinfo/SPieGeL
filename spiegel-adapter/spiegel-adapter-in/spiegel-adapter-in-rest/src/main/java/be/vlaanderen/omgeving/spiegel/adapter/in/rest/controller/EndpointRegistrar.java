@@ -5,6 +5,7 @@ import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.EndpointConf
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.EndpointConfiguration.Redirect;
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.RestAdapterConfiguration;
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.TenantConfiguration;
+import be.vlaanderen.omgeving.spiegel.application.port.in.GetResourceUseCase;
 import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -23,13 +24,19 @@ class EndpointRegistrar implements SmartInitializingSingleton {
   private static final Method REDIRECT =
       ClassUtils.getMethod(RedirectController.class, "redirect", HttpServletRequest.class);
 
+  private static final Method DESCRIBE =
+      ClassUtils.getMethod(DocumentController.class, "describe", HttpServletRequest.class);
+
   private final RestAdapterConfiguration configuration;
+  private final GetResourceUseCase getResource;
   private final RequestMappingHandlerMapping mapping;
 
   EndpointRegistrar(
       RestAdapterConfiguration configuration,
+      GetResourceUseCase getResource,
       @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mapping) {
     this.configuration = configuration;
+    this.getResource = getResource;
     this.mapping = mapping;
   }
 
@@ -50,7 +57,9 @@ class EndpointRegistrar implements SmartInitializingSingleton {
         }
       }
       case Document document -> {
-        // Not answered yet: step 3 of the plan of feature 001.
+        for (EndpointRoute route : routes(tenant, document)) {
+          register(route, new DocumentController(route, document, getResource), DESCRIBE);
+        }
       }
     }
   }
