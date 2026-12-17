@@ -132,3 +132,5 @@ nav:
           - Plan: specs/001-dereference-resource-as-rdf/plan.md
           - API contract: specs/001-dereference-resource-as-rdf/contracts/api.md
           - Content negotiation by Spring MVC: specs/001-dereference-resource-as-rdf/spring-content-negotiation.md
+  - Spikes:
+      - Default HTML page: spikes/html-default-page.md

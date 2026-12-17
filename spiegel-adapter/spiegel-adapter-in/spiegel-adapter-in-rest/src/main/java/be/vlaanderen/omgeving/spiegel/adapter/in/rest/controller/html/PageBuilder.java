@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.jena.graph.Graph;
 import org.apache.jena.graph.Node;
@@ -32,6 +33,10 @@ public final class PageBuilder {
   private static final String DCT = "http://purl.org/dc/terms/";
   private static final String XSD = "http://www.w3.org/2001/XMLSchema#";
   private static final String GEO = "http://www.w3.org/2003/01/geo/wgs84_pos#";
+  private static final String GEOSPARQL = "http://www.opengis.net/ont/geosparql#";
+  private static final String WKT = GEOSPARQL + "wktLiteral";
+  private static final String CRS84 = "http://www.opengis.net/def/crs/OGC/1.3/CRS84";
+  private static final Pattern CRS = Pattern.compile("^\\s*<([^>]*)>");
 
   private static final Node TYPE = NodeFactory.createURI(RDF + "type");
 
@@ -43,17 +48,18 @@ public final class PageBuilder {
           NodeFactory.createURI(DCT + "title"));
 
   private static final Map<String, String> PREFIXES =
-      Map.of(
-          "rdf", RDF,
-          "rdfs", RDFS,
-          "skos", SKOS,
-          "dct", DCT,
-          "xsd", XSD,
-          "geo", GEO,
-          "foaf", "http://xmlns.com/foaf/0.1/",
-          "dcat", "http://www.w3.org/ns/dcat#",
-          "locn", "http://www.w3.org/ns/locn#",
-          "owl", "http://www.w3.org/2002/07/owl#");
+      Map.ofEntries(
+          Map.entry("rdf", RDF),
+          Map.entry("rdfs", RDFS),
+          Map.entry("skos", SKOS),
+          Map.entry("dct", DCT),
+          Map.entry("xsd", XSD),
+          Map.entry("geo", GEO),
+          Map.entry("geosparql", GEOSPARQL),
+          Map.entry("foaf", "http://xmlns.com/foaf/0.1/"),
+          Map.entry("dcat", "http://www.w3.org/ns/dcat#"),
+          Map.entry("locn", "http://www.w3.org/ns/locn#"),
+          Map.entry("owl", "http://www.w3.org/2002/07/owl#"));
 
   private static final Pattern LANGUAGE = Pattern.compile("[A-Za-z]{1,8}(-[A-Za-z0-9]{1,8})*");
 
@@ -87,8 +93,8 @@ public final class PageBuilder {
           GEO + "lat",
           GEO + "long",
           "http://www.w3.org/ns/locn#geometry",
-          "http://www.opengis.net/ont/geosparql#hasGeometry",
-          "http://www.opengis.net/ont/geosparql#asWKT");
+          GEOSPARQL + "hasGeometry",
+          GEOSPARQL + "asWKT");
   private static final Set<String> DOCUMENT_PREDICATES =
       Set.of(RDFS + "isDefinedBy", "http://xmlns.com/foaf/0.1/page");
 
@@ -180,7 +186,9 @@ public final class PageBuilder {
         label == null
             ? new Text(iri, null)
             : new Text(label.getLiteralLexicalForm(), language(label));
-    return new ResourcePage(iri, site, title, types, shown, alternates, escape(jsonLd));
+    List<ResourcePage.Geometry> geometries = new ArrayList<>();
+    geometries(subject, title.text(), geometries, new HashSet<>(), 0);
+    return new ResourcePage(iri, site, title, types, shown, geometries, alternates, escape(jsonLd));
   }
 
   private static Category category(Triple triple) {
@@ -192,13 +200,59 @@ public final class PageBuilder {
     if (LABEL_PREDICATES.contains(predicate)) {
       return Category.LABELS;
     }
-    if (LOCATION_PREDICATES.contains(predicate)) {
+    if (LOCATION_PREDICATES.contains(predicate) || isWkt(object)) {
       return Category.LOCATION;
     }
     if (DOCUMENT_PREDICATES.contains(predicate)) {
       return Category.DOCUMENTS;
     }
     return object.isURI() ? Category.OUTGOING : Category.PROPERTIES;
+  }
+
+  private static boolean isWkt(Node node) {
+    return node.isLiteral() && WKT.equals(node.getLiteralDatatypeURI());
+  }
+
+  /**
+   * Finds the geometries of a node and of its blank nodes: WKT literals, and a pair of {@code
+   * geo:lat} and {@code geo:long}. The page writes them as they are; the map reads them (request
+   * flow, "Rendering HTML", step 3).
+   */
+  private void geometries(
+      Node node, String where, List<ResourcePage.Geometry> found, Set<Node> seen, int depth) {
+    if (depth > DEPTH || !seen.add(node)) {
+      return;
+    }
+    Node latitude = first(node, GEO + "lat");
+    Node longitude = first(node, GEO + "long");
+    if (latitude != null && longitude != null) {
+      found.add(
+          new ResourcePage.Geometry(
+              "POINT(%s %s)"
+                  .formatted(longitude.getLiteralLexicalForm(), latitude.getLiteralLexicalForm()),
+              where + " · geo:lat, geo:long",
+              true));
+    }
+    for (Triple triple : graph.find(node, Node.ANY, Node.ANY).toList()) {
+      Node object = triple.getObject();
+      String at = where + " · " + term(triple.getPredicate()).text();
+      if (isWkt(object)) {
+        String wkt = object.getLiteralLexicalForm();
+        Matcher crs = CRS.matcher(wkt);
+        found.add(new ResourcePage.Geometry(wkt, at, !crs.find() || crs.group(1).equals(CRS84)));
+      } else if (object.isBlank()) {
+        geometries(object, at, found, seen, depth + 1);
+      }
+    }
+  }
+
+  private Node first(Node node, String predicate) {
+    return graph
+        .find(node, NodeFactory.createURI(predicate), Node.ANY)
+        .mapWith(Triple::getObject)
+        .filterKeep(Node::isLiteral)
+        .nextOptional()
+        .orElse(null);
   }
 
   private static void add(Map<Node, List<Node>> properties, Node predicate, Node value) {

@@ -161,7 +161,8 @@ final class DocumentController {
       // No inline scripts or styles; the JSON-LD block is data, which CSP does not run
       response.header(
           "Content-Security-Policy",
-          "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none';"
+          "default-src 'none'; script-src 'self'; style-src 'self';"
+              + " img-src 'self' https://tile.openstreetmap.org; base-uri 'none';"
               + " form-action 'self'; frame-ancestors 'none'");
     }
     if (negotiated) {

@@ -42,5 +42,14 @@ org:8 a ex:Region ;
 org:43 rdfs:label "Drieënveertig" ;
   <https://example.org/ns/eigenschap/123> "not possible in RDF/XML" .
 org:44 rdfs:label "control \u0001 character" .
+# Geometries for the map: a point, a polygon two blank nodes deep, and one the map cannot show
+PREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+PREFIX geosparql: <http://www.opengis.net/ont/geosparql#>
+org:46 rdfs:label "Zesenveertig" ;
+  geo:lat 51.0 ;
+  geo:long 4.0 ;
+  ex:site [ geosparql:hasGeometry [ geosparql:asWKT "POLYGON((4 51, 4.1 51, 4.1 51.1, 4 51))"^^geosparql:wktLiteral ] ] ;
+  ex:old "<http://www.opengis.net/def/crs/EPSG/0/31370> POINT(150000 200000)"^^geosparql:wktLiteral .
+
 # Text that a page must escape, in the HTML and in the JSON-LD in it
 org:45 rdfs:label "<b>bold</b> & </script><script>alert(1)</script>" .

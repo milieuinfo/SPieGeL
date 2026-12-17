@@ -35,6 +35,13 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-thymeleaf</artifactId>
     </dependency>
+    <!-- Spike: the map island (ADR 0027, decision 3), instead of Flux's vl-map -->
+    <dependency>
+      <groupId>org.webjars.npm</groupId>
+      <artifactId>leaflet</artifactId>
+      <version>1.9.4</version>
+      <scope>runtime</scope>
+    </dependency>
     <dependency>
       <groupId>jakarta.validation</groupId>
       <artifactId>jakarta.validation-api</artifactId>

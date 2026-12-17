@@ -58,3 +58,12 @@ footer.site { background: var(--surface); border-top: 1px solid var(--line); fon
   .property { grid-template-columns: 1fr; }
   .property dt, .property dd { grid-column: 1; }
 }
+
+/* The map island */
+.map-block { padding-bottom: 1rem; }
+.map-block h2 { font-size: 1.25rem; margin: .75rem 0; }
+.map { height: 24rem; border: 1px solid var(--line); margin-bottom: .75rem; }
+.geometries { list-style: none; padding: 0; margin: 0; font-size: .875rem; }
+.geometries li { padding: .2rem 0; }
+.geometries .where { color: var(--muted); margin-right: .5rem; }
+.geometries code { word-break: break-all; }

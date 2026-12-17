@@ -10,6 +10,7 @@ import java.util.List;
  * @param title the label of the resource, or its IRI
  * @param types the types of the resource
  * @param blocks the presentation blocks, in their order on the page
+ * @param geometries the geometries of the resource and of its blank nodes, for the map
  * @param alternates the description in the RDF formats
  * @param jsonLd the description as JSON-LD, safe to put in a {@code script} element
  */
@@ -19,6 +20,7 @@ public record ResourcePage(
     Text title,
     List<Link> types,
     List<Block> blocks,
+    List<Geometry> geometries,
     List<Alternate> alternates,
     String jsonLd) {
 
@@ -41,6 +43,15 @@ public record ResourcePage(
    */
   public record Value(
       Link link, String text, String language, String datatype, List<Property> nested) {}
+
+  /**
+   * A geometry, written in the page as WKT for the map to read (FR-HTML-07).
+   *
+   * @param wkt the WKT literal as it is in the data, with its coordinate reference system if any
+   * @param label where in the description it is
+   * @param onMap whether the map can show it: in this spike only WGS84 (CRS84)
+   */
+  public record Geometry(String wkt, String label, boolean onMap) {}
 
   /** The description in another format. */
   public record Alternate(String href, String type, String label) {}

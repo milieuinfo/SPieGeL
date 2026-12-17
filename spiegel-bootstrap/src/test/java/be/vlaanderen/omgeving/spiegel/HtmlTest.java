@@ -95,6 +95,32 @@ class HtmlTest {
   }
 
   @Test
+  @DisplayName("FR-HTML-07 geometries are in the page as WKT, for the map island to read")
+  void writesGeometries() {
+    var response = http.get("/doc/organisatie/46.html");
+    String page = response.body();
+
+    assertThat(page)
+        .contains(
+            "data-wkt=\"POINT(4.0 51.0)\"", "data-wkt=\"POLYGON((4 51, 4.1 51, 4.1 51.1, 4 51))\"")
+        .contains("<script src=\"/_spiegel/map.js\" defer></script>")
+        .contains("POINT(150000 200000)", "not on the map");
+    assertThat(page)
+        .doesNotContain("data-wkt=\"&lt;http://www.opengis.net/def/crs/EPSG/0/31370&gt;");
+    assertThat(header(response, "Content-Security-Policy"))
+        .contains("script-src 'self'", "img-src 'self' https://tile.openstreetmap.org");
+    assertThat(http.get("/_spiegel/leaflet/leaflet.js").statusCode()).isEqualTo(200);
+    assertThat(http.get("/_spiegel/map.js").statusCode()).isEqualTo(200);
+  }
+
+  @Test
+  @DisplayName("FR-HTML-07 a page without a geometry has no map and loads no script")
+  void leavesOutMap() {
+    assertThat(http.get("/doc/organisatie/42.html").body())
+        .doesNotContain("data-map", "<script src");
+  }
+
+  @Test
   @DisplayName("FR-HTML-12 ?lang= chooses the language of the labels")
   void choosesLanguage() {
     String page = http.get("/doc/organisatie/42.html?lang=en").body();

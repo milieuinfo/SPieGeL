@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${page.title.text}">Label of the resource</title>
+  <link rel="stylesheet" href="/_spiegel/leaflet/leaflet.css" th:if="${!page.geometries.isEmpty()}">
   <link rel="stylesheet" href="/_spiegel/spiegel.css">
+  <script src="/_spiegel/leaflet/leaflet.js" defer th:if="${!page.geometries.isEmpty()}"></script>
+  <script src="/_spiegel/map.js" defer th:if="${!page.geometries.isEmpty()}"></script>
   <link th:each="alternate : ${page.alternates}" rel="alternate" th:type="${alternate.type}" th:href="${alternate.href}" th:title="${alternate.label}">
   <script type="application/ld+json" th:utext="${page.jsonLd}"></script>
 </head>
@@ -24,6 +27,20 @@
   </p>
   <h1 th:lang="${page.title.language}" th:text="${page.title.text}">Label of the resource</h1>
   <p class="iri"><a th:href="${page.iri}" th:text="${page.iri}">https://data.example.org/id/x</a></p>
+
+  <!--/* The map island: without JavaScript, the geometries are still there as text */-->
+  <section class="block map-block" th:if="${!page.geometries.isEmpty()}" data-map>
+    <h2>Map</h2>
+    <div class="map" hidden></div>
+    <ul class="geometries">
+      <li th:each="geometry : ${page.geometries}">
+        <span class="where" th:text="${geometry.label}">Voorbeeldbedrijf · adres</span>
+        <code th:data-wkt="${geometry.onMap} ? ${geometry.wkt} : null"
+              th:data-label="${geometry.label}" th:text="${geometry.wkt}">POINT(4.4 51.2)</code>
+        <span class="datatype" th:unless="${geometry.onMap}">not on the map: this spike shows only WGS84</span>
+      </li>
+    </ul>
+  </section>
 
   <section class="block" th:each="block : ${page.blocks}">
     <details th:open="${block.open}">

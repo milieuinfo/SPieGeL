@@ -29,9 +29,9 @@ spiegel:
           profiles:
             full:
               queries:
-                - |
-                  CONSTRUCT { ?resource ?p ?o }
-                  WHERE { ?resource ?p ?o }
+                - |                  # its own triples, and one level of blank nodes (its geometries)
+                  CONSTRUCT { ?resource ?p ?o . ?o ?p2 ?o2 }
+                  WHERE { ?resource ?p ?o OPTIONAL { FILTER isBlank(?o) ?o ?p2 ?o2 } }
                 - |                  # what refers to it, with labels
                   PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
                   CONSTRUCT { ?s ?p ?resource ; rdfs:label ?label }
