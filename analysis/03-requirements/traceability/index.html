@@ -1635,6 +1635,8 @@
       
         
       
+        
+      
     
     
     
@@ -2564,6 +2566,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2663,8 +2693,6 @@
       
         
       
-        
-      
     
     
     
@@ -2722,34 +2750,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -2927,7 +2927,7 @@
 <td>FR-URI-01, FR-RA-01, FR-RA-02</td>
 <td>M</td>
 <td>1</td>
-<td><code>spiegel-application</code></td>
+<td><code>spiegel-adapter-in-rest</code> (templates), <code>spiegel-adapter-out-sparqlendpoint</code> (queries)</td>
 </tr>
 <tr>
 <td>Endpoints by kind, each optional, the same in every set-up</td>
@@ -3308,13 +3308,13 @@
 <td>—</td>
 </tr>
 <tr>
-<td>Descriptions bounded to their subject</td>
-<td>no, queries decide</td>
+<td>The configured queries define the description</td>
+<td>yes</td>
 <td>—</td>
 <td>FR-RA-06</td>
 <td>M</td>
 <td>1</td>
-<td><code>spiegel-application</code>, tenant queries</td>
+<td><code>spiegel-adapter-out-sparqlendpoint</code>, tenant configuration</td>
 </tr>
 <tr>
 <td>Paging of large properties, in HTML and RDF alike</td>

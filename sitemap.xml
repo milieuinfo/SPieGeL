@@ -141,6 +141,10 @@
          <lastmod>2026-12-17</lastmod>
     </url>
     <url>
+         <loc>https://milieuinfo.github.io/SPieGeL/adr/0032-configured-queries-define-a-description/</loc>
+         <lastmod>2026-12-17</lastmod>
+    </url>
+    <url>
          <loc>https://milieuinfo.github.io/SPieGeL/adr/template/</loc>
          <lastmod>2026-12-17</lastmod>
     </url>
@@ -258,10 +262,6 @@
     </url>
     <url>
          <loc>https://milieuinfo.github.io/SPieGeL/specs/001-dereference-resource-as-rdf/adapter-selection-logic/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://milieuinfo.github.io/SPieGeL/specs/001-dereference-resource-as-rdf/plan/</loc>
          <lastmod>2026-12-17</lastmod>
     </url>
     <url>

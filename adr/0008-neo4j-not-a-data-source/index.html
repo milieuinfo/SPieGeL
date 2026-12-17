@@ -1575,6 +1575,8 @@
       
         
       
+        
+      
     
     
     
@@ -2584,6 +2586,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2683,8 +2713,6 @@
       
         
       
-        
-      
     
     
     
@@ -2742,34 +2770,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -2967,6 +2967,7 @@
 <li>Building and running such a database is a matter for the loading chain (open question 15) and for the consumer application (<a href="../0006-resources-and-event-streams/">ADR 0006</a>), not for SPieGeL.</li>
 <li>Which use cases actually need Neo4j remains open (open question 33). If one ever requires SPieGeL to read live data from Neo4j, a new ADR must supersede this one.</li>
 </ul>
+<p><em>Note of 2026-12-17:</em> a description is no longer bounded to its subject; the configured queries decide what it holds (<a href="../0032-configured-queries-define-a-description/">ADR 0032</a>). That does not change this decision: those queries are SPARQL, and fetch what is directly around a resource.</p>
 
 
 

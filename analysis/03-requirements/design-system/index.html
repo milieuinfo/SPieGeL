@@ -1723,6 +1723,8 @@
       
         
       
+        
+      
     
     
     
@@ -2652,6 +2654,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2751,8 +2781,6 @@
       
         
       
-        
-      
     
     
     
@@ -2810,34 +2838,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3507,7 +3507,7 @@
 </table>
 <p>Two points in the document needed an answer from SPieGeL itself. Both are answered by <a href="../../../adr/0015-paged-lists-as-resources/">ADR 0015</a>: incoming relations are paged lists with their own URI (<code>?_inverse=…</code>), and counts are bounded ("more than 1,000") and cached per data version. <code>vl-pager</code> needs no total, because each page says whether there is a next one.</p>
 <ul>
-<li><strong>Paged incoming relations.</strong> The document assumes that long lists of incoming relations follow the same paging as the RDF, as a paged list with its own URI. FR-RA-07 only pages the subject's own properties; incoming relations are not part of a description (<a href="../../../adr/0006-resources-and-event-streams/">ADR 0006</a>). How they are paged belongs with <a href="../../06-open-questions/#front-end">open question 24</a>.</li>
+<li><strong>Paged incoming relations.</strong> The document assumes that long lists of incoming relations follow the same paging as the RDF, as a paged list with its own URI. FR-RA-07 only pages the subject's own properties. Incoming relations can be part of a description, if the endpoint's queries fetch them (<a href="../../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>), but the default queries do not. How they are paged belongs with <a href="../../06-open-questions/#front-end">open question 24</a>.</li>
 <li><strong>Counts per relation.</strong> The block shows a count per incoming relation, from a separate count query. A <code>COUNT</code> is costly on a large store (open question 35), so the count must be bounded (for example "more than 1,000") or cached per data version.</li>
 </ul>
 <h2 id="the-same-house-style-elsewhere-datavlaanderenbe">The same house style elsewhere: data.vlaanderen.be<a class="headerlink" href="#the-same-house-style-elsewhere-datavlaanderenbe" title="Permanent link">&para;</a></h2>

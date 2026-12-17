@@ -1740,6 +1740,8 @@
       
         
       
+        
+      
     
     
     
@@ -2669,6 +2671,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2768,8 +2798,6 @@
       
         
       
-        
-      
     
     
     
@@ -2827,34 +2855,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3179,7 +3179,7 @@
 </tr>
 <tr>
 <td>2</td>
-<td><strong>Find the tenant, then the endpoint</strong>, among the tenants that <code>spiegel-bootstrap</code> gave the web adapter at start-up. The tenant is matched by its one rule: a host name, an internal path prefix to which the proxy forwards, or both. The prefix is dropped. The rest of the path is matched against the URI templates of that tenant's endpoints, which are registered as Spring MVC routes. When several match, the most specific wins: the fewest variables, then the longest template, with multi-segment variables last. Variables are typed by a pattern; a value that does not match its pattern does not match the template. No match gives <code>404</code>, without a query. A value that matches is not checked against a list: the data decides whether the resource exists (step 12), and a negative result is cached per data version. The endpoint's kind decides what follows: the steps below are for <code>document</code> and <code>redirect</code> endpoints. For a document endpoint, the web adapter fills in the template for the resource's URI and creates a <code>Resource</code>: the resource's <code>namespace</code>, <code>pad</code> and <code>localid</code>, the document's URI, whether the document's fragments are included, the variables and the endpoint's key. The match needs no data, so it comes first, and the steps after it always know the tenant and the endpoint (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>).</td>
+<td><strong>Find the tenant, then the endpoint</strong>, among the tenants that <code>spiegel-bootstrap</code> gave the web adapter at start-up. The tenant is matched by its one rule: a host name, an internal path prefix to which the proxy forwards, or both; a single tenant needs none. The prefix is dropped. The rest of the path, for document and redirect endpoints without a format suffix, is matched against the URI templates of that tenant's endpoints, which are registered as Spring MVC routes. When several match, the most specific wins: the fewest variables, then the longest template, with multi-segment variables last. Variables are typed by a pattern; a value that does not match its pattern does not match the template. No match gives <code>404</code>, without a query. A value that matches is not checked against a list: the data decides whether the resource exists (step 12), and a negative result is cached per data version. The endpoint's kind decides what follows: the steps below are for <code>document</code> and <code>redirect</code> endpoints. For a document endpoint, the web adapter fills in the template for the resource's URI and creates a <code>Resource</code>: the resource's <code>namespace</code>, <code>pad</code> and <code>localid</code>, the document's URI, whether the document's fragments are included, the variables and the endpoint's key. The match needs no data, so it comes first, and the steps after it always know the tenant and the endpoint (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>).</td>
 <td>web adapter</td>
 <td>FR-EP-01 to 04, FR-MT-01, FR-MT-02, FR-URI-01, FR-URI-03 to 05, FR-URI-12, FR-URI-13</td>
 </tr>
@@ -3197,13 +3197,13 @@
 </tr>
 <tr>
 <td>5</td>
-<td><strong>Redirect.</strong> If the endpoint is a redirect, answer with its status, by default <code>303 See Other</code>, and its location, filled in with the variables and made absolute with the tenant's public base, for every media type. The data is not consulted, so the redirect reveals nothing about whether the resource exists or is visible. A deployment whose proxy answers the redirects has no such endpoint.</td>
+<td><strong>Redirect.</strong> If the endpoint is a redirect, answer with its status, by default <code>303 See Other</code>, and its location, filled in with the variables and made absolute with the tenant's public base, for every media type. A format suffix and the query string are carried over. The data is not consulted, so the redirect reveals nothing about whether the resource exists or is visible. A deployment whose proxy answers the redirects has no such endpoint.</td>
 <td>web adapter</td>
 <td>FR-URI-02, FR-URI-11, NFR-SEC-07</td>
 </tr>
 <tr>
 <td>6</td>
-<td><strong>Negotiate the media type.</strong> A format suffix or <code>_format</code> overrides <code>Accept</code>. Otherwise the client's quality values are weighed against SPieGeL's quality per format; no <code>Accept</code>, or only <code>*/*</code>, gives HTML. Nothing acceptable gives <code>406</code>.</td>
+<td><strong>Negotiate the media type.</strong> A format suffix (recognised in step 2) or <code>_format</code> overrides <code>Accept</code>. Otherwise the client's quality values are weighed against SPieGeL's quality per format; no <code>Accept</code>, or only <code>*/*</code>, gives HTML. Nothing acceptable gives <code>406</code>.</td>
 <td>web adapter</td>
 <td>FR-CN-01, FR-CN-02, FR-CN-05, FR-CN-08</td>
 </tr>
@@ -3233,7 +3233,7 @@
 </tr>
 <tr>
 <td>10</td>
-<td><strong>Select the queries</strong> on a cache miss: those configured for the endpoint whose conditions hold for the profile. The core does not know them.</td>
+<td><strong>Select the queries</strong> on a cache miss: those configured for the endpoint and the profile. They define what the description holds, incoming relations included (<a href="../../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>). An endpoint without profiles uses the default profile with its default queries. The core does not know the queries.</td>
 <td>SPARQL adapter, from its configuration</td>
 <td>FR-RA-01 to 03</td>
 </tr>
@@ -3245,9 +3245,9 @@
 </tr>
 <tr>
 <td>12</td>
-<td><strong>Merge and check.</strong> The SPARQL adapter merges the results into one RDF description, with blank nodes to the configured depth and <code>owl:unionOf</code> lists expanded for vocabularies. If a query failed or timed out, the request fails (step E2), and nothing is cached. A description that reaches the tenant's ceiling on triples is not a failure: it is served and cached, marked as incomplete in the RDF and in a header (NFR-OPS-09). The core then checks the description. If it is empty, SPieGeL looks for a recorded move or removal of this URI: a move gives <code>301</code> to the new URI, a removal gives <code>410</code> with its tombstone (FR-URI-08, FR-URI-10, FR-URI-11). Otherwise the result is <em>not found</em>: the resource does not exist, or the caller may not see it. Otherwise, add the links between the document and the thing it describes (<code>foaf:primaryTopic</code>, <code>foaf:page</code>), unless both have the same URI. For an endpoint that also describes the document and its fragments, the description is empty only when it holds no triple about the resource, the document or any fragment.</td>
+<td><strong>Merge and check.</strong> The SPARQL adapter merges the results into one RDF description, with <code>owl:unionOf</code> lists expanded for vocabularies. If a query failed or timed out, the request fails (step E2), and nothing is cached. A description that reaches the tenant's ceiling on triples is not a failure: it is served and cached, marked as incomplete in the RDF and in a header (NFR-OPS-09). The core leaves nothing out of it. If the queries returned no triples at all, SPieGeL looks for a recorded move or removal of this URI: a move gives <code>301</code> to the new URI, a removal gives <code>410</code> with its tombstone (FR-URI-08, FR-URI-10, FR-URI-11). Otherwise the result is <em>not found</em>: the resource does not exist, or the caller may not see it. Otherwise, add the links between the document and the thing it describes (<code>foaf:primaryTopic</code>, <code>foaf:page</code>), unless both have the same URI.</td>
 <td>SPARQL adapter, then core</td>
-<td>FR-RA-01, FR-RA-04, FR-RA-05, FR-URI-06 to 08, FR-URI-10, FR-URI-11, NFR-OPS-09, NFR-SEC-07</td>
+<td>FR-RA-01, FR-RA-04 to 06, FR-URI-06 to 08, FR-URI-10, FR-URI-11, NFR-OPS-09, NFR-SEC-07</td>
 </tr>
 <tr>
 <td>13</td>

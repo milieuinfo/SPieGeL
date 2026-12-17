@@ -1751,6 +1751,8 @@
       
         
       
+        
+      
     
     
     
@@ -2680,6 +2682,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2779,8 +2809,6 @@
       
         
       
-        
-      
     
     
     
@@ -2838,34 +2866,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3131,7 +3131,7 @@
 <h1 id="selecting-the-outbound-adapter">Selecting the outbound adapter<a class="headerlink" href="#selecting-the-outbound-adapter" title="Permanent link">&para;</a></h1>
 <p><strong>Date:</strong> 2026-11-30
 <strong>Question:</strong> <a href="../../../specs/001-dereference-resource-as-rdf/adapter-selection-logic/">Adapter selection logic</a>, feature 001
-<strong>Decision proposed in:</strong> <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a></p>
+<strong>Decided in:</strong> <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a></p>
 <p><em>Note of 2026-12-17:</em> since <a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>, a tenant has endpoints instead of resource types with a pair of templates. Where this page says "tenant and URI template", read "endpoint". The comparison and the recommendation do not change: the endpoint's key is the route key that replaces <code>configid</code>.</p>
 <h2 id="question">Question<a class="headerlink" href="#question" title="Permanent link">&para;</a></h2>
 <p>Several outbound adapters can be configured at start-up, each implementing the same outbound port:</p>
@@ -3290,7 +3290,7 @@
 <li><strong>Route with a composite (A).</strong> Each tenant and URI template refers by name to one of the configured repositories; several can refer to the same one. All queries of a template run on that repository, so merging several data sources into one description (AC-2.7) is deferred. Combining different <em>kinds</em> of adapter for one template is not supported until it is needed.</li>
 <li><strong>Move to B</strong> when one description must come from different kinds of adapter. Merging then belongs in the core.</li>
 </ol>
-<p>The decision that shapes all of this is <strong>whether a data source is chosen per URI template or per query</strong>. <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a> proposes both: per template for the repository, per query for the data source within it.</p>
+<p>The decision that shapes all of this is <strong>whether a data source is chosen per URI template or per query</strong>. <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a> decides it: per URI template, now per endpoint. All its queries run on that one data source.</p>
 
 
 

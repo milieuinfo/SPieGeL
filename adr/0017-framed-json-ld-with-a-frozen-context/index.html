@@ -1575,6 +1575,8 @@
       
         
       
+        
+      
     
     
     
@@ -2584,6 +2586,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2683,8 +2713,6 @@
       
         
       
-        
-      
     
     
     
@@ -2742,34 +2770,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -2987,6 +2987,22 @@
 <li>A short spike must confirm how framing and compaction are done with Jena 6 and Titanium, and what they cost per response against NFR-PERF-01.</li>
 <li>The context path, such as <code>/context/</code>, is reserved on every host, like <code>/sparql</code>.</li>
 </ul>
+<p><em>Amended on 2026-12-17:</em> <strong>a JSON-LD description is an array of objects, not one root object.</strong> The configured queries define a description (<a href="../0032-configured-queries-define-a-description/">ADR 0032</a>), so it can hold triples with other subjects, such as incoming relations. One frame with the resource as its only root would leave those out, against decision 5. Decision 1 becomes:</p>
+<ul>
+<li>the document has one <code>@context</code> and an array, <code>@graph</code>;</li>
+<li>the resource is always the first object, in the form of decision 1: blank nodes nested, linked resources with what the description holds about them;</li>
+<li>every other subject that is not already nested in the resource follows as an object of its own, ordered by IRI. Where it refers to the resource, it holds only the <code>id</code>, so that the resource is not repeated;</li>
+<li>it is an array even when the resource is the only object, so that the shape does not depend on the data.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"@context"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://data.example.org/context/v3.jsonld"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"@graph"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://data.example.org/id/stof/benzeen"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Concept"</span><span class="p">],</span><span class="w"> </span><span class="nt">"prefLabel"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"nl"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"benzeen"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://data.example.org/id/emissie/5"</span><span class="p">,</span><span class="w"> </span><span class="nt">"stof"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://data.example.org/id/stof/benzeen"</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The same holds for <code>application/json</code>. A web developer reads <code>data["@graph"][0].prefLabel.nl</code> instead of <code>data.prefLabel.nl</code>, as the price for one shape that never loses a triple. Whether one frame can produce this, or SPieGeL frames the resource and the other subjects separately, is part of the spike mentioned above.</p>
 
 
 

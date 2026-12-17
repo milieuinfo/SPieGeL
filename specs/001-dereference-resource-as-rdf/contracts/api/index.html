@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://milieuinfo.github.io/SPieGeL/specs/001-dereference-resource-as-rdf/contracts/api/">
       
       
-        <link rel="prev" href="../../plan/">
+        <link rel="prev" href="../../spec/">
       
       
         <link rel="next" href="../../spring-content-negotiation/">
@@ -1573,6 +1573,8 @@
       
         
       
+        
+      
     
     
     
@@ -2502,6 +2504,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../../adr/template/" class="md-nav__link">
         
   
@@ -2605,8 +2635,6 @@
       
         
       
-        
-      
     
     
     
@@ -2664,34 +2692,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -2923,7 +2923,7 @@
 <h2 id="get-idpath">GET /id/{path}<a class="headerlink" href="#get-idpath" title="Permanent link">&para;</a></h2>
 <p><strong>Purpose:</strong> redirect from a thing to the document that describes it. <strong>Spec requirement:</strong> FR-1, Story 1.</p>
 <p>Request: <code>GET</code> or <code>HEAD</code>, any <code>Accept</code>, optional format suffix and query string.</p>
-<p>Response <code>303 See Other</code>: <code>Location</code> = the absolute <code>doc</code> URI from the tenant's base, with the suffix and the query string carried over. CORS headers. No body.</p>
+<p>Response <code>303 See Other</code>: <code>Location</code> = the absolute <code>doc</code> URI from the tenant's base, with the suffix, at the end of the location's path, and the query string carried over. CORS headers. No body.</p>
 <table>
 <thead>
 <tr>
@@ -2943,12 +2943,17 @@
 <td>method other than <code>GET</code> or <code>HEAD</code></td>
 <td>problem <code>method-not-allowed</code>, <code>Allow: GET, HEAD</code></td>
 </tr>
+<tr>
+<td>500</td>
+<td>unexpected failure</td>
+<td>problem <code>internal-error</code>, <code>Cache-Control: no-store</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="get-docpathttlntrdfjsonldrj_formatttlntrdfjsonldrj">GET /doc/{path}[.ttl|.nt|.rdf|.jsonld|.rj][?_format=ttl|nt|rdf|jsonld|rj]<a class="headerlink" href="#get-docpathttlntrdfjsonldrj_formatttlntrdfjsonldrj" title="Permanent link">&para;</a></h2>
-<p><strong>Purpose:</strong> the bounded description of a thing in RDF. <strong>Spec requirement:</strong> FR-2, FR-3, Stories 2 and 3.</p>
+<p><strong>Purpose:</strong> the description of a thing in RDF. <strong>Spec requirement:</strong> FR-2, FR-3, Stories 2 and 3.</p>
 <p>Request: <code>GET</code> or <code>HEAD</code>; the format from the suffix, then <code>_format</code>, then <code>Accept</code> (preference Turtle, JSON-LD, N-Triples, RDF/XML, RDF/JSON; no <code>Accept</code> gives Turtle).</p>
-<p>Response <code>200 OK</code>: body in the chosen format; <code>Content-Type</code>; <code>Link</code> with <code>rel="alternate"</code> and <code>type</code> for the five suffix URLs; when negotiated by <code>Accept</code>, <code>Vary: Accept</code> and <code>Content-Location</code> = the suffix URL; CORS headers. The graph holds the subject's triples, blank nodes to the tenant's depth, label and type of linked IRIs, and <code>foaf:primaryTopic</code> / <code>foaf:page</code>.</p>
+<p>Response <code>200 OK</code>: body in the chosen format; <code>Content-Type</code>; <code>Link</code> with <code>rel="alternate"</code> and <code>type</code> for the five suffix URLs; when negotiated by <code>Accept</code>, <code>Vary: Accept</code> and <code>Content-Location</code> = the suffix URL; CORS headers. The graph holds what the queries of the endpoint's default profile return, incoming relations included if they fetch them, and <code>foaf:primaryTopic</code> / <code>foaf:page</code>. The default queries fetch the subject's triples, blank nodes to three levels, and the label and type of linked IRIs.</p>
 <table>
 <thead>
 <tr>
@@ -2971,21 +2976,21 @@
 <tr>
 <td>405</td>
 <td>method other than <code>GET</code> or <code>HEAD</code></td>
-<td>problem <code>method-not-allowed</code></td>
+<td>problem <code>method-not-allowed</code>, <code>Allow: GET, HEAD</code></td>
 </tr>
 <tr>
 <td>406</td>
 <td>nothing acceptable; unknown <code>_format</code>; RDF/XML asked for explicitly but impossible</td>
-<td>problem <code>not-acceptable</code></td>
+<td>problem <code>not-acceptable</code>; <code>Vary: Accept</code> when it depends on <code>Accept</code></td>
 </tr>
 <tr>
 <td>500</td>
-<td>unexpected failure</td>
+<td>unexpected failure, or a configured query that SPieGeL itself cannot use</td>
 <td>problem <code>internal-error</code>, <code>Cache-Control: no-store</code></td>
 </tr>
 <tr>
 <td>502</td>
-<td>a data source failed or returned an unreadable result</td>
+<td>a data source failed, refused a query or returned an unreadable result</td>
 <td>problem <code>source-error</code>, <code>Cache-Control: no-store</code></td>
 </tr>
 <tr>
@@ -3031,7 +3036,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../../plan/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Plan">
+          <a href="../../spec/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Specification">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3041,7 +3046,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Plan
+                Specification
               </div>
             </div>
           </a>

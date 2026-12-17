@@ -1666,6 +1666,8 @@
       
         
       
+        
+      
     
     
     
@@ -2595,6 +2597,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../adr/template/" class="md-nav__link">
         
   
@@ -2694,8 +2724,6 @@
       
         
       
-        
-      
     
     
     
@@ -2753,34 +2781,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3031,7 +3031,7 @@
 <h2 id="architecture-and-operations">Architecture and operations<a class="headerlink" href="#architecture-and-operations" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Which edge concerns move into SPieGeL?</strong> The <code>303</code> redirect, CORS, HSTS and input filtering are currently handled by the reverse proxy. Rate limiting (NFR-OPS-08) is a new concern for the same choice. At the edge it protects SPieGeL before any work is done, but it only knows addresses. That is enough for public access, which is unauthenticated, but not for limits per authenticated client. In SPieGeL it can also limit per authenticated client, per tenant and per kind of request, but it needs a counter shared between nodes. See <a href="../05-architecture/request-flow/#steps">Request flow</a>. <em>Answered by <a href="../../adr/0022-edge-concerns/">ADR 0022</a>:</em> the proxy keeps TLS, HSTS, generic limits and flood protection per address; SPieGeL answers the <code>303</code>, sets CORS and enforces the real rate limits, counting per node in phase 1 behind a <code>RateLimitPort</code>.</li>
-<li><strong>Does the core use Jena's model types,</strong> or its own RDF abstraction? See <a href="../05-architecture/hexagonal-design/#rules-that-keep-the-core-clean">Hexagonal design</a>. <em>Answered by <a href="../../adr/0010-jena-graph-types-in-the-core/">ADR 0010</a>:</em> the core uses Jena's graph types from <code>jena-core</code>, and nothing from <code>jena-arq</code>. <em>Reopened on 2026-11-01:</em> the core has a domain model of its own, and the type of its RDF description is to be chosen again between Jena's <code>Model</code>, Jena's <code>Graph</code> and Commons RDF's <code>Graph</code>. ADR 0010 is <em>Proposed</em> again; nothing from <code>jena-arq</code> stays the rule.</li>
+<li><strong>Does the core use Jena's model types,</strong> or its own RDF abstraction? See <a href="../05-architecture/hexagonal-design/#rules-that-keep-the-core-clean">Hexagonal design</a>. <em>Answered by <a href="../../adr/0010-jena-graph-types-in-the-core/">ADR 0010</a>:</em> the core uses Jena's graph types from <code>jena-core</code>, and nothing from <code>jena-arq</code>. <em>Reopened on 2026-11-01:</em> the core has a domain model of its own, and the type of its RDF description is to be chosen again between Jena's <code>Model</code>, Jena's <code>Graph</code> and Commons RDF's <code>Graph</code>. ADR 0010 is <em>Proposed</em> again; nothing from <code>jena-arq</code> stays the rule. <em>Answered again on 2026-12-17:</em> Jena's <code>Graph</code>; ADR 0010 is <em>Accepted</em> again.</li>
 <li><strong>Is the data loading (ETL) chain in scope</strong> of this project at all, or a separate line of work?</li>
 <li><strong>Which configuration mechanism in production?</strong> For example environment variables, mounted files or a configuration server. <em>Answered by <a href="../../adr/0013-tenant-configuration-delivery/">ADR 0013</a>:</em> a versioned artefact built from one central configuration repository, validated in CI, mounted read-only and rolled out with a rolling restart; credentials come from the platform's secret store. Since <a href="../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>, that artefact holds a YAML file next to the files that stay RDF or JSON, and the YAML may also be part of <code>application.yml</code> in the jar.</li>
 <li><strong>Fork pull requests:</strong> the internal CI does not build pull requests from external forks. When external contributors appear, do we add a minimal public CI for them?</li>
@@ -3077,7 +3077,7 @@
 </ul>
 </li>
 <li><strong>Access levels would need a new design.</strong> Today Virtuoso enforces the access levels with one read-only account per level, which can only read that level's graphs (NFR-SEC-02). Neo4j's fine-grained permissions on labels, relationship types and properties are, as far as we know, part of the commercial Enterprise edition only. The graph-based model would have to be translated into those permissions, and access is restricted per triple (question 29), which maps badly onto nodes and properties. That is a new security design with new risks, while question 29 leans towards an option that rebuilds no security.</li>
-<li><strong>Its strengths matter little to SPieGeL.</strong> Neo4j has full-text and vector indexes and is strong at traversals. But keyword search uses the data source's own full-text index (FR-SRCH-01), which Virtuoso and QLever have; hierarchies and collections (FR-HTML-05) work with SPARQL property paths; and a description is bounded to its subject (FR-RA-06), so deep traversals are not part of SPieGeL's core task. A vector index matters for LLM use cases such as GraphRAG, which are not in SPieGeL's scope (assisted query building is <em>won't</em>).</li>
+<li><strong>Its strengths matter little to SPieGeL.</strong> Neo4j has full-text and vector indexes and is strong at traversals. But keyword search uses the data source's own full-text index (FR-SRCH-01), which Virtuoso and QLever have; hierarchies and collections (FR-HTML-05) work with SPARQL property paths; and a description holds a resource and what its queries fetch around it (FR-RA-06), so deep traversals are not part of SPieGeL's core task. A vector index matters for LLM use cases such as GraphRAG, which are not in SPieGeL's scope (assisted query building is <em>won't</em>).</li>
 </ul>
 <p>Neo4j may still be worth investigating <strong>beside</strong> SPieGeL, for use cases where a property graph is stronger than SPARQL: graph algorithms (paths, centrality, communities, for example networks of companies, permits and sites), graph data science, visual exploration of a network, GraphRAG, or data that a source system already keeps in Neo4j. Ways to connect it, none of which makes Neo4j a SPieGeL store:</p>
 <ol>
@@ -3115,7 +3115,9 @@
 <p>This belongs with caching (feature 002) and the edge concerns of <a href="../../adr/0022-edge-concerns/">ADR 0022</a>. It does not change feature 001.
 44. <strong>Where is the caller's access level derived?</strong> The web adapter passes a <code>UserContext</code> (username and roles) to the core and determines no access level (<a href="../05-architecture/hexagonal-design/#domain-model">Hexagonal design</a>). Either the core derives the <code>AccessLevel</code> from the roles, as the highest level they grant, and passes it to the outbound ports; or the level means nothing to the core, and only the outbound adapter that needs it, such as the SPARQL adapter choosing the credentials for a level, maps the roles itself. The choice also decides how the cache key holds the caller's level (NFR-SEC-03, <a href="../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>): with a level in the core, the key holds the level; without one, the core must still key by something that separates what callers may see, such as the roles, or ask the adapter for the level.
 45. <strong>What does a collection endpoint offer?</strong> <a href="../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a> reserves the kind <code>collection</code> for a list of resources that does not belong to one subject, such as all emissions at <code>/doc/emissie</code>. Still open: whether a configured query selects its members, whether a client can filter and sort, and whether it reuses the pages and Hydra links of <a href="../../adr/0015-paged-lists-as-resources/">ADR 0015</a>. To be settled in a specification of its own.
-47. <strong>How do the queries of a document with its hash URIs find the fragments?</strong> <a href="../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>, decision 4, says what the description holds, not how it is queried. Still open: whether the default query selects the fragments by the start of their URI, which can make a store read every subject, or by <code>rdfs:isDefinedBy</code>, which the data must then have, or by both, as the <a href="../02-current-platform/request-flows/#nsmodel-vocabulary-page">predecessor</a> does; which values a tenant's own query gets besides <code>?resource</code>, such as the document's URI; and what is kept first when the description reaches its ceiling (NFR-OPS-09). To be settled in the specification of the feature that builds it (FR-URI-12, phase 2).</p>
+47. <strong>How do the queries of a document with its hash URIs find the fragments?</strong> <a href="../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>, decision 4, says what the default queries must fetch, not how. Still open: whether they select the fragments by the start of their URI, which can make a store read every subject, or by <code>rdfs:isDefinedBy</code>, which the data must then have, or by both, as the <a href="../02-current-platform/request-flows/#nsmodel-vocabulary-page">predecessor</a> does; which values a tenant's own query gets besides <code>?resource</code>, such as the document's URI; and what is kept first when the description reaches its ceiling (NFR-OPS-09). To be settled in the specification of the feature that builds it (FR-URI-12, phase 2).
+48. <strong>How does framed JSON-LD show a description with several subjects?</strong> Since <a href="../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>, queries can also fetch incoming relations and properties of other resources. The frame of <a href="../../adr/0017-framed-json-ld-with-a-frozen-context/">ADR 0017</a> has the resource as its only root, and framing drops what cannot be reached from it, without a warning. The options are: the other subjects next to the resource in one <code>@graph</code>; incoming relations under the resource with <code>@reverse</code>; or a frame per profile, in the configuration. Whatever is chosen, JSON-LD must hold the same triples as the other formats. <em>Answered by <a href="../../adr/0017-framed-json-ld-with-a-frozen-context/">ADR 0017</a>, amended on 2026-12-17:</em> a description is always an array of objects in <code>@graph</code>, with the resource first and the other subjects after it.
+49. <strong>When is a resource gone, if others still refer to it?</strong> SPieGeL looks for a move or a tombstone only when a description is empty (FR-URI-11). If an endpoint's queries fetch incoming relations (<a href="../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>), a removed resource to which others still refer has a description, and gets <code>200</code> instead of <code>301</code> or <code>410</code>. The options are: such queries require a triple of the resource itself; the configuration says which query decides whether the resource exists; or SPieGeL always looks for a move or a tombstone, at the cost of a query. To be settled with moved and removed URIs (phase 2).</p>
 </li>
 </ol>
 

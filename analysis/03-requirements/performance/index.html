@@ -1668,6 +1668,8 @@
       
         
       
+        
+      
     
     
     
@@ -2597,6 +2599,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2696,8 +2726,6 @@
       
         
       
-        
-      
     
     
     
@@ -2755,34 +2783,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3022,7 +3022,7 @@
 <li><strong>The resource description is not served from the store.</strong> <code>purl.uniprot.org</code> redirects (<code>301</code>) to UniProt's REST service, which serves the 870 kB Turtle file. Its time to first byte (191 ms) includes the redirect.</li>
 <li><strong>UniProt ties caching to its data release.</strong> Responses carry <code>ETag: W/"2026_03"</code> (the release), <code>Cache-Control: public</code> and an <code>Expires</code> one day later. A cache can keep a response until the data changes. This fits SPieGeL, whose domains are loaded in batches: an entity tag per data version makes validation (<code>304 Not Modified</code>) cheap (NFR-OPS-03).</li>
 </ul>
-<p>What this means for SPieGeL: a store like QLever answers bounded lookups, which is what SPieGeL's description queries are (FR-RA-06, FR-RA-07), in a few tens of milliseconds, even on a dataset far larger than any of the department's domains. SPieGeL's own share, running several queries, fetching labels and rendering HTML, must stay in proportion to that.</p>
+<p>What this means for SPieGeL: a store like QLever answers bounded lookups, which is what SPieGeL's default description queries are (FR-RA-06, FR-RA-07), in a few tens of milliseconds, even on a dataset far larger than any of the department's domains. A domain's own queries can cost more, for example when they fetch incoming relations. SPieGeL's own share, running several queries, fetching labels and rendering HTML, must stay in proportion to that.</p>
 <h2 id="the-predecessor-today">The predecessor today<a class="headerlink" href="#the-predecessor-today" title="Permanent link">&para;</a></h2>
 <p>Aggregated figures from the predecessor's own logs, to set the targets against. They are a first baseline, not a measurement of peak load: the application log covers only one afternoon, because it is reset on every deployment.</p>
 <p><strong>Resource descriptions (<code>/doc</code>)</strong>, from the duration the predecessor logs per request, in two samples: 48 minutes on the afternoon of 7 October 2026 (13:55 to 14:42 UTC) and 85 minutes on the morning of 8 October 2026 (07:31 to 08:56 UTC), all domains together:</p>

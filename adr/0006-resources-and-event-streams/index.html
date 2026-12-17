@@ -1575,6 +1575,8 @@
       
         
       
+        
+      
     
     
     
@@ -2584,6 +2586,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2683,8 +2713,6 @@
       
         
       
-        
-      
     
     
     
@@ -2742,34 +2770,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -2968,6 +2968,7 @@
 <li>Integration across stores and domains on the consumer's side, for example with a federating query engine such as Comunica, is left for later (open question 31).</li>
 </ul>
 <p><em>Amended on 2026-12-17:</em> a document endpoint can be configured to describe its resource together with the document itself and every resource whose URI is a hash URI on that document, such as an ontology and its terms. Such a description has several subjects, an exception to decision 2, because a client never sends the fragment to the server. The ceiling on its size still applies (<a href="../0031-configure-endpoints-by-kind/">ADR 0031</a>, decision 4).</p>
+<p><em>Amended on 2026-12-17:</em> <strong>decision 2 no longer applies.</strong> The queries configured for an endpoint and a profile define the description, and they can fetch incoming relations (<a href="../0032-configured-queries-define-a-description/">ADR 0032</a>). What decision 2 describes is now only what SPieGeL's default queries fetch. The consequence that incoming relations are not part of a description, and that descriptions have a predictable size, no longer holds either. The other decisions stay.</p>
 
 
 

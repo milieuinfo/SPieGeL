@@ -1587,6 +1587,8 @@
       
         
       
+        
+      
     
     
     
@@ -2516,6 +2518,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2615,8 +2645,6 @@
       
         
       
-        
-      
     
     
     
@@ -2674,34 +2702,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -2841,6 +2841,8 @@
 <dd>A store that SPieGeL reads from. Initially a SPARQL endpoint; later possibly a relational database exposed as a SPARQL endpoint by Ontop through an R2RML mapping. Other non-RDF sources (files, Web APIs) reach SPieGeL only after an RML processor has loaded them into a store.</dd>
 <dt><strong>Dereference</strong></dt>
 <dd>To look up a URI over HTTP and get something useful back.</dd>
+<dt><strong>Description</strong></dt>
+<dd>What SPieGeL returns about a resource: the merged results of the queries configured for a document endpoint and a profile. See <a href="../../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>.</dd>
 <dt><strong>Domain</strong> (also <em>tenant</em>)</dt>
 <dd>A coherent body of published data with its own host name, data source and URI space, for example <code>imjv</code> (the Integrated Environmental Annual Report).</dd>
 <dt><strong>ELI</strong></dt>
@@ -2858,7 +2860,7 @@
 <dt><strong>Predecessor</strong></dt>
 <dd>The NetKernel-based Linked Open Data platform that SPieGeL replaces.</dd>
 <dt><strong>Profile</strong></dt>
-<dd>A named specification that a representation conforms to, for example "summary" or "full", or "Data Cube" versus "SOSA observation".</dd>
+<dd>A named specification that a representation conforms to, for example "summary" or "full", or "Data Cube" versus "SOSA observation". In SPieGeL, each profile of a document endpoint has its own queries, and one of them is the default.</dd>
 <dt><strong>R2RML</strong></dt>
 <dd><a href="https://www.w3.org/TR/r2rml/">RDB to RDF Mapping Language</a>. A W3C Recommendation (2012) for exposing relational data as RDF. Generalised by RML. Ontop uses R2RML to translate SPARQL queries into SQL per request.</dd>
 <dt><strong>Resource URI template</strong></dt>

@@ -1575,6 +1575,8 @@
       
         
       
+        
+      
     
     
     
@@ -2595,6 +2597,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2694,8 +2724,6 @@
       
         
       
-        
-      
     
     
     
@@ -2753,34 +2781,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -2964,7 +2964,7 @@
 <ul>
 <li><strong>Status:</strong> Accepted</li>
 <li><strong>Date:</strong> 2026-10-25</li>
-<li><strong>Amended:</strong> 2026-12-17: only callers' queries are checked, by an adapter instead of the core; query templates are not checked; example queries are <code>.rq</code> files, checked when they are run</li>
+<li><strong>Amended:</strong> 2026-12-17: only callers' queries are checked, by an adapter instead of the core; query templates are not checked; example queries are <code>.rq</code> files, checked when they are run; the timeout is configured per data source</li>
 </ul>
 <h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
 <p>SPieGeL deals with three kinds of SPARQL query, which differ in who writes them, where they are kept and how far they can be trusted:</p>
@@ -3032,7 +3032,7 @@
 6. <strong>The store decides which graphs a level sees.</strong> <code>FROM</code>, <code>FROM NAMED</code> and <code>GRAPH</code>, with an IRI or a variable, are not checked by SPieGeL: the level's account, or the store's own instance per level, only holds what the level may see. Each data source declares in the tenant configuration whether it <strong>enforces graph permissions</strong>: yes for a store with an account per level that can only read that level's graphs (Virtuoso, Fuseki with access control), no for a store without them (QLever, Oxigraph). The SPARQL adapter cannot detect this itself, so it is declared, and <code>spiegel-bootstrap</code> uses the declaration at start-up (decision 7).
 7. <strong>A store without graph permissions serves one access level only.</strong> <code>spiegel-bootstrap</code> validates this at start-up (<a href="../0028-tenant-configuration-in-yaml/">ADR 0028</a>) and refuses a tenant configuration if a data source that does not enforce graph permissions is shared by more than one access level. Such a store needs its own instance or index per level, as option 1 or 4 of question 29 describes.
 8. <strong>Queries are never rewritten.</strong> SPieGeL refuses or passes a caller's query; it does not add filters or <code>VALUES</code> to restrict graphs.
-9. <strong>The SPARQL adapter enforces a timeout and a maximum number of results</strong> on every query, query templates included, configured per tenant (NFR-OPS-02, NFR-PERF-03). An unbounded property path is not refused when parsing, because hierarchies need paths such as <code>skos:broader*</code> (FR-HTML-05). The timeout stops it.
+9. <strong>The SPARQL adapter enforces a timeout and a maximum number of results</strong> on every query, query templates included. The timeout is configured per data source, because tenants can share one (<a href="../0031-configure-endpoints-by-kind/">ADR 0031</a>), and the maximum number of results per tenant (NFR-OPS-02, NFR-PERF-03). An unbounded property path is not refused when parsing, because hierarchies need paths such as <code>skos:broader*</code> (FR-HTML-05). The timeout stops it.
 10. <strong>The README states</strong> that each data source must be reached with a read-only account (NFR-SEC-01).</p>
 </li>
 </ol>
@@ -3084,7 +3084,7 @@
 </tr>
 <tr>
 <td><code>SELECT * { ?s (&lt;p&gt;|!&lt;p&gt;)* ?o }</code> (an unbounded property path)</td>
-<td>stopped at the tenant's timeout (<code>504</code>), within the bounded pool</td>
+<td>stopped at the data source's timeout (<code>504</code>), within the bounded pool</td>
 </tr>
 <tr>
 <td>A query that uses a prefix the tenant configures, without declaring it</td>

@@ -1571,6 +1571,8 @@
       
         
       
+        
+      
     
     
     
@@ -2500,6 +2502,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2603,8 +2633,6 @@
       
         
       
-        
-      
     
     
     
@@ -2662,34 +2690,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3031,7 +3031,7 @@
 <strong>Date:</strong> 2026-10-27</p>
 <p><em>Note of 2026-12-17:</em> RDF/JSON (<code>application/rdf+json</code>, <code>.rj</code>) was added to the formats of feature 001 after this test. The application, the results and the order of preference below are those of the four formats tested.</p>
 <h2 id="question">Question<a class="headerlink" href="#question" title="Permanent link">&para;</a></h2>
-<p>Should Spring MVC's own content negotiation choose the RDF format of a description, instead of the <code>FormatNegotiator</code> in the <a href="../plan/">plan</a>? In that approach, an <code>HttpMessageConverter</code> is registered per RDF format, the controller returns a Jena <code>Graph</code> and declares the formats in <code>produces</code>, and Spring picks the format from <code>Accept</code> or a request parameter.</p>
+<p>Should Spring MVC's own content negotiation choose the RDF format of a description, instead of the <code>FormatNegotiator</code> in the earlier plan of feature 001 (since withdrawn; it is in the history of this repository)? In that approach, an <code>HttpMessageConverter</code> is registered per RDF format, the controller returns a Jena <code>Graph</code> and declares the formats in <code>produces</code>, and Spring picks the format from <code>Accept</code> or a request parameter.</p>
 <h2 id="how-it-was-tested">How it was tested<a class="headerlink" href="#how-it-was-tested" title="Permanent link">&para;</a></h2>
 <p>A minimal application on the versions of the plan: Spring Boot 4.1.1 (Spring Framework 7), Jena 6.2.0, Java 21, Tomcat. It has:</p>
 <ul>

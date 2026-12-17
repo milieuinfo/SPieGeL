@@ -1679,6 +1679,8 @@
       
         
       
+        
+      
     
     
     
@@ -2608,6 +2610,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2707,8 +2737,6 @@
       
         
       
-        
-      
     
     
     
@@ -2766,34 +2794,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3076,11 +3076,11 @@
 </tr>
 <tr>
 <td><code>Profile</code></td>
-<td>A named view of a resource (for example <em>summary</em> or <em>full</em>), negotiated per Content Negotiation by Profile.</td>
+<td>A named view of a resource (for example <em>summary</em> or <em>full</em>), negotiated per Content Negotiation by Profile. The endpoint's default profile when the client asks for none.</td>
 </tr>
 <tr>
 <td>RDF description</td>
-<td>The merged RDF result, independent of format. Whether it is Jena's <code>org.apache.jena.rdf.model.Model</code>, Jena's <code>Graph</code> or <code>org.apache.commons.rdf.api.Graph</code> is still to be decided (<a href="../../../adr/0010-jena-graph-types-in-the-core/">ADR 0010</a>, <a href="../../06-open-questions/#architecture-and-operations">open question 14</a>).</td>
+<td>The merged RDF result, independent of format, as Jena's <code>org.apache.jena.graph.Graph</code> (<a href="../../../adr/0010-jena-graph-types-in-the-core/">ADR 0010</a>). It holds what the configured queries return; the core leaves nothing out, and adds only the links between the document and the resource (<a href="../../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>).</td>
 </tr>
 <tr>
 <td><code>AccessLevel</code></td>
@@ -3186,7 +3186,7 @@
 </table>
 <h2 id="rules-that-keep-the-core-clean">Rules that keep the core clean<a class="headerlink" href="#rules-that-keep-the-core-clean" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The core has <strong>no</strong> dependency on Spring, servlet APIs, Jena's HTTP client or any template engine. Which RDF type it uses is still to be decided (<a href="../../../adr/0010-jena-graph-types-in-the-core/">ADR 0010</a>); whichever it is, the core uses nothing from <code>jena-arq</code>: it neither parses nor runs SPARQL, nor reads or writes RDF formats.</li>
+<li>The core has <strong>no</strong> dependency on Spring, servlet APIs, Jena's HTTP client or any template engine. Its RDF type is Jena's <code>Graph</code>, from <code>jena-core</code> (<a href="../../../adr/0010-jena-graph-types-in-the-core/">ADR 0010</a>); the core uses nothing from <code>jena-arq</code>: it neither parses nor runs SPARQL, nor reads or writes RDF formats.</li>
 <li>The core knows no URI templates and no queries. They belong to the web adapter and the SPARQL adapter.</li>
 <li>Adapters depend on the core; the core never depends on adapters.</li>
 <li>Authorisation is part of the use case, not of a filter that can be bypassed by a cache hit (NFR-SEC-03).</li>

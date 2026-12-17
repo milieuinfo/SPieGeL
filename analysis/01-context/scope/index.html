@@ -1696,6 +1696,8 @@
       
         
       
+        
+      
     
     
     
@@ -2625,6 +2627,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2724,8 +2754,6 @@
       
         
       
-        
-      
     
     
     
@@ -2783,34 +2811,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3023,7 +3023,7 @@
 <p>SPieGeL is a <strong>read-only Linked Data publishing server</strong>. It:</p>
 <ul>
 <li>dereferences URIs according to a configured URI policy: by default <code>id</code> / <code>doc</code> / <code>ns</code>, but any pattern, including hash URIs, Skolem IRIs and ELI paths;</li>
-<li>assembles the description of a resource from one or more queries on one or more data sources;</li>
+<li>assembles the description of a resource from one or more queries on a configured data source; combining several sources in one description comes later (<a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a>);</li>
 <li>serialises that description in the representation the client negotiates (HTML, Turtle, RDF/XML, N-Triples, JSON-LD, RDF/JSON), optionally per profile;</li>
 <li>exposes one or more public, read-only SPARQL endpoints;</li>
 <li>serves home and portal pages and static content, such as JSON-LD contexts;</li>
@@ -3049,7 +3049,7 @@
 <ul>
 <li>configurable data sources (SPARQL first);</li>
 <li>configurable endpoints for documents, redirects, pages and static content, each with its own URI template, and a template for the URI of the resource that a document describes;</li>
-<li>descriptions bounded to their subject, with paging of large properties and a ceiling on their size;</li>
+<li>descriptions defined by the configured queries, with a default profile and default queries (<a href="../../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>), paging of large properties and a ceiling on their size;</li>
 <li>content negotiation over the common RDF serialisations and HTML;</li>
 <li>simple HTML subject pages that also carry their data as embedded JSON-LD;</li>
 <li>a front page generated from the data it publishes (catalogues, thesauri, classes);</li>

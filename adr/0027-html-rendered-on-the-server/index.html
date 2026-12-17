@@ -1575,6 +1575,8 @@
       
         
       
+        
+      
     
     
     
@@ -2584,6 +2586,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2683,8 +2713,6 @@
       
         
       
-        
-      
     
     
     
@@ -2742,34 +2770,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -2955,7 +2955,7 @@
 <p>The one real advantage of a one-page application is that the global header and footer, with Digitaal Vlaanderen's profile widget, load once per visit instead of once per page. The Flux team measured that widget at more than 200 requests per page load, most of it between 0.15 and 1.7 seconds after navigation starts. The content does not wait for it, because it is already in the HTML, but each click pays for it again.</p>
 <h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>SPieGeL renders HTML on the server.</strong> HTML is one more format of a description, chosen by the same content negotiation, on the same URL, with a format URL of its own such as <code>/doc/x.html</code> and the same <code>Link</code> alternates (FR-CN-01, FR-CN-02). It is built from the same bounded description as the RDF formats, and from the same cache entry (<a href="../0020-cache-key-and-entity-tag/">ADR 0020</a>). There is no separate JSON API for HTML.</li>
+<li><strong>SPieGeL renders HTML on the server.</strong> HTML is one more format of a description, chosen by the same content negotiation, on the same URL, with a format URL of its own such as <code>/doc/x.html</code> and the same <code>Link</code> alternates (FR-CN-01, FR-CN-02). It is built from the same description as the RDF formats, and from the same cache entry (<a href="../0020-cache-key-and-entity-tag/">ADR 0020</a>). There is no separate JSON API for HTML.</li>
 <li><strong>Content is in the light DOM or in slots.</strong> Templates emit Flux tags, slots and CSS classes, and the components upgrade in the browser. Shadow DOM is not rendered on the server, so SPieGeL needs no Node.js at run time. This confirms constraint 2 of the design-system analysis and decision 4 of ADR 0014.</li>
 <li><strong>Interaction comes as islands</strong>, each a component that a page works without:<ul>
 <li>the <strong>geometry map</strong> (<code>vl-map</code>, loaded lazily), with the coordinates or the address also written as text by the server (FR-HTML-07);</li>
@@ -2977,7 +2977,7 @@
 <ul>
 <li>Open question 40 is answered, and question 9 can be decided.</li>
 <li>HTML follows the same request flow as the RDF formats: tenant, template, access level, cache, negotiation. NFR-PERF-01 applies to HTML as it does to RDF, and an HTML page cannot show other data than its RDF.</li>
-<li>Rendering stays in the web adapter, <code>spiegel-adapter-in-rest</code>; it is not a port of the core. When feature 005 adds HTML, RDF serialisation and HTML rendering become two implementations of one rendering interface inside that adapter, as the <a href="../../specs/001-dereference-resource-as-rdf/plan/">plan of feature 001</a> foresaw (decision 10).</li>
+<li>Rendering stays in the web adapter, <code>spiegel-adapter-in-rest</code>; it is not a port of the core. When feature 005 adds HTML, RDF serialisation and HTML rendering become two implementations of one rendering interface inside that adapter, as the earlier plan of feature 001 (since withdrawn; it is in the history of this repository) foresaw (decision 10).</li>
 <li><code>spiegel-adapter-in-rest</code> holds the front-end build of <a href="../0005-flux-design-system-for-html/">ADR 0005</a>, but only for the islands and the Flux bundle; pages and their content are Java templates.</li>
 <li>Every page pays for the global header, which the predecessor's site does not load. SPieGeL accepts that cost and reduces it as in decision 5. A one-page application, or partial navigation, can still be added later on top of pages rendered on the server; the reverse, making a one-page application crawlable afterwards, is much harder.</li>
 <li>The Speculation Rules header and the back/forward cache become requirements of feature 005, and CSP must allow the external rules file.</li>

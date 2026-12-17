@@ -1701,6 +1701,8 @@
       
         
       
+        
+      
     
     
     
@@ -2630,6 +2632,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2729,8 +2759,6 @@
       
         
       
-        
-      
     
     
     
@@ -2788,34 +2816,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3156,7 +3156,7 @@
 </tr>
 <tr>
 <td>NFR-OPS-09</td>
-<td><strong>Bounded descriptions.</strong> Every description has a maximum number of triples, configurable per tenant, in addition to the query timeout. SPieGeL stops while it reads the result stream, so that one large resource never sits in memory as a whole. A description that reaches the ceiling, because its large properties are not configured for paging (FR-RA-07), is <strong>never cut off silently</strong>: the response says that it is incomplete, in the RDF and in a header, and the event is counted as a metric per tenant and endpoint (NFR-OPS-05). Labels for linked IRIs (FR-HTML-10) are fetched in batches, with a cap on their number.</td>
+<td><strong>Bounded descriptions.</strong> Every description has a maximum number of triples, configurable per tenant, in addition to the query timeout. SPieGeL stops while it reads the result stream, so that one large resource never sits in memory as a whole. A description that reaches the ceiling, for example because its large properties are not configured for paging (FR-RA-07) or its queries fetch many incoming relations, is <strong>never cut off silently</strong>: the response says that it is incomplete, in the RDF and in a header, and the event is counted as a metric per tenant and endpoint (NFR-OPS-05). Labels for linked IRIs (FR-HTML-10) are fetched in batches, with a cap on their number.</td>
 <td>M</td>
 </tr>
 </tbody>
@@ -3184,7 +3184,7 @@
 </tr>
 <tr>
 <td>NFR-PERF-03</td>
-<td><strong>SPARQL is bounded.</strong> A bounded lookup on one resource through <code>/sparql</code> takes p95 ≤ 300 ms. Every query stops at a timeout configured per tenant, and results are streamed to the client.</td>
+<td><strong>SPARQL is bounded.</strong> A bounded lookup on one resource through <code>/sparql</code> takes p95 ≤ 300 ms. Every query stops at a timeout configured per data source, and results are streamed to the client.</td>
 <td>S</td>
 </tr>
 <tr>

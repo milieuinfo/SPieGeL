@@ -16,7 +16,7 @@
         <link rel="prev" href="../0030-coding-conventions/">
       
       
-        <link rel="next" href="../template/">
+        <link rel="next" href="../0032-configured-queries-define-a-description/">
       
       
         
@@ -1575,6 +1575,8 @@
       
         
       
+        
+      
     
     
     
@@ -2601,6 +2603,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2700,8 +2730,6 @@
       
         
       
-        
-      
     
     
     
@@ -2759,34 +2787,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3053,7 +3053,7 @@
 <tr>
 <td><code>document</code></td>
 <td>describes a resource, with content negotiation; the core of SPieGeL</td>
-<td>resource URI template, data source, profiles (each with its queries, HTML view and JSON-LD context)</td>
+<td>resource URI template, data source, profiles (each with its queries, HTML view and JSON-LD context). The queries define what the description holds (<a href="../0032-configured-queries-define-a-description/">ADR 0032</a>). An endpoint without profiles uses the profile <code>default</code>, with SPieGeL's default queries; one with several names its default with <code>default-profile</code>. A default per media type is settled when profiles are negotiated (FR-CN-03, phase 2)</td>
 </tr>
 <tr>
 <td><code>redirect</code></td>
@@ -3088,20 +3088,20 @@
 <p><strong>A document endpoint says which resource it describes with a template for the resource's URI,</strong> filled in with the variables of its path. The template is independent of the endpoint's URL: it may have any shape and any host, and may end in a fixed fragment, such as <code>https://data.example.org/emissie/{id}#id</code>. The URI is built from the path as sent, still percent-encoded; patterns are matched against the decoded value. This is the first <em>resource URI resolver</em>. Others, such as a <code>?uri=</code> parameter or a lookup in the data, may follow (<a href="../../analysis/06-open-questions/#uri-policy">open question 46</a>).</p>
 </li>
 <li>
-<p><strong>A document endpoint can describe a document together with its hash URIs.</strong> A client never sends the fragment to the server, so a request for <code>/ns/cbb#Exploitatie</code> arrives as <code>/ns/cbb</code>. With <code>describes: document-and-fragments</code>, the description holds the triples about:</p>
+<p><strong>A document endpoint can describe a document together with its hash URIs.</strong> A client never sends the fragment to the server, so a request for <code>/ns/cbb#Exploitatie</code> arrives as <code>/ns/cbb</code>. With <code>describes: document-and-fragments</code>, the default queries fetch the triples about:</p>
 <ul>
 <li>the resource of the resource URI template, as for any document endpoint;</li>
 <li>the document's own public URL, without a format suffix;</li>
 <li>every resource whose URI is that URL followed by <code>#</code> and a fragment.</li>
 </ul>
 <p>The first two may be the same. They differ when a vocabulary has a URI of its own: <code>/ns/cbb</code> then describes the ontology <code>/id/ontology/cbb</code>, with its title and version, and the terms under <code>/ns/cbb#</code>. How the queries find the fragments is <a href="../../analysis/06-open-questions/#architecture-and-operations">open question 47</a>.</p>
-<p>This is an exception to the rule that a description has one subject (<a href="../0006-resources-and-event-streams/">ADR 0006</a>). The ceiling on the size of a description (NFR-OPS-09) still applies. The default is <code>describes: resource</code>.</p>
+<p>An endpoint's own queries decide for themselves, as for any description (<a href="../0032-configured-queries-define-a-description/">ADR 0032</a>). The ceiling on the size of a description (NFR-OPS-09) still applies. The default is <code>describes: resource</code>.</p>
 </li>
 <li>
 <p><strong>Redirects are optional.</strong> A redirect endpoint's location is a template with the same variables as its path. Its status is <code>303</code> by default; <code>301</code> serves a whole URI pattern that has moved (FR-URI-11). A deployment whose proxy answers the <code>303</code> leaves the endpoint out. Nothing then answers <code>/id/…</code> in SPieGeL, so a request that still arrives gets <code>404</code>.</p>
 </li>
 <li>
-<p><strong>The tenant is found first, then the endpoint.</strong> A tenant has one rule, <code>match</code>: a host name, a path prefix, or both, in which case both must hold. A path prefix is an internal path to which the proxy forwards, such as <code>/imjv</code>, and is dropped before the endpoint's path is matched. When several tenants match, a path prefix wins from a host name alone. A tenant's endpoints are thus the same in every set-up.</p>
+<p><strong>The tenant is found first, then the endpoint.</strong> A tenant has one rule, <code>match</code>: a host name, a path prefix, or both, in which case both must hold. A path prefix is an internal path to which the proxy forwards, such as <code>/imjv</code>, and is dropped before the endpoint's path is matched. When several tenants match, a path prefix wins from a host name alone. A deployment with a single tenant can leave <code>match</code> out: every request is then for that tenant. With several tenants, each needs a <code>match</code>, and SPieGeL refuses a configuration in which one has none. A tenant's endpoints are thus the same in every set-up.</p>
 </li>
 <li>
 <p><strong>Every URL that SPieGeL sends comes from the tenant's <code>base</code>,</strong> its public address: <code>Location</code>, <code>Link</code>, <code>Content-Location</code> and links in HTML. An internal prefix or host name never appears in them.</p>
@@ -3110,7 +3110,7 @@
 <p><strong>Endpoints are registered as Spring MVC routes at start-up</strong> (approach A), by the web adapter, from the configuration that <code>spiegel-bootstrap</code> gives it. Each kind has its own controller class, with one instance per endpoint. A custom <code>RequestCondition</code> holds the tenant.</p>
 </li>
 <li>
-<p><strong>Spring's rule of precedence applies:</strong> the template with the fewest variables wins, then the longest, and a template that ends in a multi-segment variable (<code>{*path}</code>) comes after all others. SPieGeL checks at start-up that no two endpoints of a tenant can match the same path with equal precedence, and refuses the configuration otherwise.</p>
+<p><strong>Spring's rule of precedence applies:</strong> the template with the fewest variables wins, then the longest, and a template that ends in a multi-segment variable (<code>{*path}</code>) comes after all others. A format suffix, such as <code>.ttl</code>, is taken off the path before it is matched, but only for document and redirect endpoints; the other kinds are matched on the path as sent, so that a static file such as <code>/context/v3.jsonld</code> keeps its name. SPieGeL checks at start-up that no two endpoints of a tenant can match the same path with equal precedence, and refuses the configuration otherwise.</p>
 </li>
 <li>
 <p><strong>Data sources are configured once, at the top level,</strong> and can be shared between tenants. An endpoint names the one it uses, or uses its tenant's <code>default-data-source</code>.</p>
@@ -3192,12 +3192,21 @@
 <span class="w">          </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">document</span>
 <span class="w">          </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"/doc/emissie/{id:[0-9]+}"</span>
 <span class="w">          </span><span class="nt">resource</span><span class="p">:</span><span class="w"> </span><span class="s">"{base}/id/emissie/{id}"</span>
+<span class="w">          </span><span class="nt">default-profile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">full</span>
 <span class="w">          </span><span class="nt">profiles</span><span class="p">:</span>
 <span class="w">            </span><span class="nt">full</span><span class="p">:</span>
 <span class="w">              </span><span class="nt">queries</span><span class="p">:</span>
 <span class="w">                </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">|</span>
 <span class="w">                  </span><span class="no">CONSTRUCT { ?resource ?p ?o }</span>
 <span class="w">                  </span><span class="no">WHERE { ?resource ?p ?o }</span>
+<span class="w">                </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">|</span><span class="w">                  </span><span class="c1"># incoming relations</span>
+<span class="w">                  </span><span class="no">CONSTRUCT { ?s ?p ?resource }</span>
+<span class="w">                  </span><span class="no">WHERE { ?s ?p ?resource }</span>
+<span class="w">            </span><span class="nt">summary</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">queries</span><span class="p">:</span>
+<span class="w">                </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="w">                  </span><span class="no">CONSTRUCT { ?resource a ?type }</span>
+<span class="w">                  </span><span class="no">WHERE { ?resource a ?type }</span>
 <span class="w">        </span><span class="nt">vocabulary</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">document</span>
 <span class="w">          </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/ns/{model}</span>
@@ -3237,7 +3246,7 @@
 <li>The start-up check for overlaps, the raw path values and the tenant condition are code of our own, and need tests.</li>
 <li>The split of a resource's URI loses nothing, so an outbound adapter can always rebuild it. One that does not speak RDF can use the parts by themselves, for example <code>localid</code> as a key.</li>
 <li>The code does not follow this decision yet: <code>ResourceController</code> catches every path, and <code>SpResource</code> lacks the document's URI, the choice about fragments and the endpoint's key.</li>
-<li>This decision amends ADRs 0006, 0009, 0020, 0022, 0028 and 0029, and changes feature 001, whose plan must be rewritten before it is built.</li>
+<li>This decision amends ADRs 0006, 0009, 0020, 0022, 0028 and 0029, and changes feature 001. The earlier plan of that feature is withdrawn; a new one is written before it is built.</li>
 </ul>
 
 
@@ -3291,13 +3300,13 @@
         
         
           
-          <a href="../template/" class="md-footer__link md-footer__link--next" aria-label="Next: Template">
+          <a href="../0032-configured-queries-define-a-description/" class="md-footer__link md-footer__link--next" aria-label="Next: 0032 Queries define a description">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Template
+                0032 Queries define a description
               </div>
             </div>
             <div class="md-footer__button md-icon">

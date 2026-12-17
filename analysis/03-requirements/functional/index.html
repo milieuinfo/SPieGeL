@@ -1767,6 +1767,8 @@
       
         
       
+        
+      
     
     
     
@@ -2696,6 +2698,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2795,8 +2825,6 @@
       
         
       
-        
-      
     
     
     
@@ -2854,34 +2882,6 @@
     
   
     Specification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Plan
   
 
     
@@ -3339,7 +3339,7 @@
 <tbody>
 <tr>
 <td>FR-RA-01</td>
-<td>What describes a resource is configured per document endpoint: one or more queries, possibly on different data sources, whose results form one description.</td>
+<td>What describes a resource is configured per document endpoint: one or more queries per profile, on the endpoint's data source, whose results form one description. Combining several data sources in one description comes later (<a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a>).</td>
 <td>M</td>
 <td>1</td>
 <td>P, C</td>
@@ -3353,14 +3353,14 @@
 </tr>
 <tr>
 <td>FR-RA-03</td>
-<td>A resource can have several views (profiles) with different content, for example a summary and a complete description. Which queries make up each view is configuration. The conditions are typed and covered by tests.</td>
+<td>A resource can have several views (profiles) with different content, for example a summary and a complete description. Each profile of an endpoint has its own queries, in the configuration. Every endpoint has a default profile, for requests that ask for none; without configuration that is SPieGeL's own, with default queries (<a href="../../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>). The conditions are typed and covered by tests.</td>
 <td>M</td>
-<td>2</td>
+<td>1 (default profile), 2</td>
 <td>P, G, L</td>
 </tr>
 <tr>
 <td>FR-RA-04</td>
-<td>Nested structures without their own identity (blank nodes, such as an address or a measurement with its unit) are shown as part of the resource that holds them, to a configurable depth.</td>
+<td>Nested structures without their own identity (blank nodes, such as an address or a measurement with its unit) are shown as part of the resource that holds them. How deep is decided by the queries; the default queries fetch three levels.</td>
 <td>M</td>
 <td>1</td>
 <td>P</td>
@@ -3374,10 +3374,10 @@
 </tr>
 <tr>
 <td>FR-RA-06</td>
-<td><strong>A description is bounded to its subject.</strong> It holds the subject's own properties. An object that is itself a resource appears by its IRI only, because it is described at its own URI or in its own event stream. Two exceptions are allowed: the label and type of a linked resource, for presentation (FR-HTML-10), and values without an identity of their own, such as a measurement with its unit (FR-RA-04). Incoming relations are not part of a description. A document with hash URIs is the exception: it can describe all of them (FR-URI-12). See <a href="../../../adr/0006-resources-and-event-streams/">ADR 0006</a>.</td>
+<td><strong>The configured queries define the description.</strong> A description holds what the queries of the endpoint's profile return, no more and no less. SPieGeL only adds triples about the description itself (FR-URI-07, FR-RA-07, NFR-OPS-09). That can include incoming relations and properties of linked resources. SPieGeL has no rule of its own for what belongs in a description. The default queries fetch the resource's own properties, nested blank nodes (FR-RA-04), and the label and type of linked resources (FR-HTML-10). See <a href="../../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>.</td>
 <td>M</td>
 <td>1</td>
-<td>G</td>
+<td>P, CS</td>
 </tr>
 <tr>
 <td>FR-RA-07</td>
@@ -3472,7 +3472,7 @@
 </tr>
 <tr>
 <td>FR-CN-11</td>
-<td><strong>JSON-LD that a web developer can use.</strong> A JSON-LD description is a tree with the subject at its root, nested values and linked resources with their label, not a flat list of nodes. Its keys are short names from a context per domain, with stable shapes (an IRI as <code>id</code>, text as a language map, a list always as an array). A published key never changes its meaning or shape; the context only grows, in versions with their own URI, served by SPieGeL itself. What the context does not know stays a prefixed name or a full IRI, so no triple is lost. A request for <code>application/json</code> gets the same document, with the context in a <code>Link</code> header. See <a href="../../../adr/0017-framed-json-ld-with-a-frozen-context/">ADR 0017</a>.</td>
+<td><strong>JSON-LD that a web developer can use.</strong> A JSON-LD description is an array of objects. The first is the resource, as a tree with nested values and linked resources with their label; other subjects in the description, such as those of incoming relations, follow as objects of their own. Its keys are short names from a context per domain, with stable shapes (an IRI as <code>id</code>, text as a language map, a list always as an array). A published key never changes its meaning or shape; the context only grows, in versions with their own URI, served by SPieGeL itself. What the context does not know stays a prefixed name or a full IRI, so no triple is lost. A request for <code>application/json</code> gets the same document, with the context in a <code>Link</code> header. See <a href="../../../adr/0017-framed-json-ld-with-a-frozen-context/">ADR 0017</a>.</td>
 <td>S</td>
 <td>1</td>
 <td>G, L</td>
@@ -3696,7 +3696,7 @@
 <tbody>
 <tr>
 <td>FR-MT-01</td>
-<td>One deployment can serve one or several domains, each with its own endpoints and HTML. Data sources can be shared. The domain of a request is found first, by one rule per domain: its host name, or an internal path prefix to which the reverse proxy forwards. The endpoint is then found among that domain's endpoints. Whether production runs one deployment for all domains or one per domain is <a href="../../06-open-questions/#product-and-scope">open question 1</a>; both use the same artefact and the same configuration.</td>
+<td>One deployment can serve one or several domains, each with its own endpoints and HTML. Data sources can be shared. The domain of a request is found first, by one rule per domain: its host name, or an internal path prefix to which the reverse proxy forwards. A deployment with a single domain needs no such rule. The endpoint is then found among that domain's endpoints. Whether production runs one deployment for all domains or one per domain is <a href="../../06-open-questions/#product-and-scope">open question 1</a>; both use the same artefact and the same configuration.</td>
 <td>M</td>
 <td>2</td>
 <td>P, C</td>
