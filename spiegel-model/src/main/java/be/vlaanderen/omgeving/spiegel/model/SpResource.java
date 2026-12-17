@@ -21,6 +21,9 @@ import java.util.Map;
  * spring mvc rest adapter) must be able to generate such a record (in their specific context) and
  * pass it to the application for use cases (inbound ports) that require this record.
  *
+ * <p>The name {@code SpResource} avoids import conflicts with the {@code Resource} classes from
+ * Spring and Jena.
+ *
  * @param namespace the namespace this resource belongs to; must not be {@code null}
  * @param pad the path under which the resource is published; must not be {@code null}
  * @param localid the local identifier of the resource within the path; must not be {@code null}
