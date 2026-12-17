@@ -49,7 +49,7 @@ No authentication is needed in this phase, because the catalogue is public.
 Everything needed to switch off the predecessor:
 
 - several domains (tenants), each matched by host name or by an internal path prefix, in one deployment or in one per domain (open question 1);
-- the full URI policy, including `ns` pages, hash URIs, Skolem IRIs and ELI paths;
+- the full URI policy, including `ns` pages, documents with all their hash URIs, Skolem IRIs and ELI paths;
 - a public SPARQL endpoint compatible with the existing browser components;
 - content negotiation by profile;
 - context-specific HTML templates per endpoint;

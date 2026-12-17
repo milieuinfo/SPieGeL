@@ -59,7 +59,14 @@ It also showed what SPieGeL has to add:
 
 3. **A document endpoint says which resource it describes with a template for the resource's URI,** filled in with the variables of its path. The template is independent of the endpoint's URL: it may have any shape and any host, and may end in a fixed fragment, such as `https://data.example.org/emissie/{id}#id`. The URI is built from the path as sent, still percent-encoded; patterns are matched against the decoded value. This is the first *resource URI resolver*. Others, such as a `?uri=` parameter or a lookup in the data, may follow ([open question 46](../analysis/06-open-questions.md#uri-policy)).
 
-4. **A document endpoint can describe a document together with its hash URIs.** A client never sends the fragment to the server, so a request for `/ns/cbb#Exploitatie` arrives as `/ns/cbb`. With `describes: document-and-fragments`, the description holds the triples about the document's URI and about every resource whose URI is the document's URI followed by `#`. This is an exception to the rule that a description has one subject ([ADR 0006](0006-resources-and-event-streams.md)). The ceiling on the size of a description (NFR-OPS-09) still applies. The default is `describes: resource`.
+4. **A document endpoint can describe a document together with its hash URIs.** A client never sends the fragment to the server, so a request for `/ns/cbb#Exploitatie` arrives as `/ns/cbb`. With `describes: document-and-fragments`, the description holds the triples about:
+    - the resource of the resource URI template, as for any document endpoint;
+    - the document's own public URL, without a format suffix;
+    - every resource whose URI is that URL followed by `#` and a fragment.
+
+    The first two may be the same. They differ when a vocabulary has a URI of its own: `/ns/cbb` then describes the ontology `/id/ontology/cbb`, with its title and version, and the terms under `/ns/cbb#`. How the queries find the fragments is [open question 47](../analysis/06-open-questions.md#architecture-and-operations).
+
+    This is an exception to the rule that a description has one subject ([ADR 0006](0006-resources-and-event-streams.md)). The ceiling on the size of a description (NFR-OPS-09) still applies. The default is `describes: resource`.
 
 5. **Redirects are optional.** A redirect endpoint's location is a template with the same variables as its path. Its status is `303` by default; `301` serves a whole URI pattern that has moved (FR-URI-11). A deployment whose proxy answers the `303` leaves the endpoint out. Nothing then answers `/id/…` in SPieGeL, so a request that still arrives gets `404`.
 
@@ -127,8 +134,12 @@ spiegel:
         vocabulary:
           kind: document
           path: /ns/{model}
-          resource: "{base}/ns/{model}"
-          describes: document-and-fragments
+          resource: "{base}/id/ontology/{model}"   # the ontology itself
+          describes: document-and-fragments        # and /ns/{model} with its terms
+        ontology:
+          kind: redirect
+          path: /id/ontology/{model}
+          location: /ns/{model}
         sparql:
           kind: sparql
           path: /sparql
@@ -155,7 +166,9 @@ flowchart LR
 - The tenant configuration no longer depends on the infrastructure. Only `match` and `base` do, and both can be overridden per environment.
 - SPieGeL cannot see whether a proxy answers the redirects that it leaves out. Whoever configures the deployment has to check that (FR-URI-02).
 - A resource type no longer inherits from the generic template. What endpoints share is set on the tenant or in the shared defaults; an endpoint names what differs.
-- The core adds `foaf:primaryTopic` and `foaf:page` (FR-URI-07) from the two URIs in the `Resource`. When they are the same, as for a vocabulary or an ELI path, there is nothing to add.
+- The core adds `foaf:primaryTopic` and `foaf:page` (FR-URI-07) from the two URIs in the `Resource`. When they are the same, as for an ELI path, there is nothing to add. In a document with its fragments, `foaf:primaryTopic` points to the resource of the template, not to each fragment; terms keep their own `rdfs:isDefinedBy`.
+- **SPieGeL cannot answer for a single fragment,** because it never sees which one was asked for. A term that does not exist gives the document with `200`, not `404`, and a term that moved or was removed cannot have its own `301` or `410` (FR-URI-08, FR-URI-10). A withdrawn term stays in the document, with its status and its successor (FR-URI-09).
+- In HTML, the page has an anchor for each fragment, an element whose `id` is the fragment, so that the browser itself goes to the term (FR-URI-03).
 - A vocabulary in one document can be large. Where it passes the ceiling, the description is incomplete and says so; the tenant then raises the ceiling for that data or publishes the terms under URIs of their own.
 - A value that does not match a variable's pattern can still match a wider template. A tenant that wants `404` for `/doc/emissie/abc` gives the generic template a pattern that excludes `emissie`.
 - A tenant with ELI paths under `/eli/{*path}` cannot also have a template as wide as `/{one}/{two}`, which would take the ELI paths with two segments.

@@ -9,7 +9,7 @@ This matrix links every function of the predecessor, and every requirement of th
 | Endpoints by kind, each optional, the same in every set-up | routes generated per domain; fixed kinds | — | FR-EP-01 to 05 | M | 1 | `spiegel-adapter-in-rest`, `spiegel-bootstrap` ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md)) |
 | Collections as endpoints | no | — | FR-EP-06 | C | later | to be decided |
 | Resource URIs of any shape | no | — | FR-URI-13 | M | 1 | `spiegel-adapter-in-rest` |
-| Hash URIs | `ns` pages only | — | FR-URI-12 | M | 2 | `spiegel-adapter-in-rest`, `spiegel-adapter-out-sparqlendpoint` |
+| Hash URIs: one fixed fragment (phase 1), or a document with all its fragments (phase 2) | `ns` pages only | — | FR-URI-12 | M | 1, 2 | `spiegel-adapter-in-rest`, `spiegel-adapter-out-sparqlendpoint` |
 | Content negotiation | yes | basic (M) | FR-CN-01, FR-CN-05 | M | 1 | `spiegel-adapter-in-rest` |
 | Negotiation that caches and HTTP tools understand (`Vary`, `Content-Location`, quality values, `HEAD`) | not checked | — | FR-CN-06 to 09 | M | 1 | `spiegel-adapter-in-rest` |
 | Errors that machines can read (`application/problem+json`) | not checked | — | FR-CN-10 | S | 1 | `spiegel-adapter-in-rest` |

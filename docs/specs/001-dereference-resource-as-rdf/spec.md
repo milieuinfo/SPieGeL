@@ -29,7 +29,7 @@ The decisions behind this feature are recorded in the ADRs; this spec states wha
 - **Paged lists of large properties** (FR-RA-07, [ADR 0015](../../adr/0015-paged-lists-as-resources.md)): feature 004.
 - **HTML pages and HTML error pages** (FR-HTML-*, FR-CN-10 for browsers): feature 005, which also makes HTML the default format.
 - **Profiles** (FR-CN-03), **several domains** (FR-MT-01), **authentication and access levels** (FR-AC-*): phase 2.
-- **Documents that describe their hash URIs** (FR-URI-12), and the endpoint kinds `sparql`, `page`, `static` and `collection`: later features. A fixed fragment in a resource URI template does work in this feature.
+- **Documents that describe all their hash URIs** (the second form of FR-URI-12), and the endpoint kinds `sparql`, `page`, `static` and `collection`: later features. A fixed fragment in a resource URI template does work in this feature.
 - **`ns` pages, Skolem IRIs, ELI paths, moved and removed URIs** (FR-URI-03 to 05, FR-URI-08 to 11): phase 2.
 
 ## Users and Context
