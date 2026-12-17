@@ -1,6 +1,8 @@
 package be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration;
 
+import java.net.URI;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,5 +37,22 @@ public record UriTemplate(String text) {
       names.add(matcher.group(1));
     }
     return names;
+  }
+
+  /**
+   * Fills in the placeholders.
+   *
+   * @param base the public address of the tenant
+   * @param variables a value for every other placeholder, already percent-encoded
+   */
+  public String expand(URI base, Map<String, String> variables) {
+    return PLACEHOLDER
+        .matcher(text)
+        .replaceAll(
+            placeholder -> {
+              String name = placeholder.group(1);
+              return Matcher.quoteReplacement(
+                  BASE.equals(name) ? base.toString() : variables.get(name));
+            });
   }
 }

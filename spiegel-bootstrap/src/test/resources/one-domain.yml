@@ -1,0 +1,37 @@
+# One domain, matched by host name, behind a reverse proxy on this machine.
+server:
+  tomcat:
+    remoteip:
+      internal-proxies: 127\.0\.0\.1|0:0:0:0:0:0:0:1
+spiegel:
+  data-sources:
+    store:
+      kind: sparql
+      url: ${stub.url}
+  tenants:
+    example:
+      base: https://data.example.org
+      match:
+        host: data.example.org
+      default-data-source: store
+      endpoints:
+        thing:
+          kind: redirect
+          path: /id/{concept}/{id}
+          location: /doc/{concept}/{id}
+        numbered:
+          kind: redirect
+          path: "/number/{concept}/{id:[0-9]+}"
+          location: /doc/{concept}/{id}
+        specific:
+          kind: redirect
+          path: /id/emissie/{id}
+          location: /emission/{id}
+        deep:
+          kind: redirect
+          path: "/eli/{*path}"
+          location: /doc/eli/{path}
+        elsewhere:
+          kind: redirect
+          path: /elsewhere/{id}
+          location: "https://other.example/find?id={id}#top"

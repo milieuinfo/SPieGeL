@@ -1,19 +1,19 @@
 spring:
   application:
     name: spiegel
-  mvc:
-    problemdetails:
-      enabled: true
-    contentnegotiation:
-      favor-parameter: true
-      parameter-name: _format
-      media-types:
-        ttl: text/turtle
-        nt: application/n-triples
-        rdf: application/rdf+xml
-        jsonld: application/ld+json
-        rj: application/rdf+json
-        html: text/html
+  web:
+    resources:
+      # Only configured endpoints answer, so nothing is served from the classpath
+      add-mappings: false
+
+server:
+  # Tomcat reads the X-Forwarded-* headers, but only from the proxies that are configured here as a
+  # regular expression. Spring Boot's default trusts every private address; SPieGeL trusts none.
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      host-header: X-Forwarded-Host
+      internal-proxies: ""
 
 management:
   endpoints:

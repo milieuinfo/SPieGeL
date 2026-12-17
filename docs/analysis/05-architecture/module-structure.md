@@ -55,6 +55,8 @@ All packages start with `be.vlaanderen.omgeving.spiegel`, left out below.
 | `adapter.in.rest` | Inbound HTTP adapter (Spring MVC): redirecting, dereferencing, content negotiation, generating views and responses |
 | `adapter.in.rest.configuration` | What the web adapter needs to know: the tenants, their endpoints and their templates |
 | `adapter.in.rest.controller` | One web controller per kind of endpoint, registered as a route per configured endpoint ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md)) |
+| `adapter.in.rest.filter` | What every request needs: identifier, CORS headers and log entry |
+| `adapter.in.rest.problem` | Errors as `application/problem+json` ([ADR 0016](../../adr/0016-problem-details-for-errors.md)) |
 | `adapter.in.rest.mapper` | Mappers from the domain model to the REST model |
 | `adapter.in.rest.model` | The REST model |
 | `adapter.in.rest.model.exception` | Exceptions of the REST model |

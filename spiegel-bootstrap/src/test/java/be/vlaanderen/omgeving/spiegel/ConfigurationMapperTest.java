@@ -112,6 +112,26 @@ class ConfigurationMapperTest {
         .containsExactly("Q1");
   }
 
+  @Test
+  @DisplayName("AC-5.6 a location that is neither a path nor a URL is refused")
+  void refusesLocationThatIsNoUrl() throws IOException {
+    for (String location : new String[] {"doc/{id}", "{id}", "{base}doc/{id}", "ftp://x/{id}"}) {
+      var result =
+          map(
+              tenant(
+                  """
+                  endpoints:
+                    thing:
+                      kind: redirect
+                      path: /id/{id}
+                      location: "%s"
+                  """
+                      .formatted(location)));
+
+      assertThat(result.violations()).singleElement().asString().contains("'thing'", location);
+    }
+  }
+
   private static DescriptionQueries queries(
       ConfigurationMapper.Result result, String dataSource, String endpoint) {
     return result.dataSources().stream()

@@ -199,6 +199,13 @@ final class ConfigurationMapper {
             : valid(where, () -> PathTemplate.parse(endpoint.path()));
     if (endpoint.kind() == EndpointKind.REDIRECT) {
       UriTemplate location = template(where, "location", endpoint.location(), path);
+      if (location != null && !location.text().matches("(\\{base})?/.*|https?://.*")) {
+        violations.add(
+            where
+                + ": the location '"
+                + location.text()
+                + "' is neither a path nor an http(s) URL");
+      }
       return path == null || location == null
           ? null
           : new EndpointConfiguration.Redirect(key, path, location);

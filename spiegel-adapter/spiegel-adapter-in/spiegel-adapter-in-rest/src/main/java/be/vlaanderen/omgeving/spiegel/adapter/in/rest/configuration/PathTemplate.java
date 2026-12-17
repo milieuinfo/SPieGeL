@@ -1,8 +1,11 @@
 package be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -116,6 +119,33 @@ public final class PathTemplate {
       }
     }
     return names;
+  }
+
+  /** Whether the template ends in a variable for several segments, such as <code>{*path}</code>. */
+  public boolean endsInSeveralSegments() {
+    return !segments.isEmpty() && segments.getLast() instanceof Segment.Rest;
+  }
+
+  /**
+   * The values of the variables in a path, exactly as they are in that path. A value for several
+   * segments has no slash in front.
+   *
+   * @param path a path that this template matches
+   */
+  public Map<String, String> read(String path) {
+    String[] values = path.substring(1).split("/", -1);
+    Map<String, String> variables = new LinkedHashMap<>();
+    for (int i = 0; i < segments.size(); i++) {
+      Segment segment = segments.get(i);
+      if (segment instanceof Segment.Rest rest) {
+        String[] remaining =
+            i < values.length ? Arrays.copyOfRange(values, i, values.length) : new String[0];
+        variables.put(rest.variable(), String.join("/", remaining));
+      } else if (segment.variable() != null) {
+        variables.put(segment.variable(), values[i]);
+      }
+    }
+    return variables;
   }
 
   /**

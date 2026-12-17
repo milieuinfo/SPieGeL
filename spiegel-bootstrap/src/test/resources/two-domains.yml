@@ -1,0 +1,27 @@
+# Two domains: one matched by host name, one by the path to which the proxy forwards. No address is
+# configured as a reverse proxy.
+spiegel:
+  data-sources:
+    store:
+      kind: sparql
+      url: http://localhost:1/sparql
+  tenants:
+    example:
+      base: https://data.example.org
+      match:
+        host: data.example.org
+      default-data-source: store
+    prefixed:
+      base: https://prefixed.example.org
+      match:
+        path-prefix: /prefixed
+      default-data-source: store
+      endpoints:
+        thing:
+          kind: redirect
+          path: /id/{concept}/{id}
+          location: /doc/{concept}/{id}
+        only-here:
+          kind: redirect
+          path: /only-here/{id}
+          location: /doc/{id}
