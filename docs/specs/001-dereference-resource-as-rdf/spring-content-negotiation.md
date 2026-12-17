@@ -3,6 +3,8 @@
 **Feature:** [001, Dereference a resource as RDF](spec.md)
 **Date:** 2026-10-27
 
+*Note of 2026-12-17:* RDF/JSON (`application/rdf+json`, `.rj`) was added to the formats of feature 001 after this test. The application, the results and the order of preference below are those of the four formats tested.
+
 ## Question
 
 Should Spring MVC's own content negotiation choose the RDF format of a description, instead of the `FormatNegotiator` in the [plan](plan.md)? In that approach, an `HttpMessageConverter` is registered per RDF format, the controller returns a Jena `Graph` and declares the formats in `produces`, and Spring picks the format from `Accept` or a request parameter.

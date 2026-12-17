@@ -13,13 +13,13 @@ Response `303 See Other`: `Location` = the absolute `doc` URI from the tenant's 
 | 404 | unknown host, no template, value does not match its pattern, trailing slash | problem `not-found` |
 | 405 | method other than `GET` or `HEAD` | problem `method-not-allowed`, `Allow: GET, HEAD` |
 
-## GET /doc/{path}[.ttl|.nt|.rdf|.jsonld][?_format=ttl|nt|rdf|jsonld]
+## GET /doc/{path}[.ttl|.nt|.rdf|.jsonld|.rj][?_format=ttl|nt|rdf|jsonld|rj]
 
 **Purpose:** the bounded description of a thing in RDF. **Spec requirement:** FR-2, FR-3, Stories 2 and 3.
 
-Request: `GET` or `HEAD`; the format from the suffix, then `_format`, then `Accept` (preference Turtle, JSON-LD, N-Triples, RDF/XML; no `Accept` gives Turtle).
+Request: `GET` or `HEAD`; the format from the suffix, then `_format`, then `Accept` (preference Turtle, JSON-LD, N-Triples, RDF/XML, RDF/JSON; no `Accept` gives Turtle).
 
-Response `200 OK`: body in the chosen format; `Content-Type`; `Link` with `rel="alternate"` and `type` for the four suffix URLs; when negotiated by `Accept`, `Vary: Accept` and `Content-Location` = the suffix URL; CORS headers. The graph holds the subject's triples, blank nodes to the tenant's depth, label and type of linked IRIs, and `foaf:primaryTopic` / `foaf:page`.
+Response `200 OK`: body in the chosen format; `Content-Type`; `Link` with `rel="alternate"` and `type` for the five suffix URLs; when negotiated by `Accept`, `Vary: Accept` and `Content-Location` = the suffix URL; CORS headers. The graph holds the subject's triples, blank nodes to the tenant's depth, label and type of linked IRIs, and `foaf:primaryTopic` / `foaf:page`.
 
 | Status | Condition | Body |
 |---|---|---|

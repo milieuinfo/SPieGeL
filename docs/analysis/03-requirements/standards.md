@@ -11,6 +11,7 @@ SPieGeL implements or follows these standards. Where the predecessor deviates fr
 | [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) | Content negotiation, `301`, `303`, `404`, `406`, `410`, `Vary`, `HEAD` | FR-CN-01, FR-CN-05, FR-CN-06, FR-CN-09, FR-URI-08, FR-URI-10 |
 | [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457) | Error responses for machines | FR-CN-10 |
 | [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) and [JSON-LD 1.1 Framing](https://www.w3.org/TR/json-ld11-framing/) | Framed JSON-LD with a context per domain, also as `application/json` | FR-CN-01, FR-CN-11 |
+| [RDF 1.1 JSON Alternate Serialization (RDF/JSON)](https://www.w3.org/TR/rdf-json/) (W3C Working Group Note) | RDF/JSON as `application/rdf+json`, for clients that already use it. The Note itself recommends JSON-LD for new work, so RDF/JSON comes last in SPieGeL's order of preference | FR-CN-01 |
 | [Content Negotiation by Profile](https://www.w3.org/TR/dx-prof-conneg/) (W3C draft) | Profile negotiation | FR-CN-03 |
 | [RFC 8288: Web Linking](https://www.rfc-editor.org/rfc/rfc8288) | `Link` headers to alternates | FR-CN-04 |
 | [SPARQL 1.1 Protocol](https://www.w3.org/TR/sparql11-protocol/) and [Query Results JSON](https://www.w3.org/TR/sparql11-results-json/) | `/sparql` endpoint | FR-SPARQL-01, 02 |

@@ -6,7 +6,7 @@ SPieGeL is a **read-only Linked Data publishing server**. It:
 
 - dereferences URIs according to a URI policy (`id` / `doc` / `ns`, plus Skolem IRIs and ELI paths);
 - assembles the description of a resource from one or more queries on one or more data sources;
-- serialises that description in the representation the client negotiates (HTML, Turtle, RDF/XML, N-Triples, JSON-LD), optionally per profile;
+- serialises that description in the representation the client negotiates (HTML, Turtle, RDF/XML, N-Triples, JSON-LD, RDF/JSON), optionally per profile;
 - exposes a public, read-only SPARQL endpoint;
 - serves several data domains (tenants), from one stateless deployment or one per domain ([open question 1](../06-open-questions.md#product-and-scope));
 - enforces access levels on non-public data;

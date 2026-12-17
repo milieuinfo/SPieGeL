@@ -15,7 +15,7 @@
 
 ## Context
 
-SPieGeL is still an empty skeleton: six Maven modules with only `package-info.java`, `AccessLevel` and an `ArchitectureTest`. Spec 001 (approved) asks for the walking skeleton of phase 1: an `id` URI answers `303` to its `doc` URI, and a `doc` URI returns the bounded description of the thing in Turtle, N-Triples, RDF/XML or JSON-LD, with problem details for every error. Everything comes from a tenant configuration in Turtle; nothing is specific to a domain. This plan builds the first path through core, configuration adapter, SPARQL adapter, web adapter and application.
+SPieGeL is still an empty skeleton: six Maven modules with only `package-info.java`, `AccessLevel` and an `ArchitectureTest`. Spec 001 (approved) asks for the walking skeleton of phase 1: an `id` URI answers `303` to its `doc` URI, and a `doc` URI returns the bounded description of the thing in Turtle, N-Triples, RDF/XML, JSON-LD or RDF/JSON, with problem details for every error. Everything comes from a tenant configuration in Turtle; nothing is specific to a domain. This plan builds the first path through core, configuration adapter, SPARQL adapter, web adapter and application.
 
 ## Global Constraints
 
@@ -55,7 +55,7 @@ These follow from the spec and the ADRs, and were confirmed with the user where 
 
 ## Goal
 
-A running SPieGeL that, from one tenant configuration in Turtle and a SPARQL endpoint, answers `id` URIs with `303`, `doc` URIs with a bounded description in four RDF formats, and every error with problem details.
+A running SPieGeL that, from one tenant configuration in Turtle and a SPARQL endpoint, answers `id` URIs with `303`, `doc` URIs with a bounded description in five RDF formats, and every error with problem details.
 
 ---
 ## Phase 0: Contracts and tests first
@@ -554,7 +554,8 @@ Lock down the HTTP behaviour and the build before any production code: dependenc
 
           @ParameterizedTest
           @CsvSource({"text/turtle, TURTLE", "application/n-triples, N-TRIPLES",
-                      "application/rdf+xml, RDF/XML", "application/ld+json, JSON-LD"})
+                      "application/rdf+xml, RDF/XML", "application/ld+json, JSON-LD",
+                      "application/rdf+json, RDF/JSON"})
           @DisplayName("AC-3.1 each format by Accept, same graph")
           void formatByAccept(String type, String lang) throws Exception {
               MvcResult r = mvc.perform(get(SITE + "/doc/organisatie/42").header("Accept", type))
@@ -566,7 +567,8 @@ Lock down the HTTP behaviour and the build before any production code: dependenc
 
           @ParameterizedTest
           @CsvSource({"ttl, text/turtle", "nt, application/n-triples",
-                      "rdf, application/rdf+xml", "jsonld, application/ld+json"})
+                      "rdf, application/rdf+xml", "jsonld, application/ld+json",
+                      "rj, application/rdf+json"})
           @DisplayName("AC-3.2 a format suffix wins over Accept")
           void formatBySuffix(String suffix, String type) throws Exception {
               mvc.perform(get(SITE + "/doc/organisatie/42." + suffix).header("Accept", "text/turtle"))
@@ -631,7 +633,8 @@ Lock down the HTTP behaviour and the build before any production code: dependenc
                       .contains("<" + BASE + "/doc/organisatie/42.ttl>; rel=\"alternate\"; type=\"text/turtle\"")
                       .contains("<" + BASE + "/doc/organisatie/42.nt>; rel=\"alternate\"; type=\"application/n-triples\"")
                       .contains("<" + BASE + "/doc/organisatie/42.rdf>; rel=\"alternate\"; type=\"application/rdf+xml\"")
-                      .contains("<" + BASE + "/doc/organisatie/42.jsonld>; rel=\"alternate\"; type=\"application/ld+json\"");
+                      .contains("<" + BASE + "/doc/organisatie/42.jsonld>; rel=\"alternate\"; type=\"application/ld+json\"")
+                      .contains("<" + BASE + "/doc/organisatie/42.rj>; rel=\"alternate\"; type=\"application/rdf+json\"");
           }
 
           @Test
@@ -2671,7 +2674,8 @@ The inbound HTTP side: resolve the tenant, strip a format suffix before matching
       @Test
       @DisplayName("AC-3.4 no Accept or */* gives every format in SPieGeL's order")
       void noPreference() {
-          List<RdfFormat> all = List.of(RdfFormat.TURTLE, RdfFormat.JSON_LD, RdfFormat.N_TRIPLES, RdfFormat.RDF_XML);
+          List<RdfFormat> all = List.of(RdfFormat.TURTLE, RdfFormat.JSON_LD, RdfFormat.N_TRIPLES,
+                  RdfFormat.RDF_XML, RdfFormat.RDF_JSON);
           assertThat(FormatNegotiator.select(Optional.empty(), null, null).candidates()).isEqualTo(all);
           assertThat(FormatNegotiator.select(Optional.empty(), null, "*/*").candidates()).isEqualTo(all);
       }
@@ -2917,7 +2921,8 @@ The inbound HTTP side: resolve the tenant, strip a format suffix before matching
       TURTLE("ttl", "text/turtle", Lang.TURTLE),
       JSON_LD("jsonld", "application/ld+json", Lang.JSONLD),
       N_TRIPLES("nt", "application/n-triples", Lang.NTRIPLES),
-      RDF_XML("rdf", "application/rdf+xml", Lang.RDFXML);
+      RDF_XML("rdf", "application/rdf+xml", Lang.RDFXML),
+      RDF_JSON("rj", "application/rdf+json", Lang.RDFJSON);
 
       private final String suffix;
       private final MediaType mediaType;
@@ -3002,7 +3007,8 @@ The inbound HTTP side: resolve the tenant, strip a format suffix before matching
                   .toList();
           if (acceptable.isEmpty()) {
               throw new ProblemException(ProblemType.NOT_ACCEPTABLE,
-                      "SPieGeL offers text/turtle, application/ld+json, application/n-triples and application/rdf+xml.");
+                      "SPieGeL offers text/turtle, application/ld+json, application/n-triples, application/rdf+xml"
+                              + " and application/rdf+json.");
           }
           return new FormatSelection(acceptable, true);
       }
@@ -3823,7 +3829,7 @@ Measure what SPieGeL adds to a store that answers in 50 ms, and record the plann
 4. `java -jar spiegel-app/target/spiegel-app-*.jar --spiegel.configuration.location=/path/to/tenant`
 5. Check, with the host of the base:
    - `curl -si -H 'Host: data.example.org' http://localhost:8080/id/organisatie/42` → `303`, `Location: https://data.example.org/doc/organisatie/42`
-   - `curl -si -H 'Host: data.example.org' http://localhost:8080/doc/organisatie/42` → `200`, Turtle, `Vary: Accept`, four `Link` alternates
+   - `curl -si -H 'Host: data.example.org' http://localhost:8080/doc/organisatie/42` → `200`, Turtle, `Vary: Accept`, five `Link` alternates
    - `curl -si -H 'Host: data.example.org' http://localhost:8080/doc/organisatie/42.jsonld` → JSON-LD, no `Vary`
    - `curl -si -H 'Host: data.example.org' http://localhost:8080/doc/organisatie/43.rdf` → `406`, `application/problem+json`, the RDF/XML detail
    - `curl -si -H 'Host: data.example.org' http://localhost:8080/doc/organisatie/999` → `404` problem

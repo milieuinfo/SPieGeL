@@ -5,7 +5,7 @@
 
 ## Context
 
-SPieGeL serves HTML pages for its resources, next to Turtle, N-Triples, RDF/XML and JSON-LD (FR-HTML-01). The analysis assumed that HTML is rendered on the server, with Flux components that upgrade in the browser ([Design system: Flux](../analysis/03-requirements/design-system.md#constraints-for-spiegel), constraint 2). The Flux team first suggested a one-page application in JavaScript instead, and the question was left open ([open question 40](../analysis/06-open-questions.md#front-end)). The choice of template engine waited for it (open question 9).
+SPieGeL serves HTML pages for its resources, next to Turtle, N-Triples, RDF/XML, JSON-LD and RDF/JSON (FR-HTML-01). The analysis assumed that HTML is rendered on the server, with Flux components that upgrade in the browser ([Design system: Flux](../analysis/03-requirements/design-system.md#constraints-for-spiegel), constraint 2). The Flux team first suggested a one-page application in JavaScript instead, and the question was left open ([open question 40](../analysis/06-open-questions.md#front-end)). The choice of template engine waited for it (open question 9).
 
 On 26 October 2026 the Flux team advised, for the successor of the CBB Linked Data site, a **multi-page application rendered on the server**, with interaction as bounded islands. Its reasons match what SPieGeL had already decided:
 

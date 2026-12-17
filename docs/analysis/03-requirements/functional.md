@@ -36,7 +36,7 @@ Each requirement has a stable identifier, a priority and a phase (see [Scope](..
 
 | ID | Requirement | Priority | Phase | Source |
 |---|---|---|---|---|
-| FR-CN-01 | Every `doc` and `ns` resource is available as HTML for people and as Turtle, RDF/XML, N-Triples and JSON-LD for machines, from the same URI, selected with the `Accept` header. | M | 1 | P, C |
+| FR-CN-01 | Every `doc` and `ns` resource is available as HTML for people and as Turtle, RDF/XML, N-Triples, JSON-LD and RDF/JSON for machines, from the same URI, selected with the `Accept` header. | M | 1 | P, C |
 | FR-CN-02 | Every representation also has its own URL (for example `/doc/x.ttl` or `?_format=ttl`), so that it can be linked, bookmarked and downloaded without setting headers. | S | 1 | L |
 | FR-CN-03 | Clients can ask for a view (profile) per [W3C Content Negotiation by Profile](https://www.w3.org/TR/dx-prof-conneg/), for example a light view for a web page and a complete view for a machine. | M | 2 | P, G, C, L |
 | FR-CN-04 | Every response tells the client which other formats and profiles exist, and which profile it got (`Link` headers). | S | 1 | L |
