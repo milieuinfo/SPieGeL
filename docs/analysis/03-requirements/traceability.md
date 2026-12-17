@@ -6,6 +6,10 @@ This matrix links every function of the predecessor, and every requirement of th
 |---|---|---|---|---|---|---|
 | Configurable data sources | implicit, one triple store per domain | basic (M) | FR-DS-01 | M | 1 | `spiegel-adapter-out-virtuoso` |
 | URI template → queries | XML query catalogue | basic (M) | FR-URI-01, FR-RA-01, FR-RA-02 | M | 1 | `spiegel-application` |
+| Endpoints by kind, each optional, the same in every set-up | routes generated per domain; fixed kinds | — | FR-EP-01 to 05 | M | 1 | `spiegel-adapter-in-rest`, `spiegel-bootstrap` ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md)) |
+| Collections as endpoints | no | — | FR-EP-06 | C | later | to be decided |
+| Resource URIs of any shape | no | — | FR-URI-13 | M | 1 | `spiegel-adapter-in-rest` |
+| Hash URIs | `ns` pages only | — | FR-URI-12 | M | 2 | `spiegel-adapter-in-rest`, `spiegel-adapter-out-sparqlendpoint` |
 | Content negotiation | yes | basic (M) | FR-CN-01, FR-CN-05 | M | 1 | `spiegel-adapter-in-rest` |
 | Negotiation that caches and HTTP tools understand (`Vary`, `Content-Location`, quality values, `HEAD`) | not checked | — | FR-CN-06 to 09 | M | 1 | `spiegel-adapter-in-rest` |
 | Errors that machines can read (`application/problem+json`) | not checked | — | FR-CN-10 | S | 1 | `spiegel-adapter-in-rest` |
@@ -21,7 +25,7 @@ This matrix links every function of the predecessor, and every requirement of th
 | Licence findable in data, headers and pages | no | — | FR-META-02 | M | 1 | `spiegel-bootstrap`, `spiegel-adapter-in-rest` |
 | SPARQL Service Description | no | — | FR-META-03 | S | 2 | `spiegel-adapter-in-rest` |
 | Example queries as `.rq` files, tested against the store | example queries in the editor component | — | FR-SPARQL-04 | S | 2 | `spiegel-adapter-in-rest`, tenant configuration |
-| `id` → `doc` 303 | at the reverse proxy | — | FR-URI-02 | M | 1 | `spiegel-adapter-in-rest` (moved from the proxy, [ADR 0022](../../adr/0022-edge-concerns.md)) |
+| `id` → `doc` 303 | at the reverse proxy | — | FR-URI-02 | M | 1 | `spiegel-adapter-in-rest` by default, or the proxy ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md)) |
 | `ns` vocabulary pages | yes | — | FR-URI-03, FR-RA-05 | M | 2 | `spiegel-application` |
 | Skolem IRIs | **missing** | — | FR-URI-04 | M | 2 | `spiegel-application` |
 | ELI paths | **missing** | — | FR-URI-05 | S | 2 | `spiegel-application` |

@@ -4,10 +4,10 @@ SPieGeL implements or follows these standards. Where the predecessor deviates fr
 
 | Standard | Used for | Requirements |
 |---|---|---|
-| Flemish URI standard for data (Informatie Vlaanderen, v1.0, 2017) | `id` / `doc` / `ns` URI shape, `303` redirect | FR-URI-01 to 03 |
+| Flemish URI standard for data (Informatie Vlaanderen, v1.0, 2017) | `id` / `doc` / `ns` URI shape, as the default, and the `303` redirect | FR-URI-01 to 03 |
 | [European Legislation Identifier (ELI)](https://eur-lex.europa.eu/eli-register/about.html), including the *ELI Technical Implementation Guide* | `/eli/…` paths for legislative resources | FR-URI-05 |
 | [RDF 1.1 Concepts §3.5: Skolemisation](https://www.w3.org/TR/rdf11-concepts/#section-skolemization) | `/.well-known/genid/` IRIs | FR-URI-04 |
-| [Cool URIs for the Semantic Web](https://www.w3.org/TR/cooluris/) | `303` pattern, content negotiation, `Content-Location`, links between a thing and its document | FR-URI-02, FR-URI-07, FR-CN-01, FR-CN-07, FR-CN-08 |
+| [Cool URIs for the Semantic Web](https://www.w3.org/TR/cooluris/) | Hash URIs (§4.1) and `303` URIs forwarding to one generic document (§4.2), not to different documents (§4.3); content negotiation, `Content-Location`, links between a thing and its document | FR-URI-02, FR-URI-07, FR-URI-12, FR-CN-01, FR-CN-07, FR-CN-08 |
 | [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) | Content negotiation, `301`, `303`, `404`, `406`, `410`, `Vary`, `HEAD` | FR-CN-01, FR-CN-05, FR-CN-06, FR-CN-09, FR-URI-08, FR-URI-10 |
 | [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457) | Error responses for machines | FR-CN-10 |
 | [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) and [JSON-LD 1.1 Framing](https://www.w3.org/TR/json-ld11-framing/) | Framed JSON-LD with a context per domain, also as `application/json` | FR-CN-01, FR-CN-11 |

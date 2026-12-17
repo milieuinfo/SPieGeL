@@ -1,6 +1,6 @@
 # Hexagonal design
 
-SPieGeL uses a hexagonal architecture (ports and adapters). The domain core holds the rules of a request that depend neither on HTTP nor on SPARQL, in a domain model of its own. The predecessor spreads such rules over scripts, templates and an XML catalogue. Which URI template matches a request belongs to the web adapter, and which queries describe a resource belongs to the SPARQL adapter. The core depends only on interfaces (ports). Everything technology-specific lives in adapters.
+SPieGeL uses a hexagonal architecture (ports and adapters). The domain core holds the rules of a request that depend neither on HTTP nor on SPARQL, in a domain model of its own. The predecessor spreads such rules over scripts, templates and an XML catalogue. Which endpoint a request matches belongs to the web adapter, and which queries describe a resource belongs to the SPARQL adapter. The core depends only on interfaces (ports). Everything technology-specific lives in adapters.
 
 !!! note "Status"
     This is the design as proposed by the analysis. Choices that need a formal decision will be recorded as [ADRs](../../adr/README.md).
@@ -36,10 +36,10 @@ The portal and its federated SPARQL editor are pages of the umbrella domain's te
 ```mermaid
 flowchart LR
     subgraph inbound [Inbound adapter: web, Spring MVC]
-        WEB[HTTP: /id /doc /ns /eli /.well-known/genid]
-        SPQ[HTTP: /sparql]
+        WEB[Endpoints: document, redirect, page, static]
+        SPQ[Endpoints: sparql]
         SRCH[HTTP: /keywordsearch]
-        TPL[URI templates: request → tenant and Resource]
+        TPL[Routing: request → tenant, endpoint and Resource]
         AUTH[Authentication: token → UserContext]
         NEG[Negotiation: media type and profile]
         REN[Rendering: RDF formats, HTML]
@@ -52,7 +52,7 @@ flowchart LR
     end
     subgraph outbound [Outbound adapters]
         CACHE[Cache]
-        DS[(SPARQL data source: queries per resource type and profile, triple store or Ontop)]
+        DS[(SPARQL data source: queries per endpoint and profile, triple store or Ontop)]
         SI[Search: the store's full-text index]
     end
     BOOT[spiegel-bootstrap: tenant configuration in YAML, wiring] -.-> inbound
@@ -71,19 +71,19 @@ Solid arrows are calls into or from a use case. The ports, in both directions, s
 
 **The web adapter turns a request into the domain model.** `spiegel-adapter-in-rest` is implemented with Spring MVC. Before it calls a use case, it:
 
-1. matches the request against the tenants' URI templates. Per tenant and URI template, the configuration says how a request that matches the template also matches the tenant: by host name or by a path variable. Only a request that matches both matches that template for that tenant;
-2. follows the matching template to its specific configuration within the tenant, and answers the `303` from an `id` to its `doc` URI itself;
-3. creates a `Resource` from the match;
+1. finds the tenant, by host name or by an internal path prefix, and then the endpoint among that tenant's endpoints. Endpoints are registered as Spring MVC routes at start-up, with one controller class per kind ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md));
+2. handles a redirect endpoint itself;
+3. creates a `Resource` for a document endpoint, from the endpoint's template for the resource's URI;
 4. creates a `UserContext` with Spring Security, from the caller's token (phase 2);
 5. negotiates the media type and the profile, from a query parameter and/or a header.
 
 It then calls the use case with the `Resource`, the `Profile` and the `UserContext`, and renders the RDF description that comes back in the negotiated media type, with Jena RIOT for RDF formats and a template engine for HTML. Authentication and rendering are not ports of the core and not adapters of their own: they are part of the web adapter. The core knows no URI templates, no HTTP and no formats.
 
-**The SPARQL adapter knows the queries.** For a `Resource` and a `Profile`, `spiegel-adapter-out-virtuoso` looks up in its configuration which queries describe that resource, binds the resource IRI into them, runs them on the configured data source and returns one RDF description. The core does not know the queries. They are query templates: trusted configuration, not checked against the query policy.
+**The SPARQL adapter knows the queries.** For a `Resource` and a `Profile`, `spiegel-adapter-out-virtuoso` looks up in its configuration which queries the endpoint uses to describe that resource, binds the resource IRI into them, runs them on the configured data source and returns one RDF description. The core does not know the queries. They are query templates: trusted configuration, not checked against the query policy.
 
 **An adapter checks callers' queries.** A query that arrives on `/sparql` is checked against the query policy (the allowed query forms, and no `SERVICE`) by an adapter, before it reaches a store. The core has no part in it. Whether the web adapter or the SPARQL adapter does it is decided when `/sparql` is built ([ADR 0011](../../adr/0011-query-policy.md)).
 
-**The tenant configuration is not an adapter.** `spiegel-bootstrap` binds it from YAML with Spring (`@ConfigurationProperties`) and gives each module the part it needs when it wires the application (the dotted arrows): the web adapter gets the tenants, their URI templates and profiles, and the SPARQL adapter gets the data sources and the queries per resource type and profile. Each adapter defines the configuration types it needs, because adapters do not depend on `spiegel-bootstrap`. The core neither reads the configuration nor calls a port for it ([ADR 0028](../../adr/0028-tenant-configuration-in-yaml.md)).
+**The tenant configuration is not an adapter.** `spiegel-bootstrap` binds it from YAML with Spring (`@ConfigurationProperties`) and gives each module the part it needs when it wires the application (the dotted arrows): the web adapter gets the tenants, their endpoints and profiles, and the SPARQL adapter gets the data sources and the queries per endpoint and profile. Each adapter defines the configuration types it needs, because adapters do not depend on `spiegel-bootstrap`. The core neither reads the configuration nor calls a port for it ([ADR 0028](../../adr/0028-tenant-configuration-in-yaml.md)).
 
 The order in which these parts act on a request is described in [Request flow](request-flow.md).
 
@@ -93,18 +93,18 @@ The core has a domain model of its own: a set of Java classes used by the inboun
 
 | Concept | Responsibility |
 |---|---|
-| `Resource` | A structured identifier of a resource (`SpResource`): `namespace`, `pad` and `localid`, which together identify the resource; `resourceType`, which the web adapter found through the URI template; and the values of the template's variables. It holds enough for an outbound adapter to map it back to the specific configuration within the tenant. |
+| `Resource` | What a document endpoint describes (`SpResource`): the resource's full URI; the URI of the document that describes it; whether the document's fragments are included; the values of the template's variables; and an opaque key of the endpoint, which the core passes on and an outbound adapter uses to find its configuration. The code still has the earlier fields, such as `namespace`, `pad` and `localid` ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md), decision 11). |
 | `UserContext` | The username and the roles of an authenticated caller, created by the web adapter with Spring Security. Empty for an unauthenticated caller, who has the *public* level. |
 | `Profile` | A named view of a resource (for example *summary* or *full*), negotiated per Content Negotiation by Profile. |
 | RDF description | The merged RDF result, independent of format. Whether it is Jena's `org.apache.jena.rdf.model.Model`, Jena's `Graph` or `org.apache.commons.rdf.api.Graph` is still to be decided ([ADR 0010](../../adr/0010-jena-graph-types-in-the-core.md), [open question 14](../06-open-questions.md#architecture-and-operations)). |
 | `AccessLevel` | An ordered type (*public* < *internal* < *confidential* < *secret* < *top secret*). The caller's level is the highest level among their roles. Whether the core derives it from the `UserContext`, or only an outbound adapter needs it and maps the roles itself, is [open question 44](../06-open-questions.md#architecture-and-operations). |
 
-Tenants, URI templates, resource types, data sources and queries are not part of the domain model. They are configuration of the adapters that use them, bound by `spiegel-bootstrap` ([ADR 0028](../../adr/0028-tenant-configuration-in-yaml.md)).
+Tenants, endpoints, URI templates, data sources and queries are not part of the domain model. They are configuration of the adapters that use them, bound by `spiegel-bootstrap` ([ADR 0028](../../adr/0028-tenant-configuration-in-yaml.md)).
 
 Use cases (inbound ports):
 
 - **`GetResourceUseCase`**: given a `Resource`, a `Profile` and a `UserContext`, return the RDF description, a redirect for a moved resource (`301`), a tombstone (`410`), or "not found".
-- **`RunSparqlQuery`**: run a read-only query for a tenant on behalf of a `UserContext`, on the one data source the tenant names for `/sparql`. This is a guarded pass-through rather than domain logic: the core does not interpret the query, and applies the bounded pool, the timeout and the result limit.
+- **`RunSparqlQuery`**: run a read-only query on behalf of a `UserContext`, on the one data source that the SPARQL endpoint names. This is a guarded pass-through rather than domain logic: the core does not interpret the query, and applies the bounded pool, the timeout and the result limit.
 - **`Search`**: keyword search for a tenant on behalf of a `UserContext`.
 
 Outbound ports:
@@ -122,8 +122,8 @@ Outbound ports:
 |---|---|---|
 | Java accessor | Adapter (inbound or outbound) | Usually a direct translation |
 | Scripts for `/doc`, `/ns`, `/sparql` and search | Use cases in the core | Currently mix caching, security and domain logic; to be separated |
-| Routes generated at runtime per domain | URI templates in the web adapter, with the tenant matched by host name or by a path variable, per template | No per-domain code |
-| XML query catalogue and query templates | Queries per resource type and profile, in the configuration of the SPARQL adapter | The most hidden business logic of the predecessor. Now configured and tested |
+| Routes generated at runtime per domain | Endpoints configured per tenant, registered as Spring MVC routes by the web adapter | No per-domain code |
+| XML query catalogue and query templates | Queries per endpoint and profile, in the configuration of the SPARQL adapter | The most hidden business logic of the predecessor. Now configured and tested |
 | RDF serialisation | Web adapter (`spiegel-adapter-in-rest`, Jena RIOT) | — |
 | XSLT HTML rendering | Web adapter (`spiegel-adapter-in-rest`) | Template engine to be decided |
 | File-based second-level cache | `CachePort` | The key includes the access level and profile (NFR-SEC-03) |

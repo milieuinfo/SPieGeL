@@ -32,3 +32,5 @@ Forces:
 - AC-2.7 of feature 001 is deferred. When a description must merge several data sources, either one repository spans them, or the core merges the results of several repositories (approach B of the analysis).
 - A description that combines different *kinds* of adapter, for example a SPARQL source and a search index, is not possible. When it is needed, a selector port in the core replaces the router, and merging moves into the core (approach B of the analysis). That needs a new ADR.
 - `SpResource` changes: the route key replaces `configid`. The web adapter must always fill it in.
+
+*Amended on 2026-12-17:* the route is the tenant's *endpoint* ([ADR 0031](0031-configure-endpoints-by-kind.md)), which takes the place of the URI template in this decision. The route key is the opaque endpoint key in the `Resource` (ADR 0031, decision 11). The repositories are the data sources under `spiegel.data-sources`, to which endpoints refer by name.

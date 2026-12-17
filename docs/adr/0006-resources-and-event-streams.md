@@ -27,3 +27,5 @@ Both forms need one information architecture. Without it, each domain decides fo
 - The state that SPieGeL serves must equal the latest state in the stream. Both forms must therefore come from the same source and the same shapes. Whether SPieGeL also serves version objects and past states is open question 30.
 - Discovery between both forms needs a convention: from a domain to its streams, and from a resource to the stream that publishes it (FR-ES-01, open question 30).
 - Integration across stores and domains on the consumer's side, for example with a federating query engine such as Comunica, is left for later (open question 31).
+
+*Amended on 2026-12-17:* a document endpoint can be configured to describe a document together with the resources whose URIs are hash URIs on it, such as a vocabulary and its terms. Such a description has several subjects, an exception to decision 2, because a client never sends the fragment to the server. The ceiling on its size still applies ([ADR 0031](0031-configure-endpoints-by-kind.md), decision 4).

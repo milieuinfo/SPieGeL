@@ -39,3 +39,5 @@ Other forces:
 - A query on `/sparql` sees one source only. Combining a store with an Ontop source in one query needs `SERVICE`, where the store allows it, or materialisation.
 - RML mappings, processors and their schedule belong to the loading chain. Their choice depends on open question 15, not on SPieGeL.
 - Existing R2RML mappings can be used by Ontop as they are. Moving a source from translation to materialisation needs an RML processor that reads R2RML, which RMLMapper and Morph-KGC do.
+
+*Amended on 2026-12-17:* a tenant can have several SPARQL endpoints, each on a data source of its own ([ADR 0031](0031-configure-endpoints-by-kind.md)). Decision 5 therefore holds per SPARQL endpoint: each names one data source, and SPieGeL does not federate a query over several.

@@ -13,6 +13,9 @@
 !!! warning "Spring MVC negotiates the format"
     [ADR 0030](../../adr/0030-coding-conventions.md) of 2026-12-17 reverses decision 11 below: the format is negotiated by Spring MVC, extended through its extension points, not by a `FormatNegotiator` of our own. Loggers are declared with Lombok's `@Slf4j`.
 
+!!! warning "Endpoints replace resource types: rewrite this plan"
+    [ADR 0031](../../adr/0031-configure-endpoints-by-kind.md) of 2026-12-17 configures endpoints by kind, registers them as Spring MVC routes, finds the tenant before the endpoint, and changes the fields of `SpResource`. [ADR 0028](../../adr/0028-tenant-configuration-in-yaml.md) had already replaced the Turtle configuration with YAML. Together with the warnings above, too little of this plan still holds. Write a new plan from the [specification](spec.md) before building.
+
 ## Context
 
 SPieGeL is still an empty skeleton: six Maven modules with only `package-info.java`, `AccessLevel` and an `ArchitectureTest`. Spec 001 (approved) asks for the walking skeleton of phase 1: an `id` URI answers `303` to its `doc` URI, and a `doc` URI returns the bounded description of the thing in Turtle, N-Triples, RDF/XML, JSON-LD or RDF/JSON, with problem details for every error. Everything comes from a tenant configuration in Turtle; nothing is specific to a domain. This plan builds the first path through core, configuration adapter, SPARQL adapter, web adapter and application.

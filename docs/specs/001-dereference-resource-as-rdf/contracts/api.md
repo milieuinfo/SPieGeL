@@ -1,5 +1,7 @@
 # API Contracts: Feature 001, Dereference a resource as RDF
 
+The paths below are the defaults. A domain can configure other paths for its redirect and document endpoints, and can leave the redirect to its reverse proxy ([ADR 0031](../../../adr/0031-configure-endpoints-by-kind.md)). A path prefix by which the proxy addresses the domain is not part of these paths and never appears in a response.
+
 ## GET /id/{path}
 
 **Purpose:** redirect from a thing to the document that describes it. **Spec requirement:** FR-1, Story 1.
@@ -10,7 +12,7 @@ Response `303 See Other`: `Location` = the absolute `doc` URI from the tenant's 
 
 | Status | Condition | Body |
 |---|---|---|
-| 404 | unknown host, no template, value does not match its pattern, trailing slash | problem `not-found` |
+| 404 | no domain, no endpoint (a value that does not match its pattern included), trailing slash | problem `not-found` |
 | 405 | method other than `GET` or `HEAD` | problem `method-not-allowed`, `Allow: GET, HEAD` |
 
 ## GET /doc/{path}[.ttl|.nt|.rdf|.jsonld|.rj][?_format=ttl|nt|rdf|jsonld|rj]

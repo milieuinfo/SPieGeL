@@ -36,3 +36,4 @@ Use [`template.md`](template.md) for new records.
 | [0028](0028-tenant-configuration-in-yaml.md) | Configure tenants in YAML, bound by Spring in spiegel-bootstrap | Accepted |
 | [0029](0029-route-resources-to-repositories-outside-the-core.md) | Route each resource to one repository by tenant and URI template, outside the core | Proposed |
 | [0030](0030-coding-conventions.md) | Build on Spring's own features, use records for data and Lombok for logging | Accepted |
+| [0031](0031-configure-endpoints-by-kind.md) | Configure endpoints by kind, and register them as Spring MVC routes | Accepted |

@@ -4,6 +4,8 @@
 **Question:** [Adapter selection logic](../../specs/001-dereference-resource-as-rdf/adapter-selection-logic.md), feature 001
 **Decision proposed in:** [ADR 0029](../../adr/0029-route-resources-to-repositories-outside-the-core.md)
 
+*Note of 2026-12-17:* since [ADR 0031](../../adr/0031-configure-endpoints-by-kind.md), a tenant has endpoints instead of resource types with a pair of templates. Where this page says "tenant and URI template", read "endpoint". The comparison and the recommendation do not change: the endpoint's key is the route key that replaces `configid`.
+
 ## Question
 
 Several outbound adapters can be configured at start-up, each implementing the same outbound port:

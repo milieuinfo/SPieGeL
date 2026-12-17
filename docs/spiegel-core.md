@@ -41,7 +41,7 @@ De applicatie is echter niet enkel een linked data service zoals beschreven in d
 - ontology/vocabulary endpoints
 - ...
 
-Per soort/type endpoint kunnen er verschillende concrete endpoints geconfigureerd zijn via uri templates. De uri templates kunnen variabelen en regex patronen bevatten. Aan elk zo'n concreet geconfigureerd endpoint kan dan specifieke configuratie hangen (datasource, resource uri resolver, allowed profiles en queries, specific views, ..., bepaald gedrag, ...).
+Per soort/type endpoint kunnen er verschillende concrete endpoints geconfigureerd zijn via uri templates. De uri templates kunnen variabelen en regex patronen bevatten. Aan elk zo'n concreet geconfigureerd endpoint kan dan specifieke configuratie hangen (te bevragen datasource, resource uri resolver, allowed profiles en daarbijhorende queries en html view, bepaald gedrag,...).
 
 Een inkomende http request moet gemapt kunnen worden op 1 van deze geconfigureerde endpoints. De configuratie bevat al wat nodig is voor verdere afhandeling van de gemapte request. De specifieke request mapping is dus geconfigureerd in de yaml configuratie (en niet via restcontroller annotaties, het is een soort van dynamische routing op basis van configuratie). De code die deze configuratie uiteindelijk interpreteert en afhandelt moet zoveel mogelijk geïntegreerd zijn met Spring Boot en Spring MVC.
 
@@ -99,3 +99,5 @@ Indien we multi tenants (domeinen) willen ondersteunen door een gedeployde insta
 
 - **host based:** de hostname (het domein) van de originele http client request moet bepaald kunnen worden;
 - **path based:** waarbij de reverse proxy een forward doet naar een bepaald domein specifiek path.
+
+Elke tenant heeft zijn eigen endpoint configuraties. Datasources kunnen mogelijks gedeeld zijn. 

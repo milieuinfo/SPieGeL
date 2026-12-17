@@ -41,3 +41,5 @@ In phase 1 every caller is anonymous, and the proxy is the first defence. SPieGe
 - A flood is stopped at the proxy only above its generous limit. Below it, the load reaches SPieGeL, where the rate limit and the bounded pools of NFR-OPS-02 contain it.
 - Moving to a shared store is a change of adapter, not of the core or the configuration.
 - During migration, the predecessor's proxy rules for the `303`, CORS and input filtering must be removed for hosts served by SPieGeL. Otherwise CORS headers appear twice.
+
+*Amended on 2026-12-17:* redirects are optional endpoints in the tenant configuration ([ADR 0031](0031-configure-endpoints-by-kind.md), decision 5). SPieGeL answering the `303` (decision 1) stays the default, but a deployment may leave it to its proxy, which then keeps its own copy of the URI templates. The proxy may also forward a tenant's requests to an internal path prefix (decision 6). The other decisions, on CORS among them, do not change.

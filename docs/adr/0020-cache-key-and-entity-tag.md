@@ -37,3 +37,5 @@ Serialising per response has a cost, largest for framed JSON-LD and HTML. The pr
 - Every response from the cache is still serialised. Its cost counts towards the target for cached responses (p95 ≤ 50 ms, NFR-PERF-01), and must be measured, for JSON-LD in particular.
 - The configuration version and the SPieGeL version must be known at run time; ADR 0013 already makes the configuration version visible.
 - The `304` after step 13 needs no query and no serialisation: the tag is computed from versions and the negotiated variant alone.
+
+*Amended on 2026-12-17:* the key also holds the endpoint that describes the resource, because two endpoints can describe the same resource with different queries ([ADR 0031](0031-configure-endpoints-by-kind.md), decision 12). It is (tenant, endpoint, resource URI, profile, access level). "Resource type" reads as "endpoint".
