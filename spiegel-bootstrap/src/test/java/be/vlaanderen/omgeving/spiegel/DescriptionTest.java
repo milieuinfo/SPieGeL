@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.StringReader;
 import java.net.http.HttpResponse;
+import java.util.concurrent.CompletableFuture;
 import org.apache.jena.rdf.model.Model;
 import org.apache.jena.rdf.model.ModelFactory;
 import org.apache.jena.riot.Lang;
@@ -27,7 +28,12 @@ import org.springframework.test.context.DynamicPropertySource;
 /** Stories 2, 4 and 5 of feature 001: the description of a resource, in Turtle. */
 @SpringBootTest(
     webEnvironment = WebEnvironment.RANDOM_PORT,
-    properties = "spring.config.additional-location=classpath:descriptions.yml")
+    properties = {
+      "spring.config.additional-location=classpath:descriptions.yml",
+      // For one request at a time, if SPieGeL would still use a pool of threads
+      "server.tomcat.threads.max=1",
+      "server.tomcat.threads.min-spare=1"
+    })
 @ExtendWith(OutputCaptureExtension.class)
 class DescriptionTest {
 
@@ -223,13 +229,27 @@ class DescriptionTest {
   }
 
   @Test
+  @DisplayName("Reliability: a request that waits for a data source does not hold up the others")
+  void answersWhileDataSourceIsSlow() throws Exception {
+    var slow = CompletableFuture.supplyAsync(() -> http.get("/silent/1"));
+    Thread.sleep(50);
+
+    var redirect = http.send("GET", "internal-node", "/defaults/id/organisatie/42");
+
+    assertThat(redirect.statusCode()).isEqualTo(303);
+    assertThat(slow).isNotDone();
+    assertThat(slow.get().statusCode()).isEqualTo(504);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"unusable", "quoted", "quoted-long", "unclosed"})
   @DisplayName("AC-4.9 a query that SPieGeL itself cannot use gives 500, and is not sent")
-  void answersInternalErrorForUnusableQuery(CapturedOutput output) {
-    var response = http.get("/unusable/4'2");
+  void answersInternalErrorForUnusableQuery(String endpoint, CapturedOutput output) {
+    var response = http.get("/" + endpoint + "/4'2");
 
     assertSourceProblem(response, 500, "internal-error");
     assertThat(STORE.requestCount()).isZero();
-    assertThat(output).contains("example.unusable").doesNotContain("CONSTRUCT");
+    assertThat(output).contains("example." + endpoint).doesNotContain("CONSTRUCT");
   }
 
   private static void assertSourceProblem(HttpResponse<String> response, int status, String type) {

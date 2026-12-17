@@ -45,6 +45,8 @@
   </modules>
 
   <properties>
+    <!-- Only spiegel-bootstrap runs, also if Maven builds the modules it needs (-am) -->
+    <spring-boot.run.skip>true</spring-boot.run.skip>
     <java.version>21</java.version>
     <maven.compiler.source>21</maven.compiler.source>
     <maven.compiler.target>21</maven.compiler.target>

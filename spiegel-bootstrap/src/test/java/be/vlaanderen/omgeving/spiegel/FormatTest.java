@@ -144,6 +144,7 @@ class FormatTest {
     var response = http.get("/deep/organisatie/42.nt");
 
     assertThat(header(response, "Content-Type")).isEqualTo("application/n-triples");
+    assertThat(header(response, "Content-Disposition")).isEqualTo("inline; filename=\"42.nt\"");
     assertThat(response.headers().allValues("Link"))
         .first()
         .asString()

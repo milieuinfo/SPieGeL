@@ -107,6 +107,15 @@ public final class PathTemplate {
       throw new IllegalArgumentException(
           "the pattern '" + pattern + "' in '" + text + "' has a capturing group; use (?:…)");
     }
+    // Such a pattern would never match in the routes with a format suffix.
+    if (pattern.startsWith("^") || pattern.matches("(?s).*(?<!\\\\)(?:\\\\\\\\)*\\$")) {
+      throw new IllegalArgumentException(
+          "the pattern '"
+              + pattern
+              + "' in '"
+              + text
+              + "' has '^' or '$'; a pattern always covers the whole segment");
+    }
     return compiled;
   }
 
@@ -149,12 +158,29 @@ public final class PathTemplate {
   }
 
   /**
-   * Whether a path may exist that both templates match while neither is more specific. The check is
-   * cautious: two variables are taken to overlap, whatever their patterns.
+   * Whether a path may exist that both templates match while neither is more specific, or not the
+   * same one with and without a format suffix. The check is cautious: two variables are taken to
+   * overlap, whatever their patterns.
    */
   public boolean conflictsWith(PathTemplate other) {
-    return overlaps(other)
-        && PathPattern.SPECIFICITY_COMPARATOR.compare(pathPattern, other.pathPattern) == 0;
+    if (!overlaps(other)) {
+      return false;
+    }
+    int order = compare(pathPattern, other.pathPattern);
+    if (order == 0 || endsInSeveralSegments() || other.endsInSeveralSegments()) {
+      return order == 0;
+    }
+    // Spring counts the length of a variable's pattern only if something follows the variable.
+    return order != compare(withSuffix(), other.withSuffix());
+  }
+
+  private static int compare(PathPattern left, PathPattern right) {
+    return Integer.signum(PathPattern.SPECIFICITY_COMPARATOR.compare(left, right));
+  }
+
+  /** Every suffix has the same effect on the order, so one stands for all. */
+  private PathPattern withSuffix() {
+    return PathPatternParser.defaultInstance.parse(text + ".ttl");
   }
 
   private boolean overlaps(PathTemplate other) {

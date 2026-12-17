@@ -40,6 +40,10 @@ final class ConfigurationMapper {
   /** The endpoints of a tenant that configures none (ADR 0031, decision 13). */
   private static final Map<String, Endpoint> DEFAULT_ENDPOINTS = defaultEndpoints();
 
+  /** A host name, or an IPv6 address in brackets. */
+  private static final Pattern HOST =
+      Pattern.compile("[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?|\\[[0-9A-Fa-f:.]+]");
+
   private static final Pattern PATH_PREFIX = Pattern.compile("(/[A-Za-z0-9._~-]+)+");
 
   private final SpiegelProperties properties;
@@ -146,6 +150,10 @@ final class ConfigurationMapper {
               + match.pathPrefix()
               + "' is not a path such as '/example'");
     }
+    if (match.host() != null && !HOST.matcher(match.host()).matches()) {
+      violations.add(
+          where + ": the host '" + match.host() + "' is not a host name without scheme and port");
+    }
     return new TenantMatch(
         match.host() == null ? null : match.host().toLowerCase(Locale.ROOT), match.pathPrefix());
   }
@@ -170,7 +178,7 @@ final class ConfigurationMapper {
         PathTemplate right = endpoints.get(names.get(j)).path();
         if (left.conflictsWith(right)) {
           violations.add(
-              "%s: endpoints '%s' (%s) and '%s' (%s) can match the same path with equal precedence"
+              "%s: endpoints '%s' (%s) and '%s' (%s) can match the same path with equal precedence, with or without a format suffix"
                   .formatted(where, names.get(i), left, names.get(j), right));
         }
       }
@@ -276,8 +284,25 @@ final class ConfigurationMapper {
             "%s: the variable '%s' of its %s is not in the path '%s'"
                 .formatted(where, variable, property, path));
       }
+      if (unknown.isEmpty() && !isUri(template, path)) {
+        violations.add(
+            "%s: the %s '%s' is not a URI; percent-encode what a URI does not allow"
+                .formatted(where, property, text));
+      }
     }
     return template;
+  }
+
+  /** Whether a template gives a URI, here with the plainest of values. */
+  private static boolean isUri(UriTemplate template, PathTemplate path) {
+    Map<String, String> values = new HashMap<>();
+    path.variables().forEach(variable -> values.put(variable, "x"));
+    try {
+      String uri = template.expand(URI.create("https://x.example"), values);
+      return URI.create(uri).toASCIIString().equals(uri);
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
   }
 
   private <T> T valid(String where, Supplier<T> parser) {

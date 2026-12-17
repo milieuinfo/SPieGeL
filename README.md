@@ -6,7 +6,7 @@
 
 ## Status
 
-Early design phase. Nothing is ready for use yet.
+Early development, not ready for production. The first feature works: SPieGeL answers the URIs of a configured domain with a description in five RDF formats ([feature 001](docs/specs/001-dereference-resource-as-rdf/spec.md)). There is no HTML, cache, SPARQL endpoint or access control yet.
 
 SPieGeL is being built by the Flemish Government's Department of Environment and Spatial Development (Departement Omgeving). It will succeed a NetKernel-based Linked Open Data platform that serves several environmental data domains.
 
@@ -27,9 +27,77 @@ Documentation, including the full analysis and the architecture decisions, is pu
 Java 21, Spring Boot 4 and Apache Jena 6, built with Maven. See [ADR 0004](docs/adr/0004-technology-baseline.md).
 
 ```shell
-mvn verify                      # build and test all modules
-mvn -pl spiegel-bootstrap spring-boot:run
+mvn verify      # build and test all modules; does not need Docker
 ```
+
+## Running SPieGeL locally
+
+With Docker running:
+
+```shell
+mvn -pl spiegel-bootstrap -am spring-boot:run
+```
+
+This also starts an Apache Jena Fuseki on port 3030 with a small, invented dataset, and stops it together with SPieGeL. Then try:
+
+```shell
+curl -iL http://localhost:8080/id/organisatie/42           # 303 to /doc/, and the description in Turtle
+curl http://localhost:8080/doc/organisatie/42.jsonld       # another format, by suffix
+curl 'http://localhost:8080/doc/organisatie/42?_format=nt' # or by parameter
+curl -H 'Accept: application/rdf+xml' http://localhost:8080/doc/organisatie/42
+curl http://localhost:8080/doc/installatie/1               # an endpoint with queries of its own
+curl -i http://localhost:8080/doc/organisatie/999          # 404, as application/problem+json
+curl -i http://localhost:8080/failing/1                    # 502, because its data source fails
+```
+
+| File in `spiegel-bootstrap` | Holds |
+|---|---|
+| `config/application-dev.yml` | the configuration for local development |
+| `local/dataset.ttl` | the dataset; restart SPieGeL after a change |
+| `compose.yaml` | the triple store |
+
+None of these is part of the executable jar.
+
+## Configuring SPieGeL
+
+Everything that SPieGeL serves is configured in YAML, outside the jar:
+
+```shell
+java -jar spiegel-bootstrap-<version>.jar --spring.config.additional-location=file:/path/to/spiegel.yml
+```
+
+```yaml
+spiegel:
+  data-sources:
+    store:
+      kind: sparql
+      url: https://store.example.org/sparql
+      timeout: 10s                      # for the whole answer to one query; 10s is the default
+  tenants:
+    example:
+      base: https://data.example.org    # every public URL starts with this
+      match: { host: data.example.org } # or path-prefix; optional for a single tenant
+      default-data-source: store
+      endpoints:                        # optional: these two are the defaults
+        thing:
+          kind: redirect
+          path: /id/{concept}/{id}
+          location: /doc/{concept}/{id}
+        description:
+          kind: document
+          path: /doc/{concept}/{id}
+          resource: "{base}/id/{concept}/{id}"
+          profiles:                     # optional: SPieGeL ships default queries
+            full:
+              queries:
+                - CONSTRUCT { ?resource ?p ?o } WHERE { ?resource ?p ?o }
+```
+
+- The description of a resource is the combined result of the `CONSTRUCT` queries of its endpoint, in which SPieGeL fills in `?resource` ([ADR 0032](docs/adr/0032-configured-queries-define-a-description.md)). Endpoints are described in [ADR 0031](docs/adr/0031-configure-endpoints-by-kind.md).
+- SPieGeL checks the configuration when it starts. If something is wrong, it names every problem and does not start.
+- **Behind a reverse proxy**, set `server.tomcat.remoteip.internal-proxies` to a regular expression for the addresses of the proxy. SPieGeL ignores `X-Forwarded-*` headers from any other address, and trusts none by default.
+- The log is JSON, one object per line. Set `logging.structured.format.console` to an empty value for plain text.
+- `/admin/health` reports the health of the application.
 
 ## Data sources
 

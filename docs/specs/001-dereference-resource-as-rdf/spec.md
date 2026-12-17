@@ -56,16 +56,16 @@ The decisions behind this feature are recorded in the ADRs; this spec states wha
 
 **Acceptance criteria:**
 
-- [ ] **AC-1.1** Given a redirect endpoint with the path `/id/{concept}/{id}` and the location `/doc/{concept}/{id}` When a client requests `GET /id/organisatie/42` with any `Accept` header Then the response is `303 See Other` with `Location` set to the absolute `doc` URI `https://data.example.org/doc/organisatie/42`, formed from the domain's configured base
-- [ ] **AC-1.2** Given the data source holds nothing about `/id/organisatie/999` When a client requests `GET /id/organisatie/999` Then the response is still `303` to `/doc/organisatie/999`, and no query is sent to the data source
-- [ ] **AC-1.3** Given a request `GET /id/organisatie/42?_format=ttl` When the redirect is answered Then `Location` is `/doc/organisatie/42?_format=ttl`
-- [ ] **AC-1.4** Given the redirect endpoint's path is `/id/{concept}/{id:[0-9]+}` and no other endpoint matches When a client requests `GET /id/organisatie/abc` Then the response is `404` with problem type `not-found`, and no query is sent
-- [ ] **AC-1.5** Given the domain's configured base is `https://data.example.org` and the request reaches SPieGeL as `http://internal-node:8080/id/organisatie/42` through the configured reverse proxy, with `X-Forwarded-Host: data.example.org` When the redirect is answered Then `Location` is `https://data.example.org/doc/organisatie/42`, and a later request for that `doc` URI queries the subject `<https://data.example.org/id/organisatie/42>`
-- [ ] **AC-1.6** Given a path with a trailing slash, such as `/id/organisatie/42/` When it is requested Then the response is `404` with problem type `not-found`
-- [ ] **AC-1.7** Given a domain without a redirect endpoint, because its reverse proxy answers the redirects When `GET /id/organisatie/42` reaches SPieGeL Then the response is `404` with problem type `not-found`, and `GET /doc/organisatie/42` is answered as usual
-- [ ] **AC-1.8** Given a domain matched by the path prefix `/example`, with the base `https://data.example.org` When the proxy forwards `https://data.example.org/id/organisatie/42` as `/example/id/organisatie/42` Then `Location` is `https://data.example.org/doc/organisatie/42`, without the prefix; the same holds for `Link` and `Content-Location` of a description
-- [ ] **AC-1.9** Given the redirect endpoint of AC-1.1 When a client requests `GET /id/organisatie/42.ttl` Then `Location` is `https://data.example.org/doc/organisatie/42.ttl`; the same holds when the path is `/id/{concept}/{id:[0-9]+}`
-- [ ] **AC-1.10** Given a domain matched by the host name `data.example.org` When a request with the `Host` `internal-node` and `X-Forwarded-Host: data.example.org` comes from an address that is not a configured proxy Then the header is ignored and the response is `404` with problem type `not-found`
+- [x] **AC-1.1** Given a redirect endpoint with the path `/id/{concept}/{id}` and the location `/doc/{concept}/{id}` When a client requests `GET /id/organisatie/42` with any `Accept` header Then the response is `303 See Other` with `Location` set to the absolute `doc` URI `https://data.example.org/doc/organisatie/42`, formed from the domain's configured base
+- [x] **AC-1.2** Given the data source holds nothing about `/id/organisatie/999` When a client requests `GET /id/organisatie/999` Then the response is still `303` to `/doc/organisatie/999`, and no query is sent to the data source
+- [x] **AC-1.3** Given a request `GET /id/organisatie/42?_format=ttl` When the redirect is answered Then `Location` is `/doc/organisatie/42?_format=ttl`
+- [x] **AC-1.4** Given the redirect endpoint's path is `/id/{concept}/{id:[0-9]+}` and no other endpoint matches When a client requests `GET /id/organisatie/abc` Then the response is `404` with problem type `not-found`, and no query is sent
+- [x] **AC-1.5** Given the domain's configured base is `https://data.example.org` and the request reaches SPieGeL as `http://internal-node:8080/id/organisatie/42` through the configured reverse proxy, with `X-Forwarded-Host: data.example.org` When the redirect is answered Then `Location` is `https://data.example.org/doc/organisatie/42`, and a later request for that `doc` URI queries the subject `<https://data.example.org/id/organisatie/42>`
+- [x] **AC-1.6** Given a path with a trailing slash, such as `/id/organisatie/42/` When it is requested Then the response is `404` with problem type `not-found`
+- [x] **AC-1.7** Given a domain without a redirect endpoint, because its reverse proxy answers the redirects When `GET /id/organisatie/42` reaches SPieGeL Then the response is `404` with problem type `not-found`, and `GET /doc/organisatie/42` is answered as usual
+- [x] **AC-1.8** Given a domain matched by the path prefix `/example`, with the base `https://data.example.org` When the proxy forwards `https://data.example.org/id/organisatie/42` as `/example/id/organisatie/42` Then `Location` is `https://data.example.org/doc/organisatie/42`, without the prefix; the same holds for `Link` and `Content-Location` of a description
+- [x] **AC-1.9** Given the redirect endpoint of AC-1.1 When a client requests `GET /id/organisatie/42.ttl` Then `Location` is `https://data.example.org/doc/organisatie/42.ttl`; the same holds when the path is `/id/{concept}/{id:[0-9]+}`
+- [x] **AC-1.10** Given a domain matched by the host name `data.example.org` When a request with the `Host` `internal-node` and `X-Forwarded-Host: data.example.org` comes from an address that is not a configured proxy Then the header is ignored and the response is `404` with problem type `not-found`
 
 ### Story 2: Get the description of a thing in RDF
 
@@ -75,18 +75,18 @@ The decisions behind this feature are recorded in the ADRs; this spec states wha
 
 **Acceptance criteria:**
 
-- [ ] **AC-2.1** Given an endpoint with the default profile, and a data source that holds triples with `<…/id/organisatie/42>` as subject When a client requests `GET /doc/organisatie/42` with `Accept: text/turtle` Then the response is `200` and its graph contains every one of those triples
-- [ ] **AC-2.2** Given the default profile and a chain of four blank nodes, where level 1 is the value of a property of the subject and each level is the value of a property of the level before When the description is returned Then the triples of levels 1 to 3 are included, the triple from level 3 to level 4 is included, and the triples whose subject is level 4 are not
-- [ ] **AC-2.3** Given the default profile and a subject that links to `<…/id/organisatie/7>`, which has an `rdfs:label`, an `rdf:type` and other properties When the description is returned Then it contains the label and type of `<…/id/organisatie/7>` and none of its other properties; the same holds for an IRI that is the value of a property of a nested blank node
-- [ ] **AC-2.4** Given the default profile, and other resources in the data source that link to the subject When the description is returned Then it contains none of their triples: the only triples whose object is the subject are those of the subject's own blank nodes and those of AC-2.5
-- [ ] **AC-2.5** Given a description of `<…/id/organisatie/42>` at `<…/doc/organisatie/42>` When it is returned in any RDF format Then it contains `<…/doc/organisatie/42> foaf:primaryTopic <…/id/organisatie/42>` and `<…/id/organisatie/42> foaf:page <…/doc/organisatie/42>`
-- [ ] **AC-2.6** Given an endpoint whose queries return no triples for `<…/id/organisatie/999>` When a client requests `GET /doc/organisatie/999` Then the response is `404` with problem type `not-found`
+- [x] **AC-2.1** Given an endpoint with the default profile, and a data source that holds triples with `<…/id/organisatie/42>` as subject When a client requests `GET /doc/organisatie/42` with `Accept: text/turtle` Then the response is `200` and its graph contains every one of those triples
+- [x] **AC-2.2** Given the default profile and a chain of four blank nodes, where level 1 is the value of a property of the subject and each level is the value of a property of the level before When the description is returned Then the triples of levels 1 to 3 are included, the triple from level 3 to level 4 is included, and the triples whose subject is level 4 are not
+- [x] **AC-2.3** Given the default profile and a subject that links to `<…/id/organisatie/7>`, which has an `rdfs:label`, an `rdf:type` and other properties When the description is returned Then it contains the label and type of `<…/id/organisatie/7>` and none of its other properties; the same holds for an IRI that is the value of a property of a nested blank node
+- [x] **AC-2.4** Given the default profile, and other resources in the data source that link to the subject When the description is returned Then it contains none of their triples: the only triples whose object is the subject are those of the subject's own blank nodes and those of AC-2.5
+- [x] **AC-2.5** Given a description of `<…/id/organisatie/42>` at `<…/doc/organisatie/42>` When it is returned in any RDF format Then it contains `<…/doc/organisatie/42> foaf:primaryTopic <…/id/organisatie/42>` and `<…/id/organisatie/42> foaf:page <…/doc/organisatie/42>`
+- [x] **AC-2.6** Given an endpoint whose queries return no triples for `<…/id/organisatie/999>` When a client requests `GET /doc/organisatie/999` Then the response is `404` with problem type `not-found`
 - [ ] **AC-2.7** *Deferred by [ADR 0029](../../adr/0029-route-resources-to-repositories-outside-the-core.md).* Given a document endpoint with two queries on two different data sources When its description is returned Then it contains the triples of both results, merged into one graph
-- [ ] **AC-2.8** Given domains that are matched by host name or by path prefix, and a request that matches none of them When any path is requested Then the response is `404` with problem type `not-found`
-- [ ] **AC-2.9** Given a document endpoint with the path `/doc/emissie/{id}` and the resource URI template `https://other.example/emissie/{id}#id` When `/doc/emissie/5` is requested Then the description is that of `<https://other.example/emissie/5#id>`, and `foaf:primaryTopic` points to it
-- [ ] **AC-2.10** Given a path with a percent-encoded character, such as `/doc/organisatie/a%20b` When it is requested Then the subject queried is `<…/id/organisatie/a%20b>`, encoded as it was sent
-- [ ] **AC-2.11** Given an endpoint whose own queries return incoming relations, other properties of a linked resource and a fourth level of blank nodes When the description is returned Then it holds all of them: exactly the merged results of the queries, plus the links of AC-2.5
-- [ ] **AC-2.12** Given an endpoint whose own queries fetch incoming relations, and a resource without triples of its own to which another resource refers When its description is requested Then the response is `200` with those incoming relations
+- [x] **AC-2.8** Given domains that are matched by host name or by path prefix, and a request that matches none of them When any path is requested Then the response is `404` with problem type `not-found`
+- [x] **AC-2.9** Given a document endpoint with the path `/doc/emissie/{id}` and the resource URI template `https://other.example/emissie/{id}#id` When `/doc/emissie/5` is requested Then the description is that of `<https://other.example/emissie/5#id>`, and `foaf:primaryTopic` points to it
+- [x] **AC-2.10** Given a path with a percent-encoded character, such as `/doc/organisatie/a%20b` When it is requested Then the subject queried is `<…/id/organisatie/a%20b>`, encoded as it was sent
+- [x] **AC-2.11** Given an endpoint whose own queries return incoming relations, other properties of a linked resource and a fourth level of blank nodes When the description is returned Then it holds all of them: exactly the merged results of the queries, plus the links of AC-2.5
+- [x] **AC-2.12** Given an endpoint whose own queries fetch incoming relations, and a resource without triples of its own to which another resource refers When its description is requested Then the response is `200` with those incoming relations
 
 ### Story 3: Choose the format
 
@@ -96,23 +96,23 @@ The decisions behind this feature are recorded in the ADRs; this spec states wha
 
 **Acceptance criteria:**
 
-- [ ] **AC-3.1** Given a description exists When a client requests it with `Accept` set to `text/turtle`, `application/n-triples`, `application/rdf+xml`, `application/ld+json` or `application/rdf+json` Then the response has status `200`, that `Content-Type`, and a body that parses as that format into the same graph
-- [ ] **AC-3.2** Given a description exists When a client requests `/doc/organisatie/42.ttl`, `.nt`, `.rdf`, `.jsonld` or `.rj` Then the response is in Turtle, N-Triples, RDF/XML, JSON-LD or RDF/JSON respectively, whatever `Accept` says
-- [ ] **AC-3.3** Given a description exists When a client requests `/doc/organisatie/42?_format=nt` with `Accept: text/turtle` Then the response is in N-Triples
-- [ ] **AC-3.4** Given a request with no `Accept` header, or with `Accept: */*` When the description is returned Then it is in Turtle
-- [ ] **AC-3.5** Given `Accept: application/ld+json;q=0.5, text/turtle;q=0.9` When the description is returned Then it is in Turtle
-- [ ] **AC-3.6** Given `Accept: application/rdf+xml, application/ld+json` with equal quality When the description is returned Then it is in JSON-LD, following SPieGeL's order of preference: Turtle, JSON-LD, N-Triples, RDF/XML, RDF/JSON
-- [ ] **AC-3.7** Given a request negotiated by `Accept` When the response is `200` Then it has `Vary: Accept` and `Content-Location` set to the format-specific URL, such as `/doc/organisatie/42.ttl`
-- [ ] **AC-3.8** Given a request for a format-specific URL (suffix or `_format`) When the response is `200` Then it has no `Vary: Accept` and no `Content-Location`
-- [ ] **AC-3.9** Given any `200` response for a description When its headers are read Then it has a `Link` header with `rel="alternate"` and the matching `type` for each of the five formats, pointing to their suffix URLs
-- [ ] **AC-3.10** Given any URL of this feature When a client sends `HEAD` instead of `GET` Then the status and headers are the same as for `GET`, and the body is empty
-- [ ] **AC-3.11** Given `Accept: text/html` only, or `Accept: application/json` only When a description is requested Then the response is `406` with problem type `not-acceptable`; RDF/JSON is not offered as `application/json`
-- [ ] **AC-3.12** Given `_format=xyz` When a description is requested Then the response is `406` with problem type `not-acceptable`
-- [ ] **AC-3.13** Given a suffix and a `_format` that disagree, such as `/doc/organisatie/42.ttl?_format=nt` When the request is answered Then the response is `400` with problem type `invalid-request`
-- [ ] **AC-3.14** Given a description with a predicate that cannot be written as RDF/XML, such as `<https://example.org/ns/eigenschap/123>` When a client requests it with the suffix `.rdf`, with `_format=rdf`, or with `Accept: application/rdf+xml` only Then the response is `406` with problem type `not-acceptable` and a `detail` saying that the description cannot be expressed in RDF/XML, and no part of an RDF/XML body is sent
-- [ ] **AC-3.15** Given the same description When a client requests it with `Accept: application/rdf+xml, text/turtle;q=0.5` Then the response is `200` in Turtle
-- [ ] **AC-3.16** Given `Accept: application/ld+json; profile="http://www.w3.org/ns/json-ld#compacted"` When a description is requested Then the response is `200` in JSON-LD; the profile parameter is ignored in this feature
-- [ ] **AC-3.17** Given an `Accept` header that cannot be parsed, such as `text/turtle;q=abc` When a description is requested Then the response is `400` with problem type `invalid-request`
+- [x] **AC-3.1** Given a description exists When a client requests it with `Accept` set to `text/turtle`, `application/n-triples`, `application/rdf+xml`, `application/ld+json` or `application/rdf+json` Then the response has status `200`, that `Content-Type`, and a body that parses as that format into the same graph
+- [x] **AC-3.2** Given a description exists When a client requests `/doc/organisatie/42.ttl`, `.nt`, `.rdf`, `.jsonld` or `.rj` Then the response is in Turtle, N-Triples, RDF/XML, JSON-LD or RDF/JSON respectively, whatever `Accept` says
+- [x] **AC-3.3** Given a description exists When a client requests `/doc/organisatie/42?_format=nt` with `Accept: text/turtle` Then the response is in N-Triples
+- [x] **AC-3.4** Given a request with no `Accept` header, or with `Accept: */*` When the description is returned Then it is in Turtle
+- [x] **AC-3.5** Given `Accept: application/ld+json;q=0.5, text/turtle;q=0.9` When the description is returned Then it is in Turtle
+- [x] **AC-3.6** Given `Accept: application/rdf+xml, application/ld+json` with equal quality When the description is returned Then it is in JSON-LD, following SPieGeL's order of preference: Turtle, JSON-LD, N-Triples, RDF/XML, RDF/JSON
+- [x] **AC-3.7** Given a request negotiated by `Accept` When the response is `200` Then it has `Vary: Accept` and `Content-Location` set to the format-specific URL, such as `/doc/organisatie/42.ttl`
+- [x] **AC-3.8** Given a request for a format-specific URL (suffix or `_format`) When the response is `200` Then it has no `Vary: Accept` and no `Content-Location`
+- [x] **AC-3.9** Given any `200` response for a description When its headers are read Then it has a `Link` header with `rel="alternate"` and the matching `type` for each of the five formats, pointing to their suffix URLs
+- [x] **AC-3.10** Given any URL of this feature When a client sends `HEAD` instead of `GET` Then the status and headers are the same as for `GET`, and the body is empty
+- [x] **AC-3.11** Given `Accept: text/html` only, or `Accept: application/json` only When a description is requested Then the response is `406` with problem type `not-acceptable`; RDF/JSON is not offered as `application/json`
+- [x] **AC-3.12** Given `_format=xyz` When a description is requested Then the response is `406` with problem type `not-acceptable`
+- [x] **AC-3.13** Given a suffix and a `_format` that disagree, such as `/doc/organisatie/42.ttl?_format=nt` When the request is answered Then the response is `400` with problem type `invalid-request`
+- [x] **AC-3.14** Given a description with a predicate that cannot be written as RDF/XML, such as `<https://example.org/ns/eigenschap/123>` When a client requests it with the suffix `.rdf`, with `_format=rdf`, or with `Accept: application/rdf+xml` only Then the response is `406` with problem type `not-acceptable` and a `detail` saying that the description cannot be expressed in RDF/XML, and no part of an RDF/XML body is sent
+- [x] **AC-3.15** Given the same description When a client requests it with `Accept: application/rdf+xml, text/turtle;q=0.5` Then the response is `200` in Turtle
+- [x] **AC-3.16** Given `Accept: application/ld+json; profile="http://www.w3.org/ns/json-ld#compacted"` When a description is requested Then the response is `200` in JSON-LD; the profile parameter is ignored in this feature
+- [x] **AC-3.17** Given an `Accept` header that cannot be parsed, such as `text/turtle;q=abc` When a description is requested Then the response is `400` with problem type `invalid-request`
 
 ### Story 4: Understand what went wrong
 
@@ -122,15 +122,15 @@ The decisions behind this feature are recorded in the ADRs; this spec states wha
 
 **Acceptance criteria:**
 
-- [ ] **AC-4.1** Given any error of this feature When it is answered Then the body is `application/problem+json` with `type` under `https://w3id.org/spiegel/problem/`, `title`, `status`, and `instance` as a `urn:uuid:` request identifier, whatever format the client asked for
-- [ ] **AC-4.2** Given the data source answers with an error message When a description is requested Then the response is `502` with problem type `source-error`, and the body contains neither the data source's message nor any query text
-- [ ] **AC-4.3** Given the data source does not answer within the configured time-out When a description is requested Then the response is `504` with problem type `source-timeout`
-- [ ] **AC-4.4** Given a document endpoint with two queries, of which one fails When a description is requested Then the response is `502`, and no partial description is returned
-- [ ] **AC-4.5** Given any `502` or `504` response When its headers are read Then it has `Cache-Control: no-store`
-- [ ] **AC-4.6** Given a request with method `POST`, `PUT`, `PATCH` or `DELETE` When it is answered Then the response is `405` with `Allow: GET, HEAD` and problem type `method-not-allowed`
-- [ ] **AC-4.7** Given an error response When its request identifier is looked up in the service's log Then exactly one log entry has that identifier, with the status and the duration
-- [ ] **AC-4.8** Given an unexpected failure inside SPieGeL itself When a request is answered Then the response is `500` with problem type `internal-error`, a generic title, no stack trace, and `Cache-Control: no-store`
-- [ ] **AC-4.9** Given a document endpoint with a faulty query When its description is requested Then the response is `500` with problem type `internal-error` if SPieGeL itself cannot use the query, and `502` with `source-error` if the data source refuses it; the body contains no query text, and the log entry names the endpoint
+- [x] **AC-4.1** Given any error of this feature When it is answered Then the body is `application/problem+json` with `type` under `https://w3id.org/spiegel/problem/`, `title`, `status`, and `instance` as a `urn:uuid:` request identifier, whatever format the client asked for
+- [x] **AC-4.2** Given the data source answers with an error message When a description is requested Then the response is `502` with problem type `source-error`, and the body contains neither the data source's message nor any query text
+- [x] **AC-4.3** Given the data source does not answer within the configured time-out When a description is requested Then the response is `504` with problem type `source-timeout`
+- [x] **AC-4.4** Given a document endpoint with two queries, of which one fails When a description is requested Then the response is `502`, and no partial description is returned
+- [x] **AC-4.5** Given any `502` or `504` response When its headers are read Then it has `Cache-Control: no-store`
+- [x] **AC-4.6** Given a request with method `POST`, `PUT`, `PATCH` or `DELETE` When it is answered Then the response is `405` with `Allow: GET, HEAD` and problem type `method-not-allowed`
+- [x] **AC-4.7** Given an error response When its request identifier is looked up in the service's log Then exactly one log entry has that identifier, with the status and the duration
+- [x] **AC-4.8** Given an unexpected failure inside SPieGeL itself When a request is answered Then the response is `500` with problem type `internal-error`, a generic title, no stack trace, and `Cache-Control: no-store`
+- [x] **AC-4.9** Given a document endpoint with a faulty query When its description is requested Then the response is `500` with problem type `internal-error` if SPieGeL itself cannot use the query, and `502` with `source-error` if the data source refuses it; the body contains no query text, and the log entry names the endpoint
 
 ### Story 5: Describe a domain with configuration only
 
@@ -140,18 +140,18 @@ The decisions behind this feature are recorded in the ADRs; this spec states wha
 
 **Acceptance criteria:**
 
-- [ ] **AC-5.1** Given a domain configured without endpoints, and so with the defaults `/id/{concept}/{id}` and `/doc/{concept}/{id}`, and without profiles When any concept in the data is requested Then its description is returned with the default queries of the default profile; `/sparql` and `/`, which ADR 0031 also has as defaults, answer `404` until the features that build those kinds
-- [ ] **AC-5.2** Given a document endpoint with the more specific path `/doc/emissie/{id}` and its own queries, next to the generic one When `/doc/emissie/5` is requested Then its own queries are used, and `/doc/organisatie/42` still uses the default queries
+- [x] **AC-5.1** Given a domain configured without endpoints, and so with the defaults `/id/{concept}/{id}` and `/doc/{concept}/{id}`, and without profiles When any concept in the data is requested Then its description is returned with the default queries of the default profile; `/sparql` and `/`, which ADR 0031 also has as defaults, answer `404` until the features that build those kinds
+- [x] **AC-5.2** Given a document endpoint with the more specific path `/doc/emissie/{id}` and its own queries, next to the generic one When `/doc/emissie/5` is requested Then its own queries are used, and `/doc/organisatie/42` still uses the default queries
 - [ ] **AC-5.3** *Withdrawn by [ADR 0011](../../adr/0011-query-policy.md), amended on 2026-12-17: query templates are trusted configuration and are not checked.* Given a description query file that contains an update operation, a `SERVICE` clause, a syntax error, or a query form other than `CONSTRUCT` or `DESCRIBE` When the service starts Then it refuses the configuration, names the file and the reason, and does not serve requests
-- [ ] **AC-5.4** Given a configuration that breaks one or more validation rules, such as an endpoint without a path or a pattern that does not compile When the service starts Then it refuses the configuration and names each violation
-- [ ] **AC-5.5** Given a configuration without a time-out When the service starts Then the time-out per data source is 10 seconds
-- [ ] **AC-5.6** Given two endpoints of one domain that match the same path with equal precedence, such as `/x/{a}/c` and `/x/b/{z}` When the service starts Then it refuses the configuration and names both endpoints
-- [ ] **AC-5.7** Given an endpoint that names a data source that is not configured When the service starts Then it refuses the configuration and names the endpoint
-- [ ] **AC-5.8** Given a document endpoint with the profiles `summary` and `full`, each with its own queries, and `default-profile: full` When it is requested Then the queries of `full` are used, and those of `summary` are not; given an endpoint with one profile Then that profile is used without `default-profile`
-- [ ] **AC-5.11** Given an endpoint with several profiles and no `default-profile`, or with a `default-profile` that it does not have When the service starts Then it refuses the configuration and names the endpoint
-- [ ] **AC-5.12** Given a domain that configures its own queries for the profile `default` When an endpoint without profiles is requested Then the domain's queries are used instead of those that SPieGeL ships
-- [ ] **AC-5.9** Given a configuration with one domain and no `match` When a request arrives for any host name Then that domain answers it; given two domains of which one has no `match` When the service starts Then it refuses the configuration and names that domain
-- [ ] **AC-5.10** Given an endpoint of a kind that this feature does not build, such as `sparql` When the service starts Then it refuses the configuration and names the endpoint and its kind
+- [x] **AC-5.4** Given a configuration that breaks one or more validation rules, such as an endpoint without a path or a pattern that does not compile When the service starts Then it refuses the configuration and names each violation
+- [x] **AC-5.5** Given a configuration without a time-out When the service starts Then the time-out per data source is 10 seconds
+- [x] **AC-5.6** Given two endpoints of one domain that match the same path with equal precedence, such as `/x/{a}/c` and `/x/b/{z}` When the service starts Then it refuses the configuration and names both endpoints
+- [x] **AC-5.7** Given an endpoint that names a data source that is not configured When the service starts Then it refuses the configuration and names the endpoint
+- [x] **AC-5.8** Given a document endpoint with the profiles `summary` and `full`, each with its own queries, and `default-profile: full` When it is requested Then the queries of `full` are used, and those of `summary` are not; given an endpoint with one profile Then that profile is used without `default-profile`
+- [x] **AC-5.11** Given an endpoint with several profiles and no `default-profile`, or with a `default-profile` that it does not have When the service starts Then it refuses the configuration and names the endpoint
+- [x] **AC-5.12** Given a domain that configures its own queries for the profile `default` When an endpoint without profiles is requested Then the domain's queries are used instead of those that SPieGeL ships
+- [x] **AC-5.9** Given a configuration with one domain and no `match` When a request arrives for any host name Then that domain answers it; given two domains of which one has no `match` When the service starts Then it refuses the configuration and names that domain
+- [x] **AC-5.10** Given an endpoint of a kind that this feature does not build, such as `sparql` When the service starts Then it refuses the configuration and names the endpoint and its kind
 
 ## Functional Requirements
 
@@ -260,7 +260,7 @@ Endpoints come from the domain's configuration (FR-EP-01, FR-URI-01, [ADR 0031](
 | Description cannot be written as RDF/XML, which was asked for explicitly | `406`, `not-acceptable`, with a `detail` saying so |
 | Same, but RDF/XML was negotiated among other acceptable formats | `200` in the next acceptable format |
 | Path with a trailing slash | `404`, `not-found` |
-| Method other than `GET` or `HEAD` | `405`, `method-not-allowed`, `Allow: GET, HEAD` |
+| Method other than `GET` or `HEAD`, except a CORS preflight | `405`, `method-not-allowed`, `Allow: GET, HEAD` |
 | A configured query that SPieGeL itself cannot use | `500`, `internal-error`, no query text |
 | Data source returns an error, refuses a query, or sends a result that cannot be parsed | `502`, `source-error`, `Cache-Control: no-store`, no store message or query text |
 | Data source does not answer within the time-out | `504`, `source-timeout`, `Cache-Control: no-store` |

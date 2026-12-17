@@ -14,6 +14,7 @@ import java.util.List;
 import org.apache.jena.graph.Graph;
 import org.apache.jena.riot.RDFWriter;
 import org.apache.jena.shared.JenaException;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -82,6 +83,13 @@ final class DocumentController {
   /** The description in a format, or {@code null} if that format cannot express it. */
   private static byte[] write(Graph description, RdfFormat format) {
     ByteArrayOutputStream body = new ByteArrayOutputStream();
+    // For every value in JSON-LD, jakarta.json looks for its implementation with the class loader
+    // of
+    // the thread. In the executable jar that takes longer than all the rest. This class loader has
+    // none, so that jakarta.json uses its default at once.
+    Thread thread = Thread.currentThread();
+    ClassLoader original = thread.getContextClassLoader();
+    thread.setContextClassLoader(ClassLoader.getPlatformClassLoader());
     try {
       RDFWriter.source(description).format(format.writer()).output(body);
       return body.toByteArray();
@@ -90,12 +98,21 @@ final class DocumentController {
         return null;
       }
       throw e;
+    } finally {
+      thread.setContextClassLoader(original);
     }
   }
 
   private static ResponseEntity.BodyBuilder response(
       String documentUri, RdfFormat format, boolean negotiated) {
-    ResponseEntity.BodyBuilder response = ResponseEntity.ok().contentType(format.mediaType());
+    String fileName = documentUri.substring(documentUri.lastIndexOf('/') + 1) + format.suffix();
+    ResponseEntity.BodyBuilder response =
+        ResponseEntity.ok()
+            .contentType(format.mediaType())
+            // Without it, Spring adds one with the name f.txt to a URL that ends in .nt or .5
+            .header(
+                HttpHeaders.CONTENT_DISPOSITION,
+                ContentDisposition.inline().filename(fileName).build().toString());
     for (RdfFormat alternate : RdfFormat.values()) {
       response.header(
           HttpHeaders.LINK,

@@ -1,0 +1,19 @@
+# The triple store for local development. Spring Boot starts and stops it (ADR 0030, decision 6).
+services:
+  fuseki:
+    # The dataset is copied, not mounted: Docker Desktop mounts only the folders it is allowed to.
+    build:
+      context: ./local
+      dockerfile_inline: |
+        FROM secoresearch/fuseki:6.2.0
+        COPY dataset.ttl /data/
+    # A dataset in memory and read-only. Every start gives back the original data.
+    entrypoint:
+      - java
+      - -cp
+      - /jena-fuseki/fuseki-server.jar
+      - org.apache.jena.fuseki.main.cmds.FusekiServerCmd
+      - --file=/data/dataset.ttl
+      - /example
+    ports:
+      - "127.0.0.1:3030:3030"

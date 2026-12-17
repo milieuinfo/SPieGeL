@@ -45,7 +45,7 @@ spiegel:
                   # It's a comment with a quote, about "?resource
                   PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
                   CONSTRUCT { ?resource rdfs:label ?l }
-                  WHERE { ?resource rdfs:label ?l FILTER (?l != "it's") }
+                  WHERE { ?resource rdfs:label ?l FILTER (?l != "it's" && ?l != 'a \'b\' "' && ?l != '''it's''') }
         same:
           kind: document
           path: /id/same/{id}
@@ -91,6 +91,24 @@ spiegel:
           resource: "{base}/id/organisatie/{id}"
           profiles:
             only: { queries: ["CONSTRUCT { ?resource ?p ?o } WHERE { ?resource ?p ?o FILTER (?o != '?resource') }"] }
+        quoted:
+          kind: document
+          path: /quoted/{id}
+          resource: "{base}/id/organisatie/{id}"
+          profiles:
+            only: { queries: ["CONSTRUCT { ?resource ?p ?o } WHERE { ?resource ?p ?o FILTER (STRSTARTS(STR(?o), 'see ?resource#')) }"] }
+        quoted-long:
+          kind: document
+          path: /quoted-long/{id}
+          resource: "{base}/id/organisatie/{id}"
+          profiles:
+            only: { queries: ["CONSTRUCT { $resource ?p ?o } WHERE { $resource ?p ?o FILTER (?o != '''it's $resource now''') }"] }
+        unclosed:
+          kind: document
+          path: /unclosed/{id}
+          resource: "{base}/id/organisatie/{id}"
+          profiles:
+            only: { queries: ["CONSTRUCT { ?resource ?p ?o } WHERE { ?resource ?p ?o FILTER (?o != 'it ) } # ?resource"] }
         failing: { kind: document, path: "/failing/{id}", resource: "{base}/id/{id}", data-source: failing }
         garbage: { kind: document, path: "/garbage/{id}", resource: "{base}/id/{id}", data-source: garbage }
         html: { kind: document, path: "/html/{id}", resource: "{base}/id/{id}", data-source: html }

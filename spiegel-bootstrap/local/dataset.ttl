@@ -1,0 +1,59 @@
+# The dataset for local development. All of it is invented.
+#
+# The URIs start with http://localhost:8080, so that every link works in a local SPieGeL.
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX ex: <http://localhost:8080/ns/example#>
+PREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+PREFIX inst: <http://localhost:8080/id/installatie/>
+PREFIX org: <http://localhost:8080/id/organisatie/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# Labels in two languages, linked resources, and an address of nested blank nodes
+org:42 a ex:Organisatie ;
+  rdfs:label "Voorbeeldbedrijf"@nl , "Example company"@en ;
+  dct:created "2026-01-15"^^xsd:date ;
+  ex:moederbedrijf org:7 ;
+  ex:exploiteert inst:1 , inst:2 ;
+  ex:adres [
+    a ex:Adres ;
+    ex:straat "Voorbeeldstraat" ;
+    ex:huisnummer "1" ;
+    ex:gemeente [
+      rdfs:label "Voorbeeldgemeente"@nl ;
+      ex:provincie [ rdfs:label "Voorbeeldprovincie"@nl ]
+    ]
+  ] .
+
+org:7 a ex:Organisatie ;
+  rdfs:label "Voorbeeldgroep"@nl , "Example group"@en ;
+  dct:description "Not in the description of organisation 42, which only has its label and type."@en .
+
+# Described with queries of its own, which also fetch what refers to it
+inst:1 a ex:Installatie ;
+  skos:prefLabel "Stookinstallatie"@nl , "Combustion plant"@en ;
+  geo:lat "50.8"^^xsd:decimal ;
+  geo:long "4.3"^^xsd:decimal .
+
+inst:2 a ex:Installatie ;
+  skos:prefLabel "Waterzuivering"@nl , "Water treatment"@en .
+
+<http://localhost:8080/id/emissie/1> a ex:Emissie ;
+  rdfs:label "Emissie 1"@nl ;
+  ex:afkomstigVan inst:1 ;
+  ex:hoeveelheid 12.5 .
+
+<http://localhost:8080/id/emissie/2> a ex:Emissie ;
+  rdfs:label "Emissie 2"@nl ;
+  ex:afkomstigVan inst:1 ;
+  ex:hoeveelheid 7.25 .
+
+# Cannot be written as RDF/XML, because the name of a property starts with a digit
+org:43 a ex:Organisatie ;
+  rdfs:label "Organisatie met een bijzondere eigenschap"@nl ;
+  <http://localhost:8080/ns/eigenschap/123> "some value" .
+
+ex:Organisatie rdfs:label "Organisatie"@nl , "Organisation"@en .
+ex:Installatie rdfs:label "Installatie"@nl , "Installation"@en .
+ex:Emissie rdfs:label "Emissie"@nl , "Emission"@en .

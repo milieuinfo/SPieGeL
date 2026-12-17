@@ -31,7 +31,11 @@ public enum ProblemType {
         return type;
       }
     }
-    return status >= 400 && status < 500 ? INVALID_REQUEST : INTERNAL_ERROR;
+    return switch (status) {
+      // Tomcat's answers to a transfer encoding or an HTTP version that it does not know
+      case 501, 505 -> INVALID_REQUEST;
+      default -> status >= 400 && status < 500 ? INVALID_REQUEST : INTERNAL_ERROR;
+    };
   }
 
   HttpStatus status() {

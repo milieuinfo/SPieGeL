@@ -8,9 +8,13 @@ import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.TenantMatch;
 import be.vlaanderen.omgeving.spiegel.adapter.out.sparqlendpoint.configuration.DescriptionQueries;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
 import org.springframework.boot.env.YamlPropertySourceLoader;
@@ -150,6 +154,44 @@ class ConfigurationMapperTest {
 
       assertThat(result.violations()).singleElement().asString().contains("'thing'", resource);
     }
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "data.example.org:8443, /doc/{id}, '{base}/id/{id}', is not a host name",
+    "https://data.example.org, /doc/{id}, '{base}/id/{id}', is not a host name",
+    "data.example.org, /my docs/{id}, '{base}/id/{id}', location '/my docs/{id}' is not a URI",
+    "data.example.org, /doc/{id}, '{base}/id/my things/{id}', is not a URI",
+  })
+  @DisplayName("AC-5.4 a host or a template that can never work is refused")
+  void refusesWhatCannotWork(String host, String location, String resource, String violation)
+      throws IOException {
+    var result =
+        map(
+            """
+            spiegel:
+              data-sources: { store: { kind: sparql, url: "http://localhost:1/sparql" } }
+              tenants:
+                example:
+                  base: https://data.example.org
+                  match: { host: "%s" }
+                  default-data-source: store
+                  endpoints:
+                    thing: { kind: redirect, path: "/id/{id}", location: "%s" }
+                    description: { kind: document, path: "/doc/{id}", resource: "%s" }
+            """
+                .formatted(host, location, resource));
+
+    assertThat(result.violations()).singleElement().asString().contains(violation);
+  }
+
+  @Test
+  @DisplayName("ADR 0030, decision 6: the configuration for local development is valid")
+  void acceptsLocalConfiguration() throws IOException {
+    var result = map(Files.readString(Path.of("config/application-dev.yml")));
+
+    assertThat(result.violations()).isEmpty();
+    assertThat(result.rest().tenants().getFirst().endpoints()).hasSize(4);
   }
 
   private static DescriptionQueries queries(

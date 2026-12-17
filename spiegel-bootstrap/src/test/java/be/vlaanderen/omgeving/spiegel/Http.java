@@ -45,9 +45,14 @@ record Http(int port) {
 
   /** The whole response to a path that Java's HTTP client would refuse to send. */
   String raw(String path) throws IOException {
+    return rawRequest("GET " + path + " HTTP/1.1");
+  }
+
+  /** The whole response to a request line and headers, sent as they are. */
+  String rawRequest(String... lines) throws IOException {
     try (Socket socket = new Socket("localhost", port)) {
       String request =
-          "GET " + path + " HTTP/1.1\r\nHost: " + HOST + "\r\nConnection: close\r\n\r\n";
+          String.join("\r\n", lines) + "\r\nHost: " + HOST + "\r\nConnection: close\r\n\r\n";
       socket.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
       return new String(socket.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
     }

@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import org.apache.catalina.connector.Request;
 import org.apache.catalina.connector.Response;
 import org.apache.catalina.valves.ErrorReportValve;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
 /**
@@ -35,7 +36,10 @@ public class ProblemErrorReportValve extends ErrorReportValve {
     try {
       response.setStatus(type.status().value());
       response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-      response.setHeader("Access-Control-Allow-Origin", "*");
+      RequestFilter.CORS.forEach(response::setHeader);
+      if (type.status().is5xxServerError()) {
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+      }
       response.setContentLength(body.length);
       response.getOutputStream().write(body);
       response.finishResponse();

@@ -1,0 +1,54 @@
+# Local development, with the triple store of compose.yaml. Used by mvn spring-boot:run only: it is
+# not part of the executable jar.
+spiegel:
+  data-sources:
+    fuseki:
+      kind: sparql
+      url: http://localhost:3030/example/sparql
+    # Does not exist, to see how SPieGeL answers when a data source fails
+    missing:
+      kind: sparql
+      url: http://localhost:3030/missing/sparql
+  tenants:
+    example:
+      base: http://localhost:8080
+      default-data-source: fuseki
+      endpoints:
+        thing:
+          kind: redirect
+          path: /id/{concept}/{id}
+          location: /doc/{concept}/{id}
+        description:                 # with SPieGeL's default queries
+          kind: document
+          path: /doc/{concept}/{id}
+          resource: "{base}/id/{concept}/{id}"
+        installation:                # with queries of its own
+          kind: document
+          path: "/doc/installatie/{id:[0-9]+}"
+          resource: "{base}/id/installatie/{id}"
+          profiles:
+            full:
+              queries:
+                - |
+                  CONSTRUCT { ?resource ?p ?o }
+                  WHERE { ?resource ?p ?o }
+                - |                  # what refers to it, with labels
+                  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+                  CONSTRUCT { ?s ?p ?resource ; rdfs:label ?label }
+                  WHERE { ?s ?p ?resource . OPTIONAL { ?s rdfs:label ?label } }
+        failing:
+          kind: document
+          path: /failing/{id}
+          resource: "{base}/id/failing/{id}"
+          data-source: missing
+
+spring:
+  docker:
+    compose:
+      start:
+        arguments: --build           # picks up a changed dataset
+
+logging:
+  structured:
+    format:
+      console: ""                    # plain text

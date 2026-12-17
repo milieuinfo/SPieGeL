@@ -12,6 +12,10 @@
   <name>SPieGeL :: Bootstrap</name>
   <description>Spring Boot application: configuring, instantiatingwiring, caching, health and packaging.</description>
 
+  <properties>
+    <spring-boot.run.skip>false</spring-boot.run.skip>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>be.vlaanderen.omgeving.spiegel</groupId>
@@ -52,6 +56,14 @@
       <artifactId>spring-boot-starter-validation</artifactId>
     </dependency>
 
+    <!-- Local development only: not in the executable jar (ADR 0030, decision 6) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-docker-compose</artifactId>
+      <scope>runtime</scope>
+      <optional>true</optional>
+    </dependency>
+
     <!-- Test scope -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -70,6 +82,12 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <!-- For spring-boot:run, which reads config/application-dev.yml -->
+          <profiles>
+            <profile>dev</profile>
+          </profiles>
+        </configuration>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

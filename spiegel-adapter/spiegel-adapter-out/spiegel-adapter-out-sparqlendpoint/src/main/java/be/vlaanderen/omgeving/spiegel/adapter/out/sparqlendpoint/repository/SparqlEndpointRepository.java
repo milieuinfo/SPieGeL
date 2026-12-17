@@ -8,6 +8,7 @@ import be.vlaanderen.omgeving.spiegel.model.UserContext;
 import be.vlaanderen.omgeving.spiegel.model.exception.SourceFailedException;
 import be.vlaanderen.omgeving.spiegel.model.exception.SourceTimeoutException;
 import java.net.http.HttpClient;
+import java.net.http.HttpTimeoutException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -17,6 +18,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.apache.jena.atlas.web.HttpException;
 import org.apache.jena.graph.Graph;
 import org.apache.jena.graph.GraphMemFactory;
@@ -35,6 +38,24 @@ import org.apache.jena.sparql.exec.http.QueryExecutionHTTP;
 public class SparqlEndpointRepository implements ResourceRepository {
 
   private static final String RESOURCE = "resource";
+
+  /**
+   * The parts of a query in which a quote has a meaning of its own: IRIs, comments, escapes and the
+   * four forms of a quoted string. A quote that belongs to none of them opens a string that is
+   * never closed.
+   */
+  private static final Pattern QUOTED =
+      Pattern.compile(
+          """
+          <[^<>"{}|^`\\\\\\x00-\\x20]*+>|\\#[^\\r\\n]*+|\\\\.\
+          |(?<string>'{3}(?:[^'\\\\]++|\\\\.|'(?!''))*+'{3}\
+          |"{3}(?:[^"\\\\]++|\\\\.|"(?!""))*+"{3}\
+          |'(?:[^'\\\\\\r\\n]++|\\\\.)*+'\
+          |"(?:[^"\\\\\\r\\n]++|\\\\.)*+"\
+          |['"].*+)""",
+          Pattern.DOTALL);
+
+  private static final Pattern VARIABLE = Pattern.compile("[?$]" + RESOURCE + "(?!\\w)");
 
   private final SparqlEndpointConfiguration configuration;
   private final HttpClient httpClient;
@@ -89,21 +110,24 @@ public class SparqlEndpointRepository implements ResourceRepository {
    * Fills in the resource as a term (NFR-SEC-04).
    *
    * @throws RuntimeException if {@code ?resource} is inside a quoted string. A URI with a quote
-   *     could then end that string and change the query. Jena makes this check for literals only,
-   *     so it is asked with one.
+   *     could then end that string and change the query. Jena does not check this for an IRI.
    */
   private static String fillIn(String template, String uri) {
-    ParameterizedSparqlString check = new ParameterizedSparqlString(template);
-    check.setLiteral(RESOURCE, "");
-    check.toString();
+    Matcher quoted = QUOTED.matcher(template);
+    while (quoted.find()) {
+      if (quoted.group("string") != null && VARIABLE.matcher(quoted.group("string")).find()) {
+        throw new IllegalArgumentException("?resource is inside a quoted string");
+      }
+    }
     ParameterizedSparqlString query = new ParameterizedSparqlString(template);
     query.setIri(RESOURCE, uri);
     return query.toString();
   }
 
   /**
-   * Runs a query within the time-out, from connecting to the end of the answer. The time-outs of
-   * the HTTP client are not used: they do not cover an answer that stops halfway.
+   * Runs a query within the time-out, from connecting to the end of the answer. The request has the
+   * same time-out, because cancelling does not close a connection on which no answer has started.
+   * That one alone is not enough: it does not cover an answer that stops halfway.
    */
   private Graph run(String query, String endpoint) {
     Future<Graph> answer = executor.submit(() -> send(query));
@@ -111,10 +135,13 @@ public class SparqlEndpointRepository implements ResourceRepository {
     try {
       return answer.get(configuration.timeout().toMillis(), TimeUnit.MILLISECONDS);
     } catch (TimeoutException e) {
-      throw new SourceTimeoutException(
-          "Data source '%s' did not answer within %d ms for endpoint '%s'"
-              .formatted(configuration.name(), configuration.timeout().toMillis(), endpoint));
+      throw tooLate(endpoint);
     } catch (ExecutionException e) {
+      for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+        if (cause instanceof HttpTimeoutException) {
+          throw tooLate(endpoint);
+        }
+      }
       throw new SourceFailedException(
           failure.formatted(configuration.name(), endpoint) + reason(e.getCause()));
     } catch (InterruptedException e) {
@@ -126,10 +153,17 @@ public class SparqlEndpointRepository implements ResourceRepository {
     }
   }
 
+  private SourceTimeoutException tooLate(String endpoint) {
+    return new SourceTimeoutException(
+        "Data source '%s' did not answer within %d ms for endpoint '%s'"
+            .formatted(configuration.name(), configuration.timeout().toMillis(), endpoint));
+  }
+
   private Graph send(String query) {
     try (QueryExecution execution =
         QueryExecutionHTTP.service(configuration.url().toString())
             .httpClient(httpClient)
+            .timeout(configuration.timeout().toMillis(), TimeUnit.MILLISECONDS)
             .queryString(query)
             .build()) {
       return execution.execConstruct().getGraph();

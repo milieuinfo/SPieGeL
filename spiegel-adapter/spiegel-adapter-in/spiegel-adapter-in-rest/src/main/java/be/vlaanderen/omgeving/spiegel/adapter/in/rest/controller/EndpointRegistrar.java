@@ -14,6 +14,7 @@ import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ClassUtils;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
@@ -65,14 +66,19 @@ class EndpointRegistrar implements SmartInitializingSingleton {
     }
   }
 
+  /**
+   * Registers a route for every method, because the controller refuses the wrong ones itself.
+   * Spring answers {@code OPTIONS} on its own, unless a route names it.
+   */
   private void register(EndpointRoute route, Object controller, Method method) {
-    mapping.registerMapping(
+    RequestMappingInfo info =
         RequestMappingInfo.paths(route.pattern())
             .customCondition(new TenantCondition(route.tenant().name(), configuration.tenants()))
             .options(mapping.getBuilderConfiguration())
-            .build(),
-        controller,
-        method);
+            .build();
+    mapping.registerMapping(info, controller, method);
+    mapping.registerMapping(
+        info.mutate().methods(RequestMethod.OPTIONS).build(), controller, method);
   }
 
   /** The route without a suffix, and one per format where Spring allows a suffix in the pattern. */

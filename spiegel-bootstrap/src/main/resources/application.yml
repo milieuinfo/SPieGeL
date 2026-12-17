@@ -1,6 +1,10 @@
 spring:
   application:
     name: spiegel
+  threads:
+    virtual:
+      # A request that waits for a slow data source does not hold up the others
+      enabled: true
   web:
     resources:
       # Only configured endpoints answer, so nothing is served from the classpath
@@ -16,11 +20,18 @@ server:
       internal-proxies: ""
 
 logging:
+  structured:
+    format:
+      # One JSON object per line, in the Elastic Common Schema (NFR-OPS-05)
+      console: ecs
   level:
     # Every request already has its own log entry
     org.springframework.web.servlet.PageNotFound: error
     # Jena quotes an answer that it cannot read; the log entry of the request says what went wrong
     org.apache.jena.riot: "off"
+    # Tomcat quotes a request that it refuses, with the query values that may not be logged (ADR 0018)
+    org.apache.coyote: warn
+    org.apache.tomcat.util.http: warn
 
 management:
   endpoints:
