@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-17
+- **Amended:** 2026-12-17: added local development with Docker Compose (decision 6)
 
 ## Context
 
@@ -28,6 +29,11 @@ One earlier choice pulls the other way. The [plan of feature 001](../specs/001-d
 3. **The boundaries of the hexagon come first.** `spiegel-model` and `spiegel-application` stay free of Spring. Authorisation stays part of the use case, not of a filter only (NFR-SEC-03).
 4. **Prefer Java records to JavaBeans** for classes that carry data: the domain model, the REST model, the configuration types of the adapters and `@ConfigurationProperties` classes, which Spring binds through the constructor. A record checks its invariants in its compact constructor, and copies collections so that it is immutable. A class remains the right choice for behaviour with dependencies, for mutable state, and where a library requires a JavaBean.
 5. **Use Lombok for logging.** A class that logs is annotated with `@Slf4j` and uses the generated `log` field, instead of declaring a logger itself. Lombok is a compile-time dependency only (scope `provided`). It is not used to generate JavaBeans, because records cover that (decision 4).
+6. **Local development uses Docker Compose, through Spring Boot's own support** (`spring-boot-docker-compose`). Starting SPieGeL with the Spring Boot Maven plug-in (`mvn -pl spiegel-bootstrap spring-boot:run`) also starts the external services it needs, such as a triple store with its SPARQL endpoint, and stopping SPieGeL stops them. Nobody starts them by hand or depends on a shared environment.
+    - **The triple store is filled with a test dataset** from the repository when it starts, so that every developer sees the same data. The data is invented or public, never real personal data ([ADR 0018](0018-personal-data-in-requests-and-caches.md), decision 7).
+    - **It is for development only.** `spring-boot-docker-compose` is an optional dependency of `spiegel-bootstrap`, which Spring Boot leaves out of the executable jar by default. Production uses the configured data sources.
+    - **The address of the local store is in development configuration.** Spring Boot derives connections only for the services it knows, and a SPARQL endpoint is not one of them.
+    - **The Compose file holds no internal host names and no real credentials**, because the repository is public.
 
 ## Consequences
 
@@ -36,4 +42,8 @@ One earlier choice pulls the other way. The [plan of feature 001](../specs/001-d
 - Records have no setters and cannot extend a class. A changed copy is made through the constructor.
 - Lombok adds an annotation processor to the build, and IDEs need support for it. A new Java version may need a newer Lombok first.
 - A class with `@Slf4j` needs the SLF4J API on its module's class path, also in the modules without Spring. SLF4J is an API without an implementation, so it does not break their independence of frameworks.
+- Developers need Docker with Compose on their machine. In return, SPieGeL runs locally with one command, without access to a shared store.
+- The test dataset has to be maintained together with the configuration that uses it.
+- Tests do not start the services by default (`spring.docker.compose.skip.in-tests` is `true`), so `mvn verify` still works without Docker.
+- Which triple store runs locally is decided when the Compose file is written.
 - The conventions are checked in review. `ArchitectureTest` enforces only the boundaries of decision 3.
