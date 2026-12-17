@@ -1,5 +1,5 @@
-# Local development, with the triple store of compose.yaml. Used by mvn spring-boot:run only: it is
-# not part of the executable jar.
+# Local development, with the triple store of compose.yaml. It is not part of the executable jar.
+# Personal settings go in application-local.yml next to it, which git ignores (CONTRIBUTING.md).
 spiegel:
   data-sources:
     fuseki:

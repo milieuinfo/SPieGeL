@@ -12,6 +12,7 @@
 - **[Analysis](analysis/README.md)**: why SPieGeL exists, what its predecessor does, what SPieGeL must do, and how it compares with existing tools.
 - **[Architecture decisions](adr/README.md)**: the decisions taken so far, and why.
 - **[Source code](https://github.com/milieuinfo/SPieGeL)** on GitHub.
+- **[Contributing](https://github.com/milieuinfo/SPieGeL/blob/main/CONTRIBUTING.md)**: how to set up, run, debug and test SPieGeL on your own machine.
 
 ## Licence
 

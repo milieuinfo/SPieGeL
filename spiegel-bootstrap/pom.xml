@@ -83,9 +83,11 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
         <configuration>
-          <!-- For spring-boot:run, which reads config/application-dev.yml -->
+          <!-- For spring-boot:run: config/application-dev.yml, and then the personal settings of
+               config/application-local.yml, if that exists -->
           <profiles>
             <profile>dev</profile>
+            <profile>local</profile>
           </profiles>
         </configuration>
       </plugin>

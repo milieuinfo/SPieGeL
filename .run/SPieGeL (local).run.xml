@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="SPieGeL (local)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="be.vlaanderen.omgeving.spiegel.SpiegelApplication" />
+    <module name="spiegel-bootstrap" />
+    <option name="PROGRAM_PARAMETERS" value="--spiegel.data-sources.fuseki.timeout=10m" />
+    <option name="VM_PARAMETERS" value="-Dspring.profiles.active=dev,local" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/spiegel-bootstrap" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

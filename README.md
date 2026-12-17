@@ -50,13 +50,7 @@ curl -i http://localhost:8080/doc/organisatie/999          # 404, as application
 curl -i http://localhost:8080/failing/1                    # 502, because its data source fails
 ```
 
-| File in `spiegel-bootstrap` | Holds |
-|---|---|
-| `config/application-dev.yml` | the configuration for local development |
-| `local/dataset.ttl` | the dataset; restart SPieGeL after a change |
-| `compose.yaml` | the triple store |
-
-None of these is part of the executable jar.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the rest: setting up IntelliJ, debugging, testing, changing the data, and what to do when something goes wrong.
 
 ## Configuring SPieGeL
 
