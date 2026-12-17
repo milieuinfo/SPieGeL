@@ -2941,6 +2941,7 @@
 <li>Tenant configuration and Spring configuration live in the same mechanism. What operations manage per environment (credentials, pool sizes, timeouts) can override what the Linked Data team writes, through Spring's precedence; reviews must watch that the two do not mix.</li>
 <li>Open question 20 is answered anew: neither the Linked Data API vocabulary nor a vocabulary of SPieGeL's own, but YAML.</li>
 </ul>
+<p><em>Amended on 2026-12-17:</em> the tenant's queries in the YAML are query templates, and are not checked against the query policy, at start-up or later (<a href="../0011-query-policy/">ADR 0011</a>, amended). The last check of decision 3 therefore no longer applies; the other checks do. The example queries are not RDF but <code>.rq</code> files, which belong to the configuration of the HTML templates (decision 5). They are not published as <code>sh:SPARQLExecutable</code>s, and are checked only when they are run on <code>/sparql</code>.</p>
 
 
 

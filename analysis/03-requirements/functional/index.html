@@ -3193,7 +3193,7 @@
 </tr>
 <tr>
 <td>FR-RA-02</td>
-<td>Queries are data (files under version control), not code. Adding a resource type needs no code change.</td>
+<td>Queries are data (configuration under version control), not code. Adding a resource type needs no code change.</td>
 <td>M</td>
 <td>1</td>
 <td>C</td>
@@ -3494,7 +3494,7 @@
 </tr>
 <tr>
 <td>FR-SPARQL-04</td>
-<td><strong>Example queries as data.</strong> Each domain offers example queries to start from, including a default query in the editor. Each example is a SHACL <code>sh:SPARQLExecutable</code> (with <code>sh:select</code>, <code>sh:ask</code>, <code>sh:construct</code> or <code>sh:describe</code>), with a description in plain language (<code>rdfs:comment</code>, per language) and keywords, following the convention of the <a href="https://github.com/sib-swiss/sparql-examples">SIB SPARQL examples</a>. The examples are files under version control in the tenant configuration, next to its YAML (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>). SPieGeL publishes them at <code>/.well-known/sparql-examples/</code>, lists them on the domain's front page and the <code>/sparql</code> page, and opens each one in the editor through its URL (FR-SPARQL-03). The build runs every example against the domain's store, so that an example that no longer works is noticed. Reference: <a href="../../04-landscape/uniprot-reference/">UniProt</a>.</td>
+<td><strong>Example queries as files.</strong> Each domain offers example queries to start from, including a default query in the editor. Each example is an <code>.rq</code> file under version control, with a description in plain language, per language. How the description is recorded is still to be decided. The examples belong to the configuration of the HTML templates, apart from the query templates that describe resources (<a href="../../../adr/0011-query-policy/">ADR 0011</a>). SPieGeL lists them on the domain's front page and the <code>/sparql</code> page, and opens each one in the editor through its URL (FR-SPARQL-03). An example is checked against the query policy when it is run, like any caller's query. The build runs every example against the domain's store, so that an example that no longer works is noticed. Reference: <a href="../../04-landscape/uniprot-reference/">UniProt</a>.</td>
 <td>S</td>
 <td>2</td>
 <td>P, L</td>

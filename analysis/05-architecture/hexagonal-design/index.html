@@ -2965,7 +2965,7 @@
         UC1([GetResourceUseCase])
         UC2([RunSparqlQuery: guarded pass-through])
         UC3([Search])
-        M[Resource · UserContext · Profile · RDF description · AccessLevel · QueryPolicy]
+        M[Resource · UserContext · Profile · RDF description · AccessLevel]
     end
     subgraph outbound [Outbound adapters]
         CACHE[Cache]
@@ -2992,7 +2992,8 @@
 <li>negotiates the media type and the profile, from a query parameter and/or a header.</li>
 </ol>
 <p>It then calls the use case with the <code>Resource</code>, the <code>Profile</code> and the <code>UserContext</code>, and renders the RDF description that comes back in the negotiated media type, with Jena RIOT for RDF formats and a template engine for HTML. Authentication and rendering are not ports of the core and not adapters of their own: they are part of the web adapter. The core knows no URI templates, no HTTP and no formats.</p>
-<p><strong>The SPARQL adapter knows the queries.</strong> For a <code>Resource</code> and a <code>Profile</code>, <code>spiegel-adapter-out-virtuoso</code> looks up in its configuration which queries describe that resource, binds the resource IRI into them, runs them on the configured data source and returns one RDF description. The core does not know the queries.</p>
+<p><strong>The SPARQL adapter knows the queries.</strong> For a <code>Resource</code> and a <code>Profile</code>, <code>spiegel-adapter-out-virtuoso</code> looks up in its configuration which queries describe that resource, binds the resource IRI into them, runs them on the configured data source and returns one RDF description. The core does not know the queries. They are query templates: trusted configuration, not checked against the query policy.</p>
+<p><strong>An adapter checks callers' queries.</strong> A query that arrives on <code>/sparql</code> is checked against the query policy (the allowed query forms, and no <code>SERVICE</code>) by an adapter, before it reaches a store. The core has no part in it. Whether the web adapter or the SPARQL adapter does it is decided when <code>/sparql</code> is built (<a href="../../../adr/0011-query-policy/">ADR 0011</a>).</p>
 <p><strong>The tenant configuration is not an adapter.</strong> <code>spiegel-bootstrap</code> binds it from YAML with Spring (<code>@ConfigurationProperties</code>) and gives each module the part it needs when it wires the application (the dotted arrows): the web adapter gets the tenants, their URI templates and profiles, and the SPARQL adapter gets the data sources and the queries per resource type and profile. Each adapter defines the configuration types it needs, because adapters do not depend on <code>spiegel-bootstrap</code>. The core neither reads the configuration nor calls a port for it (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>).</p>
 <p>The order in which these parts act on a request is described in <a href="../request-flow/">Request flow</a>.</p>
 <h2 id="domain-model">Domain model<a class="headerlink" href="#domain-model" title="Permanent link">&para;</a></h2>
@@ -3025,17 +3026,13 @@
 <td><code>AccessLevel</code></td>
 <td>An ordered type (<em>public</em> &lt; <em>internal</em> &lt; <em>confidential</em> &lt; <em>secret</em> &lt; <em>top secret</em>). The caller's level is the highest level among their roles. Whether the core derives it from the <code>UserContext</code>, or only an outbound adapter needs it and maps the roles itself, is <a href="../../06-open-questions/#architecture-and-operations">open question 44</a>.</td>
 </tr>
-<tr>
-<td><code>QueryPolicy</code></td>
-<td>What a query on <code>/sparql</code> may do: the allowed query forms, and no <code>SERVICE</code>. It names no graphs; the store decides what a level sees (<a href="../../../adr/0011-query-policy/">ADR 0011</a>).</td>
-</tr>
 </tbody>
 </table>
 <p>Tenants, URI templates, resource types, data sources and queries are not part of the domain model. They are configuration of the adapters that use them, bound by <code>spiegel-bootstrap</code> (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>).</p>
 <p>Use cases (inbound ports):</p>
 <ul>
 <li><strong><code>GetResourceUseCase</code></strong>: given a <code>Resource</code>, a <code>Profile</code> and a <code>UserContext</code>, return the RDF description, a redirect for a moved resource (<code>301</code>), a tombstone (<code>410</code>), or "not found".</li>
-<li><strong><code>RunSparqlQuery</code></strong>: run a read-only query for a tenant on behalf of a <code>UserContext</code>, on the one data source the tenant names for <code>/sparql</code>. This is a guarded pass-through rather than domain logic: the core does not interpret the query, but checks it against the <code>QueryPolicy</code> through the <code>QueryInspector</code> port, and applies the bounded pool, the timeout and the result limit.</li>
+<li><strong><code>RunSparqlQuery</code></strong>: run a read-only query for a tenant on behalf of a <code>UserContext</code>, on the one data source the tenant names for <code>/sparql</code>. This is a guarded pass-through rather than domain logic: the core does not interpret the query, and applies the bounded pool, the timeout and the result limit.</li>
 <li><strong><code>Search</code></strong>: keyword search for a tenant on behalf of a <code>UserContext</code>.</li>
 </ul>
 <p>Outbound ports:</p>
@@ -3050,10 +3047,6 @@
 <tr>
 <td><code>ResourceRepository</code></td>
 <td>Describes a <code>Resource</code> for a <code>Profile</code> and a caller: SPARQL over HTTP (Jena), for triple stores and for Ontop endpoints over relational sources (<a href="../../../adr/0009-ontop-for-relational-sources/">ADR 0009</a>). The adapter chooses the queries from its configuration and runs them with the credentials for the caller's level</td>
-</tr>
-<tr>
-<td><code>QueryInspector</code></td>
-<td>Checks query text against a <code>QueryPolicy</code>: strict SPARQL 1.1 parsing and a walk over the syntax tree, in <code>spiegel-adapter-out-virtuoso</code> (<a href="../../../adr/0011-query-policy/">ADR 0011</a>)</td>
 </tr>
 <tr>
 <td><code>SearchPort</code></td>

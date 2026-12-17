@@ -3441,7 +3441,7 @@
 <ul>
 <li>[ ] <strong>AC-5.1</strong> Given a domain configured with only the generic template pair <code>/id/{concept}/{id}</code> and <code>/doc/{concept}/{id}</code> and no query files When any concept in the data is requested Then its description is returned with SPieGeL's default description query</li>
 <li>[ ] <strong>AC-5.2</strong> Given a more specific template <code>/doc/emissie/{id}</code> with its own query file When <code>/doc/emissie/5</code> is requested Then its own query is used, and <code>/doc/organisatie/42</code> still uses the default query</li>
-<li>[ ] <strong>AC-5.3</strong> Given a description query file that contains an update operation, a <code>SERVICE</code> clause, a syntax error, or a query form other than <code>CONSTRUCT</code> or <code>DESCRIBE</code> When the service starts Then it refuses the configuration, names the file and the reason, and does not serve requests</li>
+<li>[ ] <strong>AC-5.3</strong> <em>Withdrawn by <a href="../../../adr/0011-query-policy/">ADR 0011</a>, amended on 2026-12-17: query templates are trusted configuration and are not checked.</em> Given a description query file that contains an update operation, a <code>SERVICE</code> clause, a syntax error, or a query form other than <code>CONSTRUCT</code> or <code>DESCRIBE</code> When the service starts Then it refuses the configuration, names the file and the reason, and does not serve requests</li>
 <li>[ ] <strong>AC-5.4</strong> Given a configuration that does not conform to SPieGeL's configuration shapes When the service starts Then it refuses the configuration and names each violation</li>
 <li>[ ] <strong>AC-5.5</strong> Given a configuration without a blank-node depth and without a time-out When the service starts Then the depth is 3 and the time-out per data source is 10 seconds</li>
 </ul>
@@ -3459,7 +3459,7 @@
 - check a matching value against a list of known resources: the data decides whether it exists.</p>
 <h3 id="fr-2-the-description-of-a-resource">FR-2: The description of a resource<a class="headerlink" href="#fr-2-the-description-of-a-resource" title="Permanent link">&para;</a></h3>
 <p><strong>Must:</strong>
-- accept only <code>CONSTRUCT</code> and <code>DESCRIBE</code> as description queries, and refuse any other form when the configuration is loaded;
+- describe a resource with <code>CONSTRUCT</code> or <code>DESCRIBE</code> queries. These are query templates in the configuration, and are not checked when it is loaded (<a href="../../../adr/0011-query-policy/">ADR 0011</a>);
 - run the queries configured for the resource type, or SPieGeL's default description query when none are configured, with the resource IRI bound as a term (FR-RA-01, FR-RA-02);
 - merge the results of all queries into one graph;
 - include the subject's own triples and blank nodes nested to the configured depth (3 by default): level 1 is a blank node that is the value of the subject's property, and the triple pointing to the first level beyond the depth is kept, but that level's own triples are not (FR-RA-04);
@@ -3578,7 +3578,7 @@
 <td><code>500</code>, <code>internal-error</code>, generic title, no stack trace, <code>Cache-Control: no-store</code></td>
 </tr>
 <tr>
-<td>Configuration invalid at start-up, including a description query that is not <code>CONSTRUCT</code> or <code>DESCRIBE</code></td>
+<td>Configuration invalid at start-up (its description queries are not checked)</td>
 <td>Service refuses to start and names each violation</td>
 </tr>
 </tbody>

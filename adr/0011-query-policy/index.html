@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#0011-check-every-query-against-a-query-policy-before-it-runs" class="md-skip">
+        <a href="#0011-check-callers-queries-against-a-query-policy-before-they-run" class="md-skip">
           Skip to content
         </a>
       
@@ -2900,14 +2900,46 @@
   
 
 
-<h1 id="0011-check-every-query-against-a-query-policy-before-it-runs">0011. Check every query against a query policy before it runs<a class="headerlink" href="#0011-check-every-query-against-a-query-policy-before-it-runs" title="Permanent link">&para;</a></h1>
+<h1 id="0011-check-callers-queries-against-a-query-policy-before-they-run">0011. Check callers' queries against a query policy before they run<a class="headerlink" href="#0011-check-callers-queries-against-a-query-policy-before-they-run" title="Permanent link">&para;</a></h1>
 <ul>
 <li><strong>Status:</strong> Accepted</li>
 <li><strong>Date:</strong> 2026-10-25</li>
+<li><strong>Amended:</strong> 2026-12-17: only callers' queries are checked, by an adapter instead of the core; query templates are not checked; example queries are <code>.rq</code> files, checked when they are run</li>
 </ul>
 <h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
-<p>Two kinds of SPARQL reach a store through SPieGeL. <strong>Callers' queries</strong> arrive on <code>/sparql</code> (FR-SPARQL-01). Phase 2 makes that endpoint public, for every access level. <strong>Tenant queries</strong> are <code>.rq</code> files in the tenant configuration (FR-RA-02), written by people but loaded without review at run time.</p>
-<p>The security boundary is the store: each access level reads through its own read-only account, which can only see that level's graphs (NFR-SEC-01, NFR-SEC-02). Checks in SPieGeL are defence in depth. <a href="../../analysis/06-open-questions/#architecture-and-operations">Open question 29</a> showed that restricting graphs by <strong>rewriting</strong> queries is too weak to be the boundary, because one missed construct leaks data. Still, a query that can only do harm should be refused before it reaches the store:</p>
+<p>SPieGeL deals with three kinds of SPARQL query, which differ in who writes them, where they are kept and how far they can be trusted:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>What it is for</th>
+<th>Where it is kept</th>
+<th>Checked against the policy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Caller's query</strong></td>
+<td>Whatever a caller sends to a configured SPARQL endpoint, <code>/sparql</code> (FR-SPARQL-01)</td>
+<td>Nowhere: it arrives with the request</td>
+<td>Yes, before it runs</td>
+</tr>
+<tr>
+<td><strong>Query template</strong></td>
+<td>Describes a resource on a description (document) endpoint, such as <code>/doc/{concept}/{id}</code> (FR-RA-01, FR-RA-02). It implements core functionality</td>
+<td>In the YAML of the tenant configuration (<a href="../0028-tenant-configuration-in-yaml/">ADR 0028</a>), or shipped with SPieGeL as a default</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Example query</strong></td>
+<td>A starting point for people who use <code>/sparql</code> (FR-SPARQL-04)</td>
+<td>In an <code>.rq</code> file, as part of the configuration of the HTML templates</td>
+<td>Only when it is run: it is then a caller's query</td>
+</tr>
+</tbody>
+</table>
+<p>A caller's query is untrusted. Phase 2 makes <code>/sparql</code> public, for every access level. A query template is written and reviewed by the people who configure SPieGeL, like the rest of the configuration; a caller only supplies values that are bound into it as terms (NFR-SEC-04). An example query is content of a page until somebody runs it.</p>
+<p>The security boundary is the store: each access level reads through its own read-only account, which can only see that level's graphs (NFR-SEC-01, NFR-SEC-02). Checks in SPieGeL are defence in depth. <a href="../../analysis/06-open-questions/#architecture-and-operations">Open question 29</a> showed that restricting graphs by <strong>rewriting</strong> queries is too weak to be the boundary, because one missed construct leaks data. Still, a caller's query that can only do harm should be refused before it reaches the store:</p>
 <ul>
 <li>an update (<code>INSERT DATA</code>, <code>DELETE</code>, <code>LOAD</code>, <code>CLEAR</code>, <code>DROP</code>);</li>
 <li>a <code>SERVICE</code> call, which would make the store contact a host chosen by the caller, possibly an internal one (NFR-SEC-06).</li>
@@ -2915,28 +2947,33 @@
 <p>A <code>FROM</code>, <code>FROM NAMED</code> or <code>GRAPH</code> that names a graph the level may not see is a different case. Refusing it would need a list of graphs per level in the tenant configuration, kept in step with the store by hand, and duplicating permissions that the store already enforces.</p>
 <p>Checking query text with regular expressions is unreliable: comments, prefixes, escapes and line breaks defeat it. A parsed query can be checked reliably.</p>
 <p>Not every store enforces graph permissions. Virtuoso does, with an account per level, and so does Fuseki with its access control; QLever and Oxigraph do not (question 29). A query on graphs, whether it names them or uses <code>GRAPH ?g</code>, is only safe on a store that limits what the level's account can see. A store without graph permissions is only safe if it holds nothing but what one level may see.</p>
-<p>The core does not depend on <code>jena-arq</code> (<a href="../0010-jena-graph-types-in-the-core/">ADR 0010</a>). Adapters do not depend on each other, which <code>ArchitectureTest</code> enforces. A check written once must therefore be reached through a port, not shared between the web adapter and the configuration adapter.</p>
+<p>The core does not depend on <code>jena-arq</code> (<a href="../0010-jena-graph-types-in-the-core/">ADR 0010</a>) and does not interpret queries. Parsing a query is work for an adapter.</p>
 <h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
 <ol>
 <li>
-<p><strong>The core defines a <code>QueryPolicy</code></strong>, as data, per tenant:</p>
+<p><strong>The query policy applies to callers' queries only</strong>, the queries that arrive on a configured SPARQL endpoint. Per tenant, it says:</p>
 <ul>
 <li>the allowed query forms: <code>SELECT</code>, <code>CONSTRUCT</code>, <code>ASK</code> and <code>DESCRIBE</code>;</li>
 <li><code>SERVICE</code> is not allowed.</li>
 </ul>
 <p>The policy names no graphs. Adding a graph to a store needs no change to the configuration.
-2. <strong>The core defines an outbound port <code>QueryInspector</code></strong>, which checks query text against a <code>QueryPolicy</code> and returns the violations, if any. <code>spiegel-adapter-sparql</code> implements it once:
-- it parses with <code>QueryFactory</code> using strict SPARQL 1.1 syntax (<code>Syntax.syntaxSPARQL_11</code>), so an update fails as a parse error;
+2. <strong>An adapter checks callers' queries, not the core.</strong> The core has no type for the policy and no port for the check. Whether the inbound (web) adapter or the outbound (SPARQL) adapter does it is decided when <code>/sparql</code> is built. Either way:
+- no caller's query reaches a store without the check;
+- the check is written once, in one adapter;
+- the query form is known before the result format is negotiated, which happens before the query runs (<a href="../../analysis/05-architecture/request-flow/#sparql">request flow</a>);
+- a violation is refused with <code>400</code> (<a href="../0016-problem-details-for-errors/">ADR 0016</a>).
+3. <strong>The check parses the query and never matches on its text:</strong>
+- it parses with strict SPARQL 1.1 syntax (in Jena, <code>QueryFactory</code> with <code>Syntax.syntaxSPARQL_11</code>), so an update fails as a parse error;
 - it checks the query form;
-- it walks the syntax tree with an <code>ElementWalker</code>, and rejects every <code>SERVICE</code>, also when nested in a subquery, <code>OPTIONAL</code> or <code>UNION</code>;
-- it never matches on query text.</p>
+- it rejects every <code>SERVICE</code>, also when nested in a subquery, <code>OPTIONAL</code>, <code>UNION</code>, <code>FILTER EXISTS</code> or <code>FILTER NOT EXISTS</code>. In Jena, this means walking the algebra: an <code>ElementWalker</code> on the syntax tree misses <code>SERVICE</code> inside <code>EXISTS</code>.</p>
 <p>Parsing knows the prefixes the tenant configures (FR-SPARQL-03). A store may predefine prefixes, such as Virtuoso's <code>bif:</code>; without them, queries that work on the store would fail to parse.
-3. <strong>The checks run in the core, so they cannot be bypassed.</strong> <code>RunSparqlQuery</code> calls the inspector before every query on <code>/sparql</code> and refuses a violation with <code>400</code>. Loading a tenant configuration calls the same inspector for every <code>.rq</code> file, and refuses the whole configuration if one violates the policy. The web adapter only passes the query text on.
-4. <strong>The store decides which graphs a level sees.</strong> <code>FROM</code>, <code>FROM NAMED</code> and <code>GRAPH</code>, with an IRI or a variable, are not checked by SPieGeL: the level's account, or the store's own instance per level, only holds what the level may see. Each data source declares in the tenant configuration whether it <strong>enforces graph permissions</strong>: yes for a store with an account per level that can only read that level's graphs (Virtuoso, Fuseki with access control), no for a store without them (QLever, Oxigraph). The SPARQL adapter cannot detect this itself, so it is declared, and the adapter passes it on to the core.
-5. <strong>A store without graph permissions serves one access level only.</strong> When a tenant configuration is loaded, the core refuses it if a data source that does not enforce graph permissions is shared by more than one access level. Such a store needs its own instance or index per level, as option 1 or 4 of question 29 describes.
-6. <strong>Queries are never rewritten.</strong> SPieGeL refuses or passes a query; it does not add filters or <code>VALUES</code> to restrict graphs.
-7. <strong>The SPARQL adapter enforces a timeout and a maximum number of results</strong> on every query, configured per tenant (NFR-OPS-02, NFR-PERF-03). An unbounded property path is not refused when parsing, because hierarchies need paths such as <code>skos:broader*</code> (FR-HTML-05). The timeout stops it.
-8. <strong>The README states</strong> that each data source must be reached with a read-only account (NFR-SEC-01).</p>
+4. <strong>Query templates are not checked</strong>, neither when the configuration is loaded nor when they run. They are trusted configuration, covered by review and by tests. Values from a request are still bound into them as terms, never as text (NFR-SEC-04).
+5. <strong>Example queries are kept apart from query templates.</strong> They are <code>.rq</code> files that belong to the configuration of the HTML templates, not to the YAML that holds the query templates. Loading them checks nothing. When an example is run, it goes to <code>/sparql</code> and is checked like any other caller's query.
+6. <strong>The store decides which graphs a level sees.</strong> <code>FROM</code>, <code>FROM NAMED</code> and <code>GRAPH</code>, with an IRI or a variable, are not checked by SPieGeL: the level's account, or the store's own instance per level, only holds what the level may see. Each data source declares in the tenant configuration whether it <strong>enforces graph permissions</strong>: yes for a store with an account per level that can only read that level's graphs (Virtuoso, Fuseki with access control), no for a store without them (QLever, Oxigraph). The SPARQL adapter cannot detect this itself, so it is declared, and <code>spiegel-bootstrap</code> uses the declaration at start-up (decision 7).
+7. <strong>A store without graph permissions serves one access level only.</strong> <code>spiegel-bootstrap</code> validates this at start-up (<a href="../0028-tenant-configuration-in-yaml/">ADR 0028</a>) and refuses a tenant configuration if a data source that does not enforce graph permissions is shared by more than one access level. Such a store needs its own instance or index per level, as option 1 or 4 of question 29 describes.
+8. <strong>Queries are never rewritten.</strong> SPieGeL refuses or passes a caller's query; it does not add filters or <code>VALUES</code> to restrict graphs.
+9. <strong>The SPARQL adapter enforces a timeout and a maximum number of results</strong> on every query, query templates included, configured per tenant (NFR-OPS-02, NFR-PERF-03). An unbounded property path is not refused when parsing, because hierarchies need paths such as <code>skos:broader*</code> (FR-HTML-05). The timeout stops it.
+10. <strong>The README states</strong> that each data source must be reached with a read-only account (NFR-SEC-01).</p>
 </li>
 </ol>
 <h2 id="acceptance-tests">Acceptance tests<a class="headerlink" href="#acceptance-tests" title="Permanent link">&para;</a></h2>
@@ -2974,6 +3011,10 @@
 <td><code>400</code>, <code>SERVICE</code> not allowed</td>
 </tr>
 <tr>
+<td><code>SELECT * { ?s ?p ?o FILTER EXISTS { SERVICE &lt;http://internal-host/sparql&gt; { ?s ?p ?o } } }</code> (<code>SERVICE</code> in <code>EXISTS</code>)</td>
+<td><code>400</code>, <code>SERVICE</code> not allowed</td>
+</tr>
+<tr>
 <td><code>SELECT * { GRAPH ?g { ?s ?p ?o } }</code> at the <em>public</em> level, on a store that enforces graph permissions</td>
 <td>runs; the result holds no triple from a private graph</td>
 </tr>
@@ -2990,8 +3031,12 @@
 <td>parses and runs</td>
 </tr>
 <tr>
-<td>A tenant configuration with an <code>.rq</code> file that contains <code>SERVICE</code></td>
-<td>refused when loaded</td>
+<td>An example query (<code>.rq</code> file) that contains <code>SERVICE</code></td>
+<td>SPieGeL starts; running the example on <code>/sparql</code> gives <code>400</code>, <code>SERVICE</code> not allowed</td>
+</tr>
+<tr>
+<td>A query template in the YAML that contains <code>SERVICE</code></td>
+<td>SPieGeL starts; the policy does not apply to the template</td>
 </tr>
 <tr>
 <td>A tenant configuration in which one QLever store serves two access levels</td>
@@ -3001,7 +3046,10 @@
 </table>
 <h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
 <ul>
-<li>One check, written once and tested once, covers both <code>/sparql</code> and the tenant's own queries. A faulty <code>.rq</code> file is found when the configuration loads, not when a visitor hits it.</li>
+<li>The check guards the one place where untrusted queries enter. Query templates can use whatever their store supports, including syntax that the policy would refuse on <code>/sparql</code>.</li>
+<li>A faulty query template does not stop start-up. It is found by a test, or by the first request that uses it. Tests of the configuration therefore matter more.</li>
+<li>A broken example query is found when CI runs it (<a href="../0013-tenant-configuration-delivery/">ADR 0013</a>) or when a visitor does, not when SPieGeL starts.</li>
+<li>The core stays free of SPARQL: it has no policy, no inspector port and no query text to interpret. The guarantee that the check is not bypassed moves from the core to the adapter, and needs its own test there.</li>
 <li>A caller who uses <code>SERVICE</code> for federation is refused. Federation is left to consumers (<a href="../0006-resources-and-event-streams/">ADR 0006</a>, question 31).</li>
 <li>The check depends on the parser. A store-specific syntax that strict SPARQL 1.1 does not accept, apart from predefined prefixes, cannot be used on <code>/sparql</code>.</li>
 <li>Graphs need no configuration in SPieGeL. A new graph is visible to the levels whose accounts may read it, as soon as it is in the store.</li>

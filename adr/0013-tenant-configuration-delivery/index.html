@@ -2922,6 +2922,7 @@
 <li>The configuration repository is separate from SPieGeL's own public repository. Whether it can be public too depends on what it contains: it holds host names and query files, but no credentials.</li>
 </ul>
 <p><em>Amended on 2026-11-01:</em> the tenant configuration is YAML, bound with Spring in <code>spiegel-bootstrap</code> (<a href="../0028-tenant-configuration-in-yaml/">ADR 0028</a>), not Turtle with <code>.rq</code> files. The artefact holds that YAML file, next to the example queries, the vocabulary extracts and the JSON-LD contexts, which stay files of their own. CI validates the YAML with the binding and checks of <code>spiegel-bootstrap</code> instead of SHACL shapes; the query policy and the example queries are checked as before. The configuration may also be part of <code>application.yml</code> in the jar. A change then needs a new build of SPieGeL, and the delivery described here applies only to an external file.</p>
+<p><em>Amended on 2026-12-17:</em> CI no longer checks the tenant's queries against the query policy, which applies to callers' queries only (<a href="../0011-query-policy/">ADR 0011</a>, amended). CI still runs every example query, an <code>.rq</code> file, against the domain's store. It runs them as a caller would, with the check that <code>/sparql</code> applies, so that an example that SPieGeL would refuse is noticed too.</p>
 
 
 
