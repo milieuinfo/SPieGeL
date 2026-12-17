@@ -128,7 +128,7 @@ The decisions behind this feature are recorded in the ADRs; this spec states wha
 
 - [ ] **AC-5.1** Given a domain configured with only the generic template pair `/id/{concept}/{id}` and `/doc/{concept}/{id}` and no query files When any concept in the data is requested Then its description is returned with SPieGeL's default description query
 - [ ] **AC-5.2** Given a more specific template `/doc/emissie/{id}` with its own query file When `/doc/emissie/5` is requested Then its own query is used, and `/doc/organisatie/42` still uses the default query
-- [ ] **AC-5.3** Given a description query file that contains an update operation, a `SERVICE` clause, a syntax error, or a query form other than `CONSTRUCT` or `DESCRIBE` When the service starts Then it refuses the configuration, names the file and the reason, and does not serve requests
+- [ ] **AC-5.3** *Withdrawn by [ADR 0011](../../adr/0011-query-policy.md), amended on 2026-12-17: query templates are trusted configuration and are not checked.* Given a description query file that contains an update operation, a `SERVICE` clause, a syntax error, or a query form other than `CONSTRUCT` or `DESCRIBE` When the service starts Then it refuses the configuration, names the file and the reason, and does not serve requests
 - [ ] **AC-5.4** Given a configuration that does not conform to SPieGeL's configuration shapes When the service starts Then it refuses the configuration and names each violation
 - [ ] **AC-5.5** Given a configuration without a blank-node depth and without a time-out When the service starts Then the depth is 3 and the time-out per data source is 10 seconds
 
@@ -152,7 +152,7 @@ URI templates come from the domain's configuration (FR-URI-01, [ADR 0012](../../
 ### FR-2: The description of a resource
 
 **Must:**
-- accept only `CONSTRUCT` and `DESCRIBE` as description queries, and refuse any other form when the configuration is loaded;
+- describe a resource with `CONSTRUCT` or `DESCRIBE` queries. These are query templates in the configuration, and are not checked when it is loaded ([ADR 0011](../../adr/0011-query-policy.md));
 - run the queries configured for the resource type, or SPieGeL's default description query when none are configured, with the resource IRI bound as a term (FR-RA-01, FR-RA-02);
 - merge the results of all queries into one graph;
 - include the subject's own triples and blank nodes nested to the configured depth (3 by default): level 1 is a blank node that is the value of the subject's property, and the triple pointing to the first level beyond the depth is kept, but that level's own triples are not (FR-RA-04);
@@ -232,7 +232,7 @@ URI templates come from the domain's configuration (FR-URI-01, [ADR 0012](../../
 | Data source does not answer within the time-out | `504`, `source-timeout`, `Cache-Control: no-store` |
 | One of several queries fails | `502`, no partial description |
 | Unexpected failure inside SPieGeL | `500`, `internal-error`, generic title, no stack trace, `Cache-Control: no-store` |
-| Configuration invalid at start-up, including a description query that is not `CONSTRUCT` or `DESCRIBE` | Service refuses to start and names each violation |
+| Configuration invalid at start-up (its description queries are not checked) | Service refuses to start and names each violation |
 
 ## Open Questions
 

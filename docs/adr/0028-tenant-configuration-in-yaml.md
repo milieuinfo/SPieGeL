@@ -65,3 +65,5 @@ spiegel:
 - Queries inside YAML are harder to read, edit and diff than `.rq` files. That is the reason the split into files of their own stays open.
 - Tenant configuration and Spring configuration live in the same mechanism. What operations manage per environment (credentials, pool sizes, timeouts) can override what the Linked Data team writes, through Spring's precedence; reviews must watch that the two do not mix.
 - Open question 20 is answered anew: neither the Linked Data API vocabulary nor a vocabulary of SPieGeL's own, but YAML.
+
+*Amended on 2026-12-17:* the tenant's queries in the YAML are query templates, and are not checked against the query policy, at start-up or later ([ADR 0011](0011-query-policy.md), amended). The last check of decision 3 therefore no longer applies; the other checks do. The example queries are not RDF but `.rq` files, which belong to the configuration of the HTML templates (decision 5). They are not published as `sh:SPARQLExecutable`s, and are checked only when they are run on `/sparql`.
