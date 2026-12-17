@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-25
-- **Amended:** 2026-12-17: only callers' queries are checked, by an adapter instead of the core; query templates are not checked; example queries are `.rq` files, checked when they are run
+- **Amended:** 2026-12-17: only callers' queries are checked, by an adapter instead of the core; query templates are not checked; example queries are `.rq` files, checked when they are run; the timeout is configured per data source
 
 ## Context
 
@@ -52,7 +52,7 @@ The core does not depend on `jena-arq` ([ADR 0010](0010-jena-graph-types-in-the-
 6. **The store decides which graphs a level sees.** `FROM`, `FROM NAMED` and `GRAPH`, with an IRI or a variable, are not checked by SPieGeL: the level's account, or the store's own instance per level, only holds what the level may see. Each data source declares in the tenant configuration whether it **enforces graph permissions**: yes for a store with an account per level that can only read that level's graphs (Virtuoso, Fuseki with access control), no for a store without them (QLever, Oxigraph). The SPARQL adapter cannot detect this itself, so it is declared, and `spiegel-bootstrap` uses the declaration at start-up (decision 7).
 7. **A store without graph permissions serves one access level only.** `spiegel-bootstrap` validates this at start-up ([ADR 0028](0028-tenant-configuration-in-yaml.md)) and refuses a tenant configuration if a data source that does not enforce graph permissions is shared by more than one access level. Such a store needs its own instance or index per level, as option 1 or 4 of question 29 describes.
 8. **Queries are never rewritten.** SPieGeL refuses or passes a caller's query; it does not add filters or `VALUES` to restrict graphs.
-9. **The SPARQL adapter enforces a timeout and a maximum number of results** on every query, query templates included, configured per tenant (NFR-OPS-02, NFR-PERF-03). An unbounded property path is not refused when parsing, because hierarchies need paths such as `skos:broader*` (FR-HTML-05). The timeout stops it.
+9. **The SPARQL adapter enforces a timeout and a maximum number of results** on every query, query templates included. The timeout is configured per data source, because tenants can share one ([ADR 0031](0031-configure-endpoints-by-kind.md)), and the maximum number of results per tenant (NFR-OPS-02, NFR-PERF-03). An unbounded property path is not refused when parsing, because hierarchies need paths such as `skos:broader*` (FR-HTML-05). The timeout stops it.
 10. **The README states** that each data source must be reached with a read-only account (NFR-SEC-01).
 
 ## Acceptance tests
@@ -70,7 +70,7 @@ The implementation includes tests with these queries and configurations. Each te
 | `SELECT * { ?s ?p ?o FILTER EXISTS { SERVICE <http://internal-host/sparql> { ?s ?p ?o } } }` (`SERVICE` in `EXISTS`) | `400`, `SERVICE` not allowed |
 | `SELECT * { GRAPH ?g { ?s ?p ?o } }` at the *public* level, on a store that enforces graph permissions | runs; the result holds no triple from a private graph |
 | `SELECT * { ?s ?p ?o }` without `GRAPH` or `FROM`, on a store whose default graph is the union of all graphs | runs; the result holds no triple from a private graph |
-| `SELECT * { ?s (<p>|!<p>)* ?o }` (an unbounded property path) | stopped at the tenant's timeout (`504`), within the bounded pool |
+| `SELECT * { ?s (<p>|!<p>)* ?o }` (an unbounded property path) | stopped at the data source's timeout (`504`), within the bounded pool |
 | A query that uses a prefix the tenant configures, without declaring it | parses and runs |
 | An example query (`.rq` file) that contains `SERVICE` | SPieGeL starts; running the example on `/sparql` gives `400`, `SERVICE` not allowed |
 | A query template in the YAML that contains `SERVICE` | SPieGeL starts; the policy does not apply to the template |

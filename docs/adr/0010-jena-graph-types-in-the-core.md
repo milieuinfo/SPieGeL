@@ -1,6 +1,6 @@
 # 0010. Use Jena's graph types in the core, keep SPARQL out of it
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-10-25
 
 ## Context
@@ -38,3 +38,5 @@ The SPARQL engine, the HTTP client and the RIOT parsers and serialisers live in 
 - Exposing only the graph level keeps the ports small and avoids leaking the model level's implicit state, such as prefix maps and reification, into the domain.
 
 *Reopened on 2026-11-01:* the core has a domain model of its own (`Resource`, `UserContext`, `Profile` and an RDF description), used by its inbound and outbound ports ([Hexagonal design](../analysis/05-architecture/hexagonal-design.md#domain-model)). Which type holds the RDF description is open again: Jena's model level (`org.apache.jena.rdf.model.Model`), Jena's graph level (`Graph`, as decided above), or Commons RDF (`org.apache.commons.rdf.api.Graph`). The status is therefore *Proposed* again ([open question 14](../analysis/06-open-questions.md#architecture-and-operations)). Decision 2, nothing from `jena-arq` in the core, is not in question.
+
+*Decided again on 2026-12-17:* the RDF description is Jena's graph level, `org.apache.jena.graph.Graph`, as in decision 1, and the status is *Accepted* again. The core does little with the triples themselves: the configured queries define the description ([ADR 0032](0032-configured-queries-define-a-description.md)), and the core checks that it is not empty and adds the links of FR-URI-07. What counts is that the SPARQL adapter and the web adapter both work with Jena. Commons RDF would need a conversion on both sides of the core, and bridges RDF libraries that SPieGeL does not use. The code does not follow yet: it uses Commons RDF's `Graph`, and `ArchitectureTest` does not yet check decision 3. Both change with feature 001.

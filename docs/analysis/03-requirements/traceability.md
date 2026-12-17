@@ -5,7 +5,7 @@ This matrix links every function of the predecessor, and every requirement of th
 | Function | Predecessor | X-Cite | Requirement(s) | Priority | Phase | Component |
 |---|---|---|---|---|---|---|
 | Configurable data sources | implicit, one triple store per domain | basic (M) | FR-DS-01 | M | 1 | `spiegel-adapter-out-virtuoso` |
-| URI template → queries | XML query catalogue | basic (M) | FR-URI-01, FR-RA-01, FR-RA-02 | M | 1 | `spiegel-application` |
+| URI template → queries | XML query catalogue | basic (M) | FR-URI-01, FR-RA-01, FR-RA-02 | M | 1 | `spiegel-adapter-in-rest` (templates), `spiegel-adapter-out-sparqlendpoint` (queries) |
 | Endpoints by kind, each optional, the same in every set-up | routes generated per domain; fixed kinds | — | FR-EP-01 to 05 | M | 1 | `spiegel-adapter-in-rest`, `spiegel-bootstrap` ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md)) |
 | Collections as endpoints | no | — | FR-EP-06 | C | later | to be decided |
 | Resource URIs of any shape | no | — | FR-URI-13 | M | 1 | `spiegel-adapter-in-rest` |
@@ -48,7 +48,7 @@ This matrix links every function of the predecessor, and every requirement of th
 | Non-RDF sources through mappings (RML, R2RML) | no | extended (C) | FR-DS-02 | C | later | `spiegel-adapter-out-virtuoso` (Ontop endpoint); none if materialised ([ADR 0009](../../adr/0009-ontop-for-relational-sources.md)) |
 | Full-text search across sources | no | won't (W) | FR-SRCH-02 | C | later | `spiegel-application`, search adapter |
 | Elasticsearch source | no | won't (W) | FR-DS-03 | W | — | — |
-| Descriptions bounded to their subject | no, queries decide | — | FR-RA-06 | M | 1 | `spiegel-application`, tenant queries |
+| The configured queries define the description | yes | — | FR-RA-06 | M | 1 | `spiegel-adapter-out-sparqlendpoint`, tenant configuration |
 | Paging of large properties, in HTML and RDF alike | no | — | FR-RA-07 | M | 1 | `spiegel-application`, `spiegel-adapter-in-rest`, tenant configuration |
 | Links to other distributions (OGC API, WFS, map viewers) | no | — | FR-HTML-13 | S | 2 | `spiegel-application`, `spiegel-adapter-in-rest` |
 | Sitemap, `robots.txt`, canonical and alternate links | not checked | — | FR-HTML-16 | S | 1 | `spiegel-adapter-in-rest`, tenant configuration |

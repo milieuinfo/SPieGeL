@@ -53,3 +53,5 @@ The [Hydra](https://www.hydra-cg.com/spec/latest/core/) vocabulary describes a p
 - `_inverse` for any predicate lets callers request costly lists. The timeout, the bounded pool and the rate limit (NFR-OPS-08) limit the damage.
 - The fixed `@context` covers lists only. A `@context` for descriptions in general is a separate requirement that is still missing.
 - Hydra is a Community Group draft that hardly moves. SPieGeL uses only its stable core terms.
+
+*Amended on 2026-12-17:* incoming relations can be part of a description, if the queries of the endpoint's profile fetch them ([ADR 0032](0032-configured-queries-define-a-description.md)). The default queries do not. The lists of this decision do not change, and remain the way to go through a large number of incoming relations.

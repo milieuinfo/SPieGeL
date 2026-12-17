@@ -15,6 +15,9 @@
 **Dereference**
 :   To look up a URI over HTTP and get something useful back.
 
+**Description**
+:   What SPieGeL returns about a resource: the merged results of the queries configured for a document endpoint and a profile. See [ADR 0032](../../adr/0032-configured-queries-define-a-description.md).
+
 **Domain** (also *tenant*)
 :   A coherent body of published data with its own host name, data source and URI space, for example `imjv` (the Integrated Environmental Annual Report).
 
@@ -40,7 +43,7 @@
 :   The NetKernel-based Linked Open Data platform that SPieGeL replaces.
 
 **Profile**
-:   A named specification that a representation conforms to, for example "summary" or "full", or "Data Cube" versus "SOSA observation".
+:   A named specification that a representation conforms to, for example "summary" or "full", or "Data Cube" versus "SOSA observation". In SPieGeL, each profile of a document endpoint has its own queries, and one of them is the default.
 
 **R2RML**
 :   [RDB to RDF Mapping Language](https://www.w3.org/TR/r2rml/). A W3C Recommendation (2012) for exposing relational data as RDF. Generalised by RML. Ontop uses R2RML to translate SPARQL queries into SQL per request.

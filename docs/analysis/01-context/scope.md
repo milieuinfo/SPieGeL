@@ -5,7 +5,7 @@
 SPieGeL is a **read-only Linked Data publishing server**. It:
 
 - dereferences URIs according to a configured URI policy: by default `id` / `doc` / `ns`, but any pattern, including hash URIs, Skolem IRIs and ELI paths;
-- assembles the description of a resource from one or more queries on one or more data sources;
+- assembles the description of a resource from one or more queries on a configured data source; combining several sources in one description comes later ([ADR 0029](../../adr/0029-route-resources-to-repositories-outside-the-core.md));
 - serialises that description in the representation the client negotiates (HTML, Turtle, RDF/XML, N-Triples, JSON-LD, RDF/JSON), optionally per profile;
 - exposes one or more public, read-only SPARQL endpoints;
 - serves home and portal pages and static content, such as JSON-LD contexts;
@@ -34,7 +34,7 @@ Enough to publish a single public catalogue (for example a catalogue of simulati
 
 - configurable data sources (SPARQL first);
 - configurable endpoints for documents, redirects, pages and static content, each with its own URI template, and a template for the URI of the resource that a document describes;
-- descriptions bounded to their subject, with paging of large properties and a ceiling on their size;
+- descriptions defined by the configured queries, with a default profile and default queries ([ADR 0032](../../adr/0032-configured-queries-define-a-description.md)), paging of large properties and a ceiling on their size;
 - content negotiation over the common RDF serialisations and HTML;
 - simple HTML subject pages that also carry their data as embedded JSON-LD;
 - a front page generated from the data it publishes (catalogues, thesauri, classes);

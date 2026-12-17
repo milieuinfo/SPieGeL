@@ -10,7 +10,7 @@
 
 SPieGeL is a Spring Boot application. The hexagonal design keeps Spring out of the model and the application modules ([module structure](../analysis/05-architecture/module-structure.md#dependency-rules)), so a convention about Spring can only apply to the modules that may depend on it.
 
-One earlier choice pulls the other way. The [plan of feature 001](../specs/001-dereference-resource-as-rdf/plan.md) (decision 11) negotiates the RDF format in a class of its own, `FormatNegotiator`, because Spring MVC's defaults do not meet the specification. The [comparison](../specs/001-dereference-resource-as-rdf/spring-content-negotiation.md) also showed that every limit it found can be solved through Spring's extension points.
+One earlier choice pulls the other way. The earlier plan of feature 001 (since withdrawn; it is in the history of this repository) negotiates, in its decision 11, the RDF format in a class of its own, `FormatNegotiator`, because Spring MVC's defaults do not meet the specification. The [comparison](../specs/001-dereference-resource-as-rdf/spring-content-negotiation.md) also showed that every limit it found can be solved through Spring's extension points.
 
 ## Decision
 
@@ -39,7 +39,7 @@ One earlier choice pulls the other way. The [plan of feature 001](../specs/001-d
 ## Consequences
 
 - The code stays close to what a Spring developer expects, and SPieGeL maintains less code of its own.
-- Decision 11 of the plan of feature 001 is reversed: the format is negotiated by Spring MVC, extended where the specification asks for more. The acceptance criteria of feature 001 do not change. The comparison lists the extensions that they need, and their cost: more code, spread over several extension points, part of which relies on how Spring behaves internally. The tests per acceptance criterion guard this when Spring is upgraded.
+- Decision 11 of that plan is reversed: the format is negotiated by Spring MVC, extended where the specification asks for more. The acceptance criteria of feature 001 do not change. The comparison lists the extensions that they need, and their cost: more code, spread over several extension points, part of which relies on how Spring behaves internally. The tests per acceptance criterion guard this when Spring is upgraded.
 - Records have no setters and cannot extend a class. A changed copy is made through the constructor.
 - Lombok adds an annotation processor to the build, and IDEs need support for it. A new Java version may need a newer Lombok first.
 - A class with `@Slf4j` needs the SLF4J API on its module's class path, also in the modules without Spring. SLF4J is an API without an implementation, so it does not break their independence of frameworks.

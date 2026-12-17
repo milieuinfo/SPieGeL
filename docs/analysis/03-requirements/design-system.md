@@ -141,7 +141,7 @@ Points that Flux still has to answer. SPieGeL works around each one until it is 
 
 Two points in the document needed an answer from SPieGeL itself. Both are answered by [ADR 0015](../../adr/0015-paged-lists-as-resources.md): incoming relations are paged lists with their own URI (`?_inverse=…`), and counts are bounded ("more than 1,000") and cached per data version. `vl-pager` needs no total, because each page says whether there is a next one.
 
-- **Paged incoming relations.** The document assumes that long lists of incoming relations follow the same paging as the RDF, as a paged list with its own URI. FR-RA-07 only pages the subject's own properties; incoming relations are not part of a description ([ADR 0006](../../adr/0006-resources-and-event-streams.md)). How they are paged belongs with [open question 24](../06-open-questions.md#front-end).
+- **Paged incoming relations.** The document assumes that long lists of incoming relations follow the same paging as the RDF, as a paged list with its own URI. FR-RA-07 only pages the subject's own properties. Incoming relations can be part of a description, if the endpoint's queries fetch them ([ADR 0032](../../adr/0032-configured-queries-define-a-description.md)), but the default queries do not. How they are paged belongs with [open question 24](../06-open-questions.md#front-end).
 - **Counts per relation.** The block shows a count per incoming relation, from a separate count query. A `COUNT` is costly on a large store (open question 35), so the count must be bounded (for example "more than 1,000") or cached per data version.
 
 ## The same house style elsewhere: data.vlaanderen.be

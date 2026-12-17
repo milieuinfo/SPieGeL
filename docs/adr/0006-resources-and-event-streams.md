@@ -29,3 +29,5 @@ Both forms need one information architecture. Without it, each domain decides fo
 - Integration across stores and domains on the consumer's side, for example with a federating query engine such as Comunica, is left for later (open question 31).
 
 *Amended on 2026-12-17:* a document endpoint can be configured to describe its resource together with the document itself and every resource whose URI is a hash URI on that document, such as an ontology and its terms. Such a description has several subjects, an exception to decision 2, because a client never sends the fragment to the server. The ceiling on its size still applies ([ADR 0031](0031-configure-endpoints-by-kind.md), decision 4).
+
+*Amended on 2026-12-17:* **decision 2 no longer applies.** The queries configured for an endpoint and a profile define the description, and they can fetch incoming relations ([ADR 0032](0032-configured-queries-define-a-description.md)). What decision 2 describes is now only what SPieGeL's default queries fetch. The consequence that incoming relations are not part of a description, and that descriptions have a predictable size, no longer holds either. The other decisions stay.

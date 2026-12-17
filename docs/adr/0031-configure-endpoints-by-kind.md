@@ -48,7 +48,7 @@ It also showed what SPieGeL has to add:
 
     | Kind | What it does | Own configuration |
     |---|---|---|
-    | `document` | describes a resource, with content negotiation; the core of SPieGeL | resource URI template, data source, profiles (each with its queries, HTML view and JSON-LD context) |
+    | `document` | describes a resource, with content negotiation; the core of SPieGeL | resource URI template, data source, profiles (each with its queries, HTML view and JSON-LD context). The queries define what the description holds ([ADR 0032](0032-configured-queries-define-a-description.md)). An endpoint without profiles uses the profile `default`, with SPieGeL's default queries; one with several names its default with `default-profile`. A default per media type is settled when profiles are negotiated (FR-CN-03, phase 2) |
     | `redirect` | redirects to another URL | location template, status |
     | `sparql` | a SPARQL 1.1 Protocol endpoint | data source |
     | `page` | a home or portal page in HTML | view, queries of its blocks |
@@ -59,24 +59,24 @@ It also showed what SPieGeL has to add:
 
 3. **A document endpoint says which resource it describes with a template for the resource's URI,** filled in with the variables of its path. The template is independent of the endpoint's URL: it may have any shape and any host, and may end in a fixed fragment, such as `https://data.example.org/emissie/{id}#id`. The URI is built from the path as sent, still percent-encoded; patterns are matched against the decoded value. This is the first *resource URI resolver*. Others, such as a `?uri=` parameter or a lookup in the data, may follow ([open question 46](../analysis/06-open-questions.md#uri-policy)).
 
-4. **A document endpoint can describe a document together with its hash URIs.** A client never sends the fragment to the server, so a request for `/ns/cbb#Exploitatie` arrives as `/ns/cbb`. With `describes: document-and-fragments`, the description holds the triples about:
+4. **A document endpoint can describe a document together with its hash URIs.** A client never sends the fragment to the server, so a request for `/ns/cbb#Exploitatie` arrives as `/ns/cbb`. With `describes: document-and-fragments`, the default queries fetch the triples about:
     - the resource of the resource URI template, as for any document endpoint;
     - the document's own public URL, without a format suffix;
     - every resource whose URI is that URL followed by `#` and a fragment.
 
     The first two may be the same. They differ when a vocabulary has a URI of its own: `/ns/cbb` then describes the ontology `/id/ontology/cbb`, with its title and version, and the terms under `/ns/cbb#`. How the queries find the fragments is [open question 47](../analysis/06-open-questions.md#architecture-and-operations).
 
-    This is an exception to the rule that a description has one subject ([ADR 0006](0006-resources-and-event-streams.md)). The ceiling on the size of a description (NFR-OPS-09) still applies. The default is `describes: resource`.
+    An endpoint's own queries decide for themselves, as for any description ([ADR 0032](0032-configured-queries-define-a-description.md)). The ceiling on the size of a description (NFR-OPS-09) still applies. The default is `describes: resource`.
 
 5. **Redirects are optional.** A redirect endpoint's location is a template with the same variables as its path. Its status is `303` by default; `301` serves a whole URI pattern that has moved (FR-URI-11). A deployment whose proxy answers the `303` leaves the endpoint out. Nothing then answers `/id/…` in SPieGeL, so a request that still arrives gets `404`.
 
-6. **The tenant is found first, then the endpoint.** A tenant has one rule, `match`: a host name, a path prefix, or both, in which case both must hold. A path prefix is an internal path to which the proxy forwards, such as `/imjv`, and is dropped before the endpoint's path is matched. When several tenants match, a path prefix wins from a host name alone. A tenant's endpoints are thus the same in every set-up.
+6. **The tenant is found first, then the endpoint.** A tenant has one rule, `match`: a host name, a path prefix, or both, in which case both must hold. A path prefix is an internal path to which the proxy forwards, such as `/imjv`, and is dropped before the endpoint's path is matched. When several tenants match, a path prefix wins from a host name alone. A deployment with a single tenant can leave `match` out: every request is then for that tenant. With several tenants, each needs a `match`, and SPieGeL refuses a configuration in which one has none. A tenant's endpoints are thus the same in every set-up.
 
 7. **Every URL that SPieGeL sends comes from the tenant's `base`,** its public address: `Location`, `Link`, `Content-Location` and links in HTML. An internal prefix or host name never appears in them.
 
 8. **Endpoints are registered as Spring MVC routes at start-up** (approach A), by the web adapter, from the configuration that `spiegel-bootstrap` gives it. Each kind has its own controller class, with one instance per endpoint. A custom `RequestCondition` holds the tenant.
 
-9. **Spring's rule of precedence applies:** the template with the fewest variables wins, then the longest, and a template that ends in a multi-segment variable (`{*path}`) comes after all others. SPieGeL checks at start-up that no two endpoints of a tenant can match the same path with equal precedence, and refuses the configuration otherwise.
+9. **Spring's rule of precedence applies:** the template with the fewest variables wins, then the longest, and a template that ends in a multi-segment variable (`{*path}`) comes after all others. A format suffix, such as `.ttl`, is taken off the path before it is matched, but only for document and redirect endpoints; the other kinds are matched on the path as sent, so that a static file such as `/context/v3.jsonld` keeps its name. SPieGeL checks at start-up that no two endpoints of a tenant can match the same path with equal precedence, and refuses the configuration otherwise.
 
 10. **Data sources are configured once, at the top level,** and can be shared between tenants. An endpoint names the one it uses, or uses its tenant's `default-data-source`.
 
@@ -125,12 +125,21 @@ spiegel:
           kind: document
           path: "/doc/emissie/{id:[0-9]+}"
           resource: "{base}/id/emissie/{id}"
+          default-profile: full
           profiles:
             full:
               queries:
                 - |
                   CONSTRUCT { ?resource ?p ?o }
                   WHERE { ?resource ?p ?o }
+                - |                  # incoming relations
+                  CONSTRUCT { ?s ?p ?resource }
+                  WHERE { ?s ?p ?resource }
+            summary:
+              queries:
+                - |
+                  CONSTRUCT { ?resource a ?type }
+                  WHERE { ?resource a ?type }
         vocabulary:
           kind: document
           path: /ns/{model}
@@ -175,4 +184,4 @@ flowchart LR
 - The start-up check for overlaps, the raw path values and the tenant condition are code of our own, and need tests.
 - The split of a resource's URI loses nothing, so an outbound adapter can always rebuild it. One that does not speak RDF can use the parts by themselves, for example `localid` as a key.
 - The code does not follow this decision yet: `ResourceController` catches every path, and `SpResource` lacks the document's URI, the choice about fragments and the endpoint's key.
-- This decision amends ADRs 0006, 0009, 0020, 0022, 0028 and 0029, and changes feature 001, whose plan must be rewritten before it is built.
+- This decision amends ADRs 0006, 0009, 0020, 0022, 0028 and 0029, and changes feature 001. The earlier plan of that feature is withdrawn; a new one is written before it is built.

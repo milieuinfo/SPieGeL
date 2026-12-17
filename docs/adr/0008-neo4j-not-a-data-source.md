@@ -30,3 +30,5 @@ Neo4j's strengths add little to SPieGeL's own task. Keyword search uses the data
 - A Neo4j database built by the loading chain holds public data only. The security boundary stays in the loading chain, and Neo4j's permissions do not have to replicate the access levels.
 - Building and running such a database is a matter for the loading chain (open question 15) and for the consumer application ([ADR 0006](0006-resources-and-event-streams.md)), not for SPieGeL.
 - Which use cases actually need Neo4j remains open (open question 33). If one ever requires SPieGeL to read live data from Neo4j, a new ADR must supersede this one.
+
+*Note of 2026-12-17:* a description is no longer bounded to its subject; the configured queries decide what it holds ([ADR 0032](0032-configured-queries-define-a-description.md)). That does not change this decision: those queries are SPARQL, and fetch what is directly around a resource.

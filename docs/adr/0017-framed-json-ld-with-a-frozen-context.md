@@ -50,3 +50,22 @@ The JSON-LD 1.1 processor in Jena 6 is Titanium, which supports compaction and f
 - Domains with SHACL shapes get the best contexts. Without shapes, the generator guesses from the data, for example "at most one value" where every resource happens to have one, so its proposals need more care in review.
 - A short spike must confirm how framing and compaction are done with Jena 6 and Titanium, and what they cost per response against NFR-PERF-01.
 - The context path, such as `/context/`, is reserved on every host, like `/sparql`.
+
+*Amended on 2026-12-17:* **a JSON-LD description is an array of objects, not one root object.** The configured queries define a description ([ADR 0032](0032-configured-queries-define-a-description.md)), so it can hold triples with other subjects, such as incoming relations. One frame with the resource as its only root would leave those out, against decision 5. Decision 1 becomes:
+
+- the document has one `@context` and an array, `@graph`;
+- the resource is always the first object, in the form of decision 1: blank nodes nested, linked resources with what the description holds about them;
+- every other subject that is not already nested in the resource follows as an object of its own, ordered by IRI. Where it refers to the resource, it holds only the `id`, so that the resource is not repeated;
+- it is an array even when the resource is the only object, so that the shape does not depend on the data.
+
+```json
+{
+  "@context": "https://data.example.org/context/v3.jsonld",
+  "@graph": [
+    { "id": "https://data.example.org/id/stof/benzeen", "type": ["Concept"], "prefLabel": { "nl": ["benzeen"] } },
+    { "id": "https://data.example.org/id/emissie/5", "stof": [{ "id": "https://data.example.org/id/stof/benzeen" }] }
+  ]
+}
+```
+
+The same holds for `application/json`. A web developer reads `data["@graph"][0].prefLabel.nl` instead of `data.prefLabel.nl`, as the price for one shape that never loses a triple. Whether one frame can produce this, or SPieGeL frames the resource and the other subjects separately, is part of the spike mentioned above.

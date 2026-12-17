@@ -15,7 +15,7 @@ Use [`template.md`](template.md) for new records.
 | [0007](0007-uri-as-shared-identifier.md) | Use the URI as the shared identifier in every distribution | Accepted |
 | [0008](0008-neo4j-not-a-data-source.md) | Do not use Neo4j as a data source for SPieGeL | Accepted |
 | [0009](0009-ontop-for-relational-sources.md) | Translate relational sources with Ontop, materialise other sources with RML | Accepted |
-| [0010](0010-jena-graph-types-in-the-core.md) | Use Jena's graph types in the core, keep SPARQL out of it | Proposed |
+| [0010](0010-jena-graph-types-in-the-core.md) | Use Jena's graph types in the core, keep SPARQL out of it | Accepted |
 | [0011](0011-query-policy.md) | Check callers' queries against a query policy before they run | Accepted |
 | [0012](0012-tenant-configuration-as-rdf.md) | Describe tenants in RDF, with one generic template and exceptions | Superseded by [0028](0028-tenant-configuration-in-yaml.md) |
 | [0013](0013-tenant-configuration-delivery.md) | Deliver tenant configuration as a versioned artefact | Accepted |
@@ -34,6 +34,7 @@ Use [`template.md`](template.md) for new records.
 | [0026](0026-system-boundary.md) | Draw SPieGeL's boundary by what answers requests, what runs in CI, what holds data, and what runs at the consumer | Accepted |
 | [0027](0027-html-rendered-on-the-server.md) | Render HTML on the server, as one more format of the same description, with islands for interaction | Proposed |
 | [0028](0028-tenant-configuration-in-yaml.md) | Configure tenants in YAML, bound by Spring in spiegel-bootstrap | Accepted |
-| [0029](0029-route-resources-to-repositories-outside-the-core.md) | Route each resource to one repository by tenant and URI template, outside the core | Proposed |
+| [0029](0029-route-resources-to-repositories-outside-the-core.md) | Route each resource to one repository by tenant and URI template, outside the core | Accepted |
 | [0030](0030-coding-conventions.md) | Build on Spring's own features, use records for data and Lombok for logging | Accepted |
 | [0031](0031-configure-endpoints-by-kind.md) | Configure endpoints by kind, and register them as Spring MVC routes | Accepted |
+| [0032](0032-configured-queries-define-a-description.md) | Let the configured queries define the description of a resource | Accepted |

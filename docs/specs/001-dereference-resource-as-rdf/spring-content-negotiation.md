@@ -7,7 +7,7 @@
 
 ## Question
 
-Should Spring MVC's own content negotiation choose the RDF format of a description, instead of the `FormatNegotiator` in the [plan](plan.md)? In that approach, an `HttpMessageConverter` is registered per RDF format, the controller returns a Jena `Graph` and declares the formats in `produces`, and Spring picks the format from `Accept` or a request parameter.
+Should Spring MVC's own content negotiation choose the RDF format of a description, instead of the `FormatNegotiator` in the earlier plan of feature 001 (since withdrawn; it is in the history of this repository)? In that approach, an `HttpMessageConverter` is registered per RDF format, the controller returns a Jena `Graph` and declares the formats in `produces`, and Spring picks the format from `Accept` or a request parameter.
 
 ## How it was tested
 

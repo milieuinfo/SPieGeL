@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-30
 **Question:** [Adapter selection logic](../../specs/001-dereference-resource-as-rdf/adapter-selection-logic.md), feature 001
-**Decision proposed in:** [ADR 0029](../../adr/0029-route-resources-to-repositories-outside-the-core.md)
+**Decided in:** [ADR 0029](../../adr/0029-route-resources-to-repositories-outside-the-core.md)
 
 *Note of 2026-12-17:* since [ADR 0031](../../adr/0031-configure-endpoints-by-kind.md), a tenant has endpoints instead of resource types with a pair of templates. Where this page says "tenant and URI template", read "endpoint". The comparison and the recommendation do not change: the endpoint's key is the route key that replaces `configid`.
 
@@ -134,4 +134,4 @@ public interface ResourceRepositories {
 3. **Route with a composite (A).** Each tenant and URI template refers by name to one of the configured repositories; several can refer to the same one. All queries of a template run on that repository, so merging several data sources into one description (AC-2.7) is deferred. Combining different *kinds* of adapter for one template is not supported until it is needed.
 4. **Move to B** when one description must come from different kinds of adapter. Merging then belongs in the core.
 
-The decision that shapes all of this is **whether a data source is chosen per URI template or per query**. [ADR 0029](../../adr/0029-route-resources-to-repositories-outside-the-core.md) proposes both: per template for the repository, per query for the data source within it.
+The decision that shapes all of this is **whether a data source is chosen per URI template or per query**. [ADR 0029](../../adr/0029-route-resources-to-repositories-outside-the-core.md) decides it: per URI template, now per endpoint. All its queries run on that one data source.

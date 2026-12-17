@@ -18,7 +18,7 @@ The one real advantage of a one-page application is that the global header and f
 
 ## Decision
 
-1. **SPieGeL renders HTML on the server.** HTML is one more format of a description, chosen by the same content negotiation, on the same URL, with a format URL of its own such as `/doc/x.html` and the same `Link` alternates (FR-CN-01, FR-CN-02). It is built from the same bounded description as the RDF formats, and from the same cache entry ([ADR 0020](0020-cache-key-and-entity-tag.md)). There is no separate JSON API for HTML.
+1. **SPieGeL renders HTML on the server.** HTML is one more format of a description, chosen by the same content negotiation, on the same URL, with a format URL of its own such as `/doc/x.html` and the same `Link` alternates (FR-CN-01, FR-CN-02). It is built from the same description as the RDF formats, and from the same cache entry ([ADR 0020](0020-cache-key-and-entity-tag.md)). There is no separate JSON API for HTML.
 2. **Content is in the light DOM or in slots.** Templates emit Flux tags, slots and CSS classes, and the components upgrade in the browser. Shadow DOM is not rendered on the server, so SPieGeL needs no Node.js at run time. This confirms constraint 2 of the design-system analysis and decision 4 of ADR 0014.
 3. **Interaction comes as islands**, each a component that a page works without:
     - the **geometry map** (`vl-map`, loaded lazily), with the coordinates or the address also written as text by the server (FR-HTML-07);
@@ -36,7 +36,7 @@ The one real advantage of a one-page application is that the global header and f
 
 - Open question 40 is answered, and question 9 can be decided.
 - HTML follows the same request flow as the RDF formats: tenant, template, access level, cache, negotiation. NFR-PERF-01 applies to HTML as it does to RDF, and an HTML page cannot show other data than its RDF.
-- Rendering stays in the web adapter, `spiegel-adapter-in-rest`; it is not a port of the core. When feature 005 adds HTML, RDF serialisation and HTML rendering become two implementations of one rendering interface inside that adapter, as the [plan of feature 001](../specs/001-dereference-resource-as-rdf/plan.md) foresaw (decision 10).
+- Rendering stays in the web adapter, `spiegel-adapter-in-rest`; it is not a port of the core. When feature 005 adds HTML, RDF serialisation and HTML rendering become two implementations of one rendering interface inside that adapter, as the earlier plan of feature 001 (since withdrawn; it is in the history of this repository) foresaw (decision 10).
 - `spiegel-adapter-in-rest` holds the front-end build of [ADR 0005](0005-flux-design-system-for-html.md), but only for the islands and the Flux bundle; pages and their content are Java templates.
 - Every page pays for the global header, which the predecessor's site does not load. SPieGeL accepts that cost and reduces it as in decision 5. A one-page application, or partial navigation, can still be added later on top of pages rendered on the server; the reverse, making a one-page application crawlable afterwards, is much harder.
 - The Speculation Rules header and the back/forward cache become requirements of feature 005, and CSP must allow the external rules file.

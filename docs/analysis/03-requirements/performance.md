@@ -23,7 +23,7 @@ How to read these figures:
 - **The resource description is not served from the store.** `purl.uniprot.org` redirects (`301`) to UniProt's REST service, which serves the 870 kB Turtle file. Its time to first byte (191 ms) includes the redirect.
 - **UniProt ties caching to its data release.** Responses carry `ETag: W/"2026_03"` (the release), `Cache-Control: public` and an `Expires` one day later. A cache can keep a response until the data changes. This fits SPieGeL, whose domains are loaded in batches: an entity tag per data version makes validation (`304 Not Modified`) cheap (NFR-OPS-03).
 
-What this means for SPieGeL: a store like QLever answers bounded lookups, which is what SPieGeL's description queries are (FR-RA-06, FR-RA-07), in a few tens of milliseconds, even on a dataset far larger than any of the department's domains. SPieGeL's own share, running several queries, fetching labels and rendering HTML, must stay in proportion to that.
+What this means for SPieGeL: a store like QLever answers bounded lookups, which is what SPieGeL's default description queries are (FR-RA-06, FR-RA-07), in a few tens of milliseconds, even on a dataset far larger than any of the department's domains. A domain's own queries can cost more, for example when they fetch incoming relations. SPieGeL's own share, running several queries, fetching labels and rendering HTML, must stay in proportion to that.
 
 ## The predecessor today
 

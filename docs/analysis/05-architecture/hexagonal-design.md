@@ -95,8 +95,8 @@ The core has a domain model of its own: a set of Java classes used by the inboun
 |---|---|
 | `Resource` | A structured identifier of the resource that a document endpoint describes (`SpResource`): `namespace`, `pad` and `localid`, which together are the resource's URI, whatever the URI policy. It also holds the URI of the document that describes the resource; whether the document's fragments are included; the values of the template's variables; and an opaque key of the endpoint, which the core passes on and an outbound adapter uses to find its configuration ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md), decision 11). |
 | `UserContext` | The username and the roles of an authenticated caller, created by the web adapter with Spring Security. Empty for an unauthenticated caller, who has the *public* level. |
-| `Profile` | A named view of a resource (for example *summary* or *full*), negotiated per Content Negotiation by Profile. |
-| RDF description | The merged RDF result, independent of format. Whether it is Jena's `org.apache.jena.rdf.model.Model`, Jena's `Graph` or `org.apache.commons.rdf.api.Graph` is still to be decided ([ADR 0010](../../adr/0010-jena-graph-types-in-the-core.md), [open question 14](../06-open-questions.md#architecture-and-operations)). |
+| `Profile` | A named view of a resource (for example *summary* or *full*), negotiated per Content Negotiation by Profile. The endpoint's default profile when the client asks for none. |
+| RDF description | The merged RDF result, independent of format, as Jena's `org.apache.jena.graph.Graph` ([ADR 0010](../../adr/0010-jena-graph-types-in-the-core.md)). It holds what the configured queries return; the core leaves nothing out, and adds only the links between the document and the resource ([ADR 0032](../../adr/0032-configured-queries-define-a-description.md)). |
 | `AccessLevel` | An ordered type (*public* < *internal* < *confidential* < *secret* < *top secret*). The caller's level is the highest level among their roles. Whether the core derives it from the `UserContext`, or only an outbound adapter needs it and maps the roles itself, is [open question 44](../06-open-questions.md#architecture-and-operations). |
 
 Tenants, endpoints, URI templates, data sources and queries are not part of the domain model. They are configuration of the adapters that use them, bound by `spiegel-bootstrap` ([ADR 0028](../../adr/0028-tenant-configuration-in-yaml.md)).
@@ -133,7 +133,7 @@ Outbound ports:
 
 ## Rules that keep the core clean
 
-- The core has **no** dependency on Spring, servlet APIs, Jena's HTTP client or any template engine. Which RDF type it uses is still to be decided ([ADR 0010](../../adr/0010-jena-graph-types-in-the-core.md)); whichever it is, the core uses nothing from `jena-arq`: it neither parses nor runs SPARQL, nor reads or writes RDF formats.
+- The core has **no** dependency on Spring, servlet APIs, Jena's HTTP client or any template engine. Its RDF type is Jena's `Graph`, from `jena-core` ([ADR 0010](../../adr/0010-jena-graph-types-in-the-core.md)); the core uses nothing from `jena-arq`: it neither parses nor runs SPARQL, nor reads or writes RDF formats.
 - The core knows no URI templates and no queries. They belong to the web adapter and the SPARQL adapter.
 - Adapters depend on the core; the core never depends on adapters.
 - Authorisation is part of the use case, not of a filter that can be bypassed by a cache hit (NFR-SEC-03).
