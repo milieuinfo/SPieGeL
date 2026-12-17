@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${page.title.text}">Label of the resource</title>
+  <link rel="stylesheet" href="/_spiegel/spiegel.css">
+  <link th:each="alternate : ${page.alternates}" rel="alternate" th:type="${alternate.type}" th:href="${alternate.href}" th:title="${alternate.label}">
+  <script type="application/ld+json" th:utext="${page.jsonLd}"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" th:href="${page.site} + '/'" th:text="${page.site}">https://data.example.org</a>
+    <span class="tag">SPieGeL · HTML spike</span>
+  </div>
+</header>
+
+<main id="main" class="wrap" th:attr="about=${page.iri}">
+  <p class="types" th:if="${!page.types.isEmpty()}">
+    <a th:each="type : ${page.types}" class="pill" th:href="${type.href}" th:lang="${type.language}"
+       th:text="${type.text}">Organisation</a>
+  </p>
+  <h1 th:lang="${page.title.language}" th:text="${page.title.text}">Label of the resource</h1>
+  <p class="iri"><a th:href="${page.iri}" th:text="${page.iri}">https://data.example.org/id/x</a></p>
+
+  <section class="block" th:each="block : ${page.blocks}">
+    <details th:open="${block.open}">
+      <summary><h2 th:text="${block.title}">Properties</h2></summary>
+      <dl th:replace="~{properties :: properties(${block.properties})}"></dl>
+    </details>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>This description in other formats:
+      <th:block th:each="alternate, state : ${page.alternates}">
+        <a th:href="${alternate.href}" th:type="${alternate.type}" th:text="${alternate.label}">Turtle</a><span th:unless="${state.last}"> · </span>
+      </th:block>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

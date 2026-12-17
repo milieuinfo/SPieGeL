@@ -42,3 +42,5 @@ org:8 a ex:Region ;
 org:43 rdfs:label "Drieënveertig" ;
   <https://example.org/ns/eigenschap/123> "not possible in RDF/XML" .
 org:44 rdfs:label "control \u0001 character" .
+# Text that a page must escape, in the HTML and in the JSON-LD in it
+org:45 rdfs:label "<b>bold</b> & </script><script>alert(1)</script>" .

@@ -5,6 +5,7 @@ import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.EndpointConf
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.EndpointConfiguration.Redirect;
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.RestAdapterConfiguration;
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.TenantConfiguration;
+import be.vlaanderen.omgeving.spiegel.adapter.in.rest.controller.html.HtmlRenderer;
 import be.vlaanderen.omgeving.spiegel.application.port.in.GetResourceUseCase;
 import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import org.thymeleaf.ITemplateEngine;
 
 /** Registers the configured endpoints as Spring MVC routes at start-up (ADR 0031, decision 8). */
 @Component
@@ -32,14 +34,17 @@ class EndpointRegistrar implements SmartInitializingSingleton {
   private final RestAdapterConfiguration configuration;
   private final GetResourceUseCase getResource;
   private final RequestMappingHandlerMapping mapping;
+  private final HtmlRenderer html;
 
   EndpointRegistrar(
       RestAdapterConfiguration configuration,
       GetResourceUseCase getResource,
-      @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mapping) {
+      @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mapping,
+      ITemplateEngine templates) {
     this.configuration = configuration;
     this.getResource = getResource;
     this.mapping = mapping;
+    this.html = new HtmlRenderer(templates);
   }
 
   @Override
@@ -60,7 +65,7 @@ class EndpointRegistrar implements SmartInitializingSingleton {
       }
       case Document document -> {
         for (EndpointRoute route : routes(tenant, document)) {
-          register(route, new DocumentController(route, document, getResource), DESCRIBE);
+          register(route, new DocumentController(route, document, getResource, html), DESCRIBE);
         }
       }
     }

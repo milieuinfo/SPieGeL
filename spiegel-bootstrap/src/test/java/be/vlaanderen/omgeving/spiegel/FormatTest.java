@@ -63,7 +63,7 @@ class FormatTest {
       "AC-2.5, AC-3.1 to AC-3.3, AC-3.7 to AC-3.9 each format by Accept, suffix and _format")
   void describesInEachFormat(String extension, String mediaType) {
     String path = "/doc/organisatie/42";
-    Model expected = read(http.get(path));
+    Model expected = read(http.get(path, "Accept", "text/turtle"));
 
     var negotiated = http.get(path, "Accept", mediaType);
     assertFormat(negotiated, mediaType, expected);
@@ -91,6 +91,7 @@ class FormatTest {
     assertThat(read(response).isIsomorphicWith(expected)).as(response.body()).isTrue();
     assertThat(response.headers().allValues("Link"))
         .containsExactly(
+            "<" + DOCUMENT + ".html>; rel=\"alternate\"; type=\"text/html\"",
             "<" + DOCUMENT + ".ttl>; rel=\"alternate\"; type=\"text/turtle\"",
             "<" + DOCUMENT + ".jsonld>; rel=\"alternate\"; type=\"application/ld+json\"",
             "<" + DOCUMENT + ".nt>; rel=\"alternate\"; type=\"application/n-triples\"",
@@ -99,14 +100,14 @@ class FormatTest {
   }
 
   @Test
-  @DisplayName("AC-3.4 without an Accept header, or with */*, the format is Turtle")
-  void prefersTurtle() {
+  @DisplayName("FR-CN-08 without an Accept header, or with */*, the format is HTML (spike)")
+  void prefersHtml() {
     for (var response :
         List.of(
             http.get("/doc/organisatie/42"), http.get("/doc/organisatie/42", "Accept", "*/*"))) {
-      assertThat(header(response, "Content-Type")).isEqualTo("text/turtle");
+      assertThat(header(response, "Content-Type")).isEqualTo("text/html;charset=UTF-8");
       assertThat(header(response, "Vary")).isEqualTo("Accept");
-      assertThat(header(response, "Content-Location")).isEqualTo(DOCUMENT + ".ttl");
+      assertThat(header(response, "Content-Location")).isEqualTo(DOCUMENT + ".html");
     }
   }
 
@@ -132,9 +133,9 @@ class FormatTest {
   void hidesPathPrefix() {
     var response = http.send("GET", "internal-node", "/defaults/doc/organisatie/42");
 
-    assertThat(header(response, "Content-Location")).isEqualTo(DOCUMENT + ".ttl");
+    assertThat(header(response, "Content-Location")).isEqualTo(DOCUMENT + ".html");
     assertThat(response.headers().allValues("Link"))
-        .hasSize(5)
+        .hasSize(6)
         .allMatch(link -> link.startsWith("<" + DOCUMENT + "."));
   }
 
@@ -148,7 +149,7 @@ class FormatTest {
     assertThat(response.headers().allValues("Link"))
         .first()
         .asString()
-        .startsWith("<https://data.example.org/deep/organisatie/42.ttl>");
+        .startsWith("<https://data.example.org/deep/organisatie/42.html>");
     assertThat(response.body()).contains("<https://data.example.org/id/organisatie/42>");
   }
 
@@ -185,7 +186,7 @@ class FormatTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"text/html", "application/json"})
+  @ValueSource(strings = {"image/png", "application/json"})
   @DisplayName("AC-3.11 a format that SPieGeL does not offer gives 406, without a query")
   void refusesOtherFormats(String accept) {
     var response = http.get("/doc/organisatie/42", "Accept", accept);

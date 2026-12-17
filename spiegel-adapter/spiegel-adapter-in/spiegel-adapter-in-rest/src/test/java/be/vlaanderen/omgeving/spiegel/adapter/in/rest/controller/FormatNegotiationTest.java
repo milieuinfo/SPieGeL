@@ -17,24 +17,24 @@ import org.springframework.web.context.request.ServletWebRequest;
 
 class FormatNegotiationTest {
 
-  private static final String ALL = "ttl jsonld nt rdf rj";
+  private static final String ALL = "html ttl jsonld nt rdf rj";
 
   @ParameterizedTest
   @CsvSource(
       delimiter = '|',
       textBlock =
           """
-          */*                                                            | ttl jsonld nt rdf rj
-          ''                                                             | ttl jsonld nt rdf rj
+          */*                                                            | html ttl jsonld nt rdf rj
+          ''                                                             | html ttl jsonld nt rdf rj
           application/rdf+xml                                            | rdf
           application/ld+json;q=0.5, text/turtle;q=0.9                   | ttl jsonld
           application/rdf+xml, application/ld+json                       | jsonld rdf
           application/rdf+json, application/n-triples                    | nt rj
-          */*;q=0.1, text/turtle;q=0                                     | jsonld nt rdf rj
-          */*, application/rdf+xml;q=0.2                                 | ttl jsonld nt rj rdf
-          text/*;q=0.5, application/n-triples;q=0.3                      | ttl nt
+          */*;q=0.1, text/turtle;q=0                                     | html jsonld nt rdf rj
+          */*, application/rdf+xml;q=0.2                                 | html ttl jsonld nt rj rdf
+          text/*;q=0.5, application/n-triples;q=0.3                      | html ttl nt
           application/*, text/turtle;q=0.9                               | jsonld nt rdf rj ttl
-          text/html, application/xhtml+xml, */*;q=0.8                    | ttl jsonld nt rdf rj
+          text/html, application/xhtml+xml, */*;q=0.8                    | html ttl jsonld nt rdf rj
           application/ld+json;profile="http://www.w3.org/ns/json-ld#compacted"    | jsonld
           application/ld+json;profile="x";q=0.1, application/ld+json, text/turtle;q=0.5 | jsonld ttl
           TEXT/Turtle; charset=utf-8                                     | ttl
@@ -61,7 +61,7 @@ class FormatNegotiationTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"text/html", "application/json", "text/turtle;q=0", "*/*;q=0"})
+  @ValueSource(strings = {"image/png", "application/json", "text/turtle;q=0", "*/*;q=0"})
   @DisplayName("AC-3.11 nothing acceptable gives not-acceptable")
   void refusesOtherTypes(String accept) {
     assertProblem(accept, ProblemType.NOT_ACCEPTABLE);

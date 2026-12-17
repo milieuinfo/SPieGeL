@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* The properties of a resource or a blank node; it calls itself for nested blank nodes. */-->
+<dl th:fragment="properties(properties)" class="properties">
+  <div class="property" th:each="property : ${properties}">
+    <dt><a th:href="${property.predicate.href}" th:title="${property.predicate.href}"
+           th:lang="${property.predicate.language}" th:text="${property.predicate.text}">label</a></dt>
+    <dd th:each="value : ${property.values}">
+      <a th:if="${value.link != null}" th:href="${value.link.href}" th:lang="${value.link.language}"
+         th:text="${value.link.text}">linked resource</a>
+      <th:block th:if="${value.text != null}">
+        <span th:lang="${value.language}" th:text="${value.text}">value</span>
+        <span class="pill lang" th:if="${value.language != null}" th:text="${value.language}">nl</span>
+        <span class="datatype" th:if="${value.datatype != null}" th:text="${value.datatype}">xsd:date</span>
+      </th:block>
+      <div class="nested" th:if="${value.nested != null}">
+        <dl th:replace="~{properties :: properties(${value.nested})}"></dl>
+      </div>
+    </dd>
+  </div>
+</dl>
+</body>
+</html>

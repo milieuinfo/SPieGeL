@@ -1,6 +1,9 @@
 package be.vlaanderen.omgeving.spiegel.adapter.in.rest.controller;
 
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.configuration.EndpointConfiguration.Document;
+import be.vlaanderen.omgeving.spiegel.adapter.in.rest.controller.html.HtmlRenderer;
+import be.vlaanderen.omgeving.spiegel.adapter.in.rest.controller.html.PageBuilder;
+import be.vlaanderen.omgeving.spiegel.adapter.in.rest.controller.html.ResourcePage;
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.mapper.ResourceMapper;
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.problem.ProblemException;
 import be.vlaanderen.omgeving.spiegel.adapter.in.rest.problem.ProblemType;
@@ -10,6 +13,8 @@ import be.vlaanderen.omgeving.spiegel.model.SpResource;
 import be.vlaanderen.omgeving.spiegel.model.UserContext;
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import org.apache.jena.graph.Graph;
 import org.apache.jena.riot.RDFWriter;
@@ -35,11 +40,14 @@ final class DocumentController {
   private final EndpointRoute route;
   private final Document endpoint;
   private final GetResourceUseCase getResource;
+  private final HtmlRenderer html;
 
-  DocumentController(EndpointRoute route, Document endpoint, GetResourceUseCase getResource) {
+  DocumentController(
+      EndpointRoute route, Document endpoint, GetResourceUseCase getResource, HtmlRenderer html) {
     this.route = route;
     this.endpoint = endpoint;
     this.getResource = getResource;
+    this.html = html;
   }
 
   public ResponseEntity<byte[]> describe(ServletWebRequest request)
@@ -69,7 +77,10 @@ final class DocumentController {
 
     for (MediaType mediaType : acceptable) {
       RdfFormat format = RdfFormat.of(mediaType);
-      byte[] body = write(description, format);
+      byte[] body =
+          format == RdfFormat.HTML
+              ? page(description, resource, base, request.getParameter("lang"))
+              : write(description, format);
       if (body != null) {
         return response(resource.documentUri(), format, negotiated).body(body);
       }
@@ -78,6 +89,30 @@ final class DocumentController {
         new ProblemException(
             ProblemType.NOT_ACCEPTABLE, "The description cannot be expressed in RDF/XML.");
     throw negotiated ? problem.varyingOnAccept() : problem;
+  }
+
+  /** The description as an HTML page (spike of ADR 0027). */
+  private byte[] page(Graph description, SpResource resource, URI base, String language) {
+    List<ResourcePage.Alternate> alternates =
+        Arrays.stream(RdfFormat.values())
+            .filter(format -> format != RdfFormat.HTML)
+            .map(
+                format ->
+                    new ResourcePage.Alternate(
+                        resource.documentUri() + format.suffix(),
+                        format.mediaType().toString(),
+                        format.label()))
+            .toList();
+    String jsonLd = new String(write(description, RdfFormat.JSON_LD), StandardCharsets.UTF_8);
+    return html.render(
+        PageBuilder.build(
+            description,
+            resource.uri(),
+            resource.documentUri(),
+            base.toString(),
+            language,
+            alternates,
+            jsonLd));
   }
 
   /** The description in a format, or {@code null} if that format cannot express it. */
@@ -108,7 +143,10 @@ final class DocumentController {
     String fileName = documentUri.substring(documentUri.lastIndexOf('/') + 1) + format.suffix();
     ResponseEntity.BodyBuilder response =
         ResponseEntity.ok()
-            .contentType(format.mediaType())
+            .contentType(
+                format == RdfFormat.HTML
+                    ? new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8)
+                    : format.mediaType())
             // Without it, Spring adds one with the name f.txt to a URL that ends in .nt or .5
             .header(
                 HttpHeaders.CONTENT_DISPOSITION,
@@ -118,6 +156,13 @@ final class DocumentController {
           HttpHeaders.LINK,
           "<%s%s>; rel=\"alternate\"; type=\"%s\""
               .formatted(documentUri, alternate.suffix(), alternate.mediaType()));
+    }
+    if (format == RdfFormat.HTML) {
+      // No inline scripts or styles; the JSON-LD block is data, which CSP does not run
+      response.header(
+          "Content-Security-Policy",
+          "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none';"
+              + " form-action 'self'; frame-ancestors 'none'");
     }
     if (negotiated) {
       response

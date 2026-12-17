@@ -113,7 +113,7 @@ class DescriptionTest {
   @DisplayName("AC-2.9, AC-5.2 an endpoint with its own resource URI and queries uses those")
   void describesResourceWithHashUri() {
     assertDescription(
-        http.get("/doc/emissie/5"),
+        http.get("/doc/emissie/5", "Accept", "text/turtle"),
         """
         <https://other.example/emissie/5#id> rdfs:label "Emission five" ;
           foaf:page <https://data.example.org/doc/emissie/5> .
@@ -126,7 +126,12 @@ class DescriptionTest {
   @DisplayName("AC-1.5, AC-2.10 the subject has the configured base and is encoded as sent")
   void queriesSubjectAsSent() {
     var response =
-        http.send("GET", "internal-node:8080", "/defaults/doc/organisatie/a%20b", "Accept", "*/*");
+        http.send(
+            "GET",
+            "internal-node:8080",
+            "/defaults/doc/organisatie/a%20b",
+            "Accept",
+            "text/turtle");
 
     assertDescription(
         response,
@@ -142,7 +147,7 @@ class DescriptionTest {
   @DisplayName("AC-2.11, AC-5.8 the queries of the default profile define the description")
   void returnsWhateverQueriesReturn() {
     assertDescription(
-        http.get("/full/42"),
+        http.get("/full/42", "Accept", "text/turtle"),
         """
         <https://data.example.org/full/42> foaf:primaryTopic org:42 .
         org:42 foaf:page <https://data.example.org/full/42> .
@@ -160,7 +165,7 @@ class DescriptionTest {
   @DisplayName("AC-2.12 a resource to which others refer, without triples of its own, is described")
   void describesResourceWithIncomingRelationsOnly() {
     assertDescription(
-        http.get("/full/99"),
+        http.get("/full/99", "Accept", "text/turtle"),
         """
         org:7 ex:partner org:99 .
         <https://data.example.org/full/99> foaf:primaryTopic org:99 .
@@ -172,14 +177,15 @@ class DescriptionTest {
   @DisplayName("AC-5.12 a domain replaces the default queries")
   void usesDefaultQueriesOfDomain() {
     assertDescription(
-        http.get("/replaced/doc/organisatie/42"), LINKS_OF_42 + "org:42 a ex:Organisation .");
+        http.get("/replaced/doc/organisatie/42", "Accept", "text/turtle"),
+        LINKS_OF_42 + "org:42 a ex:Organisation .");
   }
 
   @Test
   @DisplayName("FR-URI-07 a resource that is its own document has no links to itself")
   void addsNoLinksToSameUri() {
     assertDescription(
-        http.get("/id/same/1"),
+        http.get("/id/same/1", "Accept", "text/turtle"),
         "<https://data.example.org/id/same/1> a <https://data.example.org/id/same/1> .");
   }
 
