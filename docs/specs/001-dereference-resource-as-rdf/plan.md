@@ -10,6 +10,9 @@
 !!! warning "Description queries are no longer checked"
     [ADR 0011](../../adr/0011-query-policy.md), amended on 2026-12-17, applies the query policy to callers' queries only, in an adapter. AC-5.3 is withdrawn. The tasks for `QueryInspector`, `QueryPolicy` and the check of description queries when the configuration loads no longer apply, nor does the planned amendment of ADR 0011.
 
+!!! warning "Spring MVC negotiates the format"
+    [ADR 0030](../../adr/0030-coding-conventions.md) of 2026-12-17 reverses decision 11 below: the format is negotiated by Spring MVC, extended through its extension points, not by a `FormatNegotiator` of our own. Loggers are declared with Lombok's `@Slf4j`.
+
 ## Context
 
 SPieGeL is still an empty skeleton: six Maven modules with only `package-info.java`, `AccessLevel` and an `ArchitectureTest`. Spec 001 (approved) asks for the walking skeleton of phase 1: an `id` URI answers `303` to its `doc` URI, and a `doc` URI returns the bounded description of the thing in Turtle, N-Triples, RDF/XML or JSON-LD, with problem details for every error. Everything comes from a tenant configuration in Turtle; nothing is specific to a domain. This plan builds the first path through core, configuration adapter, SPARQL adapter, web adapter and application.

@@ -10,6 +10,14 @@ Exceptions: names fixed by external standards or APIs stay as they are (e.g. HTT
 
 A configurable Linked Data publishing server: Spring Boot, hexagonal architecture (ports & adapters), Apache Jena. It succeeds a NetKernel-based LOD platform at the Flemish Department of Environment and Spatial Development. See `README.md` for goals.
 
+## Code
+
+See ADR 0030 (`docs/adr/0030-coding-conventions.md`):
+
+- Use Spring Boot and Spring features where possible and appropriate (content negotiation, request mappings and handlers, filters), and extend them through their extension points before writing a mechanism of our own. `spiegel-model` and `spiegel-application` stay free of Spring.
+- Prefer Java records to JavaBeans, also for `@ConfigurationProperties`.
+- Use Lombok's `@Slf4j` for logging; do not use Lombok to generate JavaBeans.
+
 ## Documentation
 
 - Markdown under `docs/`, site built with MkDocs Material (`mkdocs.yml`, `requirements-docs.txt`), published to <https://milieuinfo.github.io/SPieGeL/> by Jenkins (`Jenkinsfile.groovy`). See ADRs 0002 and 0003.

@@ -32,6 +32,8 @@ Modules are added when they are needed. Phase 1 starts with `spiegel-core`, `spi
 
 *Amended on 2026-11-01:* reading the tenant configuration is not an adapter either, so `spiegel-adapter-config` will not be added. The configuration is YAML, bound with Spring in `spiegel-bootstrap` ([ADR 0028](0028-tenant-configuration-in-yaml.md)).
 
+*Amended on 2026-12-17:* Lombok is added to the baseline, for logging only. How the code uses Spring, records and Lombok is decided in [ADR 0030](0030-coding-conventions.md).
+
 ## Consequences
 
 - `spiegel-core` inherits Spring Boot's plug-in and dependency management through the parent POM, but has no Spring dependency. `ArchitectureTest` checks this on every build.
