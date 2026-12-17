@@ -73,7 +73,7 @@ Solid arrows are calls into or from a use case. The ports, in both directions, s
 
 1. finds the tenant, by host name or by an internal path prefix, and then the endpoint among that tenant's endpoints. Endpoints are registered as Spring MVC routes at start-up, with one controller class per kind ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md));
 2. handles a redirect endpoint itself;
-3. creates a `Resource` for a document endpoint, from the endpoint's template for the resource's URI;
+3. creates a `Resource` for a document endpoint: it fills in the endpoint's template for the resource's URI and splits the result into `namespace`, `pad` and `localid`;
 4. creates a `UserContext` with Spring Security, from the caller's token (phase 2);
 5. negotiates the media type and the profile, from a query parameter and/or a header.
 
@@ -93,7 +93,7 @@ The core has a domain model of its own: a set of Java classes used by the inboun
 
 | Concept | Responsibility |
 |---|---|
-| `Resource` | What a document endpoint describes (`SpResource`): the resource's full URI; the URI of the document that describes it; whether the document's fragments are included; the values of the template's variables; and an opaque key of the endpoint, which the core passes on and an outbound adapter uses to find its configuration. The code still has the earlier fields, such as `namespace`, `pad` and `localid` ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md), decision 11). |
+| `Resource` | A structured identifier of the resource that a document endpoint describes (`SpResource`): `namespace`, `pad` and `localid`, which together are the resource's URI, whatever the URI policy. It also holds the URI of the document that describes the resource; whether the document's fragments are included; the values of the template's variables; and an opaque key of the endpoint, which the core passes on and an outbound adapter uses to find its configuration ([ADR 0031](../../adr/0031-configure-endpoints-by-kind.md), decision 11). |
 | `UserContext` | The username and the roles of an authenticated caller, created by the web adapter with Spring Security. Empty for an unauthenticated caller, who has the *public* level. |
 | `Profile` | A named view of a resource (for example *summary* or *full*), negotiated per Content Negotiation by Profile. |
 | RDF description | The merged RDF result, independent of format. Whether it is Jena's `org.apache.jena.rdf.model.Model`, Jena's `Graph` or `org.apache.commons.rdf.api.Graph` is still to be decided ([ADR 0010](../../adr/0010-jena-graph-types-in-the-core.md), [open question 14](../06-open-questions.md#architecture-and-operations)). |

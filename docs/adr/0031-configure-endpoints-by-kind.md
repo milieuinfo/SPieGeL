@@ -73,9 +73,21 @@ It also showed what SPieGeL has to add:
 
 10. **Data sources are configured once, at the top level,** and can be shared between tenants. An endpoint names the one it uses, or uses its tenant's `default-data-source`.
 
-11. **The `Resource` that the web adapter passes to the core holds** the resource's full URI, the URI of its document, whether the document's fragments are included, the values of the template's variables, and an opaque key of the endpoint. The variables can fill placeholders in the endpoint's configuration and can be bound into its queries, as terms and never as text (NFR-SEC-04). The core passes the key on without interpreting it. It is the route key of [ADR 0029](0029-route-resources-to-repositories-outside-the-core.md), and lets the SPARQL adapter find the queries. These fields replace `namespace`, `pad`, `localid`, `resourceType` and `configid` in `SpResource`, because a URI of any shape cannot be split into the first three.
+11. **The `Resource` that the web adapter passes to the core identifies the resource by `namespace`, `pad` and `localid`,** as it does today. This is an abstraction of the core: it knows no URI templates, and the parts mean the same whatever the URI policy is. Together they are the resource's URI, `namespace` + `pad` + `/` + `localid`. The web adapter fills in the endpoint's resource URI template and splits the result:
+    - `namespace` is the scheme and host;
+    - `localid` is what follows the last `/` of the path, with the query and fragment, if any;
+    - `pad` is the path in between, without the last `/`; it may be empty.
 
-12. **The cache key holds the endpoint** next to the resource's URI, the profile and the access level ([ADR 0020](0020-cache-key-and-entity-tag.md)), because two endpoints can describe the same resource with different queries.
+    | Resource URI | `namespace` | `pad` | `localid` |
+    |---|---|---|---|
+    | `https://data.imjv.example/id/emissie/5` | `https://data.imjv.example` | `/id/emissie` | `5` |
+    | `https://data.imjv.example/ns/cbb` | `https://data.imjv.example` | `/ns` | `cbb` |
+    | `https://data.imjv.example/eli/besluit/2026/1` | `https://data.imjv.example` | `/eli/besluit/2026` | `1` |
+    | `https://other.example/emissie/5#id` | `https://other.example` | `/emissie` | `5#id` |
+
+    Next to these, the `Resource` holds the URI of its document, whether the document's fragments are included, the values of the template's variables, and an opaque key of the endpoint. The variables can fill placeholders in the endpoint's configuration and can be bound into its queries, as terms and never as text (NFR-SEC-04). The core passes the key on without interpreting it. It is the route key of [ADR 0029](0029-route-resources-to-repositories-outside-the-core.md), and lets the SPARQL adapter find the queries. The key replaces the experimental `resourceType` and `configid` in `SpResource`.
+
+12. **The cache key holds the endpoint** next to the resource's `namespace`, `pad` and `localid`, the profile and the access level ([ADR 0020](0020-cache-key-and-entity-tag.md)), because two endpoints can describe the same resource with different queries.
 
 13. **Defaults follow the Flemish URI standard.** A tenant that configures no endpoints gets a redirect from `/id/{concept}/{id}` to `/doc/{concept}/{id}`, the matching document endpoint, a SPARQL endpoint at `/sparql` and a page at `/`. As soon as it configures one endpoint, only the configured endpoints exist.
 
@@ -148,5 +160,6 @@ flowchart LR
 - A value that does not match a variable's pattern can still match a wider template. A tenant that wants `404` for `/doc/emissie/abc` gives the generic template a pattern that excludes `emissie`.
 - A tenant with ELI paths under `/eli/{*path}` cannot also have a template as wide as `/{one}/{two}`, which would take the ELI paths with two segments.
 - The start-up check for overlaps, the raw path values and the tenant condition are code of our own, and need tests.
-- The code does not follow this decision yet: `ResourceController` catches every path, and `SpResource` has its old fields.
+- The split of a resource's URI loses nothing, so an outbound adapter can always rebuild it. One that does not speak RDF can use the parts by themselves, for example `localid` as a key.
+- The code does not follow this decision yet: `ResourceController` catches every path, and `SpResource` lacks the document's URI, the choice about fragments and the endpoint's key.
 - This decision amends ADRs 0006, 0009, 0020, 0022, 0028 and 0029, and changes feature 001, whose plan must be rewritten before it is built.
