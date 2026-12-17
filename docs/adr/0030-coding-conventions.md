@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-17
-- **Amended:** 2026-12-17: added local development with Docker Compose (decision 6)
+- **Amended:** 2026-12-17: added local development with Docker Compose (decision 6), for now with Fuseki as the triple store
 
 ## Context
 
@@ -31,6 +31,7 @@ One earlier choice pulls the other way. The [plan of feature 001](../specs/001-d
 5. **Use Lombok for logging.** A class that logs is annotated with `@Slf4j` and uses the generated `log` field, instead of declaring a logger itself. Lombok is a compile-time dependency only (scope `provided`). It is not used to generate JavaBeans, because records cover that (decision 4).
 6. **Local development uses Docker Compose, through Spring Boot's own support** (`spring-boot-docker-compose`). Starting SPieGeL with the Spring Boot Maven plug-in (`mvn -pl spiegel-bootstrap spring-boot:run`) also starts the external services it needs, such as a triple store with its SPARQL endpoint, and stopping SPieGeL stops them. Nobody starts them by hand or depends on a shared environment.
     - **The triple store is filled with a test dataset** from the repository when it starts, so that every developer sees the same data. The data is invented or public, never real personal data ([ADR 0018](0018-personal-data-in-requests-and-caches.md), decision 7).
+    - **For now, the triple store is Apache Jena Fuseki.** The generic SPARQL adapter, `spiegel-adapter-out-sparqlendpoint`, uses it as its data source to describe a resource. This choice is provisional and concerns local development only: it can be changed later without a new ADR, and says nothing about the store in production.
     - **It is for development only.** `spring-boot-docker-compose` is an optional dependency of `spiegel-bootstrap`, which Spring Boot leaves out of the executable jar by default. Production uses the configured data sources.
     - **The address of the local store is in development configuration.** Spring Boot derives connections only for the services it knows, and a SPARQL endpoint is not one of them.
     - **The Compose file holds no internal host names and no real credentials**, because the repository is public.
@@ -45,5 +46,5 @@ One earlier choice pulls the other way. The [plan of feature 001](../specs/001-d
 - Developers need Docker with Compose on their machine. In return, SPieGeL runs locally with one command, without access to a shared store.
 - The test dataset has to be maintained together with the configuration that uses it.
 - Tests do not start the services by default (`spring.docker.compose.skip.in-tests` is `true`), so `mvn verify` still works without Docker.
-- Which triple store runs locally is decided when the Compose file is written.
+- Fuseki speaks standard SPARQL 1.1, so local development covers the generic SPARQL adapter, but not what is specific to Virtuoso (`spiegel-adapter-out-virtuoso`). That needs a Virtuoso instance.
 - The conventions are checked in review. `ArchitectureTest` enforces only the boundaries of decision 3.
