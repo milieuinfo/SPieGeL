@@ -2912,6 +2912,7 @@
 <ul>
 <li><strong>Status:</strong> Accepted</li>
 <li><strong>Date:</strong> 2026-12-17</li>
+<li><strong>Amended:</strong> 2026-12-17: added local development with Docker Compose (decision 6), for now with Fuseki as the triple store</li>
 </ul>
 <h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
 <p><a href="../0004-technology-baseline/">ADR 0004</a> fixes the technologies and their versions, but not how the code uses them. Without shared conventions, each contributor solves the same problem differently: a hand-written mechanism next to one that Spring already offers, data classes with getters and setters next to records, and several ways to declare a logger.</p>
@@ -2962,6 +2963,14 @@
 <li><strong>The boundaries of the hexagon come first.</strong> <code>spiegel-model</code> and <code>spiegel-application</code> stay free of Spring. Authorisation stays part of the use case, not of a filter only (NFR-SEC-03).</li>
 <li><strong>Prefer Java records to JavaBeans</strong> for classes that carry data: the domain model, the REST model, the configuration types of the adapters and <code>@ConfigurationProperties</code> classes, which Spring binds through the constructor. A record checks its invariants in its compact constructor, and copies collections so that it is immutable. A class remains the right choice for behaviour with dependencies, for mutable state, and where a library requires a JavaBean.</li>
 <li><strong>Use Lombok for logging.</strong> A class that logs is annotated with <code>@Slf4j</code> and uses the generated <code>log</code> field, instead of declaring a logger itself. Lombok is a compile-time dependency only (scope <code>provided</code>). It is not used to generate JavaBeans, because records cover that (decision 4).</li>
+<li><strong>Local development uses Docker Compose, through Spring Boot's own support</strong> (<code>spring-boot-docker-compose</code>). Starting SPieGeL with the Spring Boot Maven plug-in (<code>mvn -pl spiegel-bootstrap spring-boot:run</code>) also starts the external services it needs, such as a triple store with its SPARQL endpoint, and stopping SPieGeL stops them. Nobody starts them by hand or depends on a shared environment.<ul>
+<li><strong>The triple store is filled with a test dataset</strong> from the repository when it starts, so that every developer sees the same data. The data is invented or public, never real personal data (<a href="../0018-personal-data-in-requests-and-caches/">ADR 0018</a>, decision 7).</li>
+<li><strong>For now, the triple store is Apache Jena Fuseki.</strong> The generic SPARQL adapter, <code>spiegel-adapter-out-sparqlendpoint</code>, uses it as its data source to describe a resource. This choice is provisional and concerns local development only: it can be changed later without a new ADR, and says nothing about the store in production.</li>
+<li><strong>It is for development only.</strong> <code>spring-boot-docker-compose</code> is an optional dependency of <code>spiegel-bootstrap</code>, which Spring Boot leaves out of the executable jar by default. Production uses the configured data sources.</li>
+<li><strong>The address of the local store is in development configuration.</strong> Spring Boot derives connections only for the services it knows, and a SPARQL endpoint is not one of them.</li>
+<li><strong>The Compose file holds no internal host names and no real credentials</strong>, because the repository is public.</li>
+</ul>
+</li>
 </ol>
 <h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2970,6 +2979,10 @@
 <li>Records have no setters and cannot extend a class. A changed copy is made through the constructor.</li>
 <li>Lombok adds an annotation processor to the build, and IDEs need support for it. A new Java version may need a newer Lombok first.</li>
 <li>A class with <code>@Slf4j</code> needs the SLF4J API on its module's class path, also in the modules without Spring. SLF4J is an API without an implementation, so it does not break their independence of frameworks.</li>
+<li>Developers need Docker with Compose on their machine. In return, SPieGeL runs locally with one command, without access to a shared store.</li>
+<li>The test dataset has to be maintained together with the configuration that uses it.</li>
+<li>Tests do not start the services by default (<code>spring.docker.compose.skip.in-tests</code> is <code>true</code>), so <code>mvn verify</code> still works without Docker.</li>
+<li>Fuseki speaks standard SPARQL 1.1, so local development covers the generic SPARQL adapter, but not what is specific to Virtuoso (<code>spiegel-adapter-out-virtuoso</code>). That needs a Virtuoso instance.</li>
 <li>The conventions are checked in review. <code>ArchitectureTest</code> enforces only the boundaries of decision 3.</li>
 </ul>
 
