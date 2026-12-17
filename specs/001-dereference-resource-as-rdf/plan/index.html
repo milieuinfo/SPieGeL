@@ -1571,6 +1571,8 @@
       
         
       
+        
+      
     
     
     
@@ -2472,6 +2474,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -3246,8 +3276,12 @@
 <p class="admonition-title">Spring MVC negotiates the format</p>
 <p><a href="../../../adr/0030-coding-conventions/">ADR 0030</a> of 2026-12-17 reverses decision 11 below: the format is negotiated by Spring MVC, extended through its extension points, not by a <code>FormatNegotiator</code> of our own. Loggers are declared with Lombok's <code>@Slf4j</code>.</p>
 </div>
+<div class="admonition warning">
+<p class="admonition-title">Endpoints replace resource types: rewrite this plan</p>
+<p><a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a> of 2026-12-17 configures endpoints by kind, registers them as Spring MVC routes, finds the tenant before the endpoint, and changes the fields of <code>SpResource</code>. <a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a> had already replaced the Turtle configuration with YAML. Together with the warnings above, too little of this plan still holds. Write a new plan from the <a href="../spec/">specification</a> before building.</p>
+</div>
 <h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
-<p>SPieGeL is still an empty skeleton: six Maven modules with only <code>package-info.java</code>, <code>AccessLevel</code> and an <code>ArchitectureTest</code>. Spec 001 (approved) asks for the walking skeleton of phase 1: an <code>id</code> URI answers <code>303</code> to its <code>doc</code> URI, and a <code>doc</code> URI returns the bounded description of the thing in Turtle, N-Triples, RDF/XML or JSON-LD, with problem details for every error. Everything comes from a tenant configuration in Turtle; nothing is specific to a domain. This plan builds the first path through core, configuration adapter, SPARQL adapter, web adapter and application.</p>
+<p>SPieGeL is still an empty skeleton: six Maven modules with only <code>package-info.java</code>, <code>AccessLevel</code> and an <code>ArchitectureTest</code>. Spec 001 (approved) asks for the walking skeleton of phase 1: an <code>id</code> URI answers <code>303</code> to its <code>doc</code> URI, and a <code>doc</code> URI returns the bounded description of the thing in Turtle, N-Triples, RDF/XML, JSON-LD or RDF/JSON, with problem details for every error. Everything comes from a tenant configuration in Turtle; nothing is specific to a domain. This plan builds the first path through core, configuration adapter, SPARQL adapter, web adapter and application.</p>
 <h2 id="global-constraints">Global Constraints<a class="headerlink" href="#global-constraints" title="Permanent link">&para;</a></h2>
 <ul>
 <li>All code, comments, identifiers, log and error messages and test names in British English (CLAUDE.md).</li>
@@ -3284,7 +3318,7 @@
 <li><strong>Integration first:</strong> Phase 0 writes the HTTP contract (<code>contracts/api.md</code>) and an end-to-end contract test per acceptance criterion, before any production code.</li>
 </ul>
 <h2 id="goal">Goal<a class="headerlink" href="#goal" title="Permanent link">&para;</a></h2>
-<p>A running SPieGeL that, from one tenant configuration in Turtle and a SPARQL endpoint, answers <code>id</code> URIs with <code>303</code>, <code>doc</code> URIs with a bounded description in four RDF formats, and every error with problem details.</p>
+<p>A running SPieGeL that, from one tenant configuration in Turtle and a SPARQL endpoint, answers <code>id</code> URIs with <code>303</code>, <code>doc</code> URIs with a bounded description in five RDF formats, and every error with problem details.</p>
 <hr />
 <h2 id="phase-0-contracts-and-tests-first">Phase 0: Contracts and tests first<a class="headerlink" href="#phase-0-contracts-and-tests-first" title="Permanent link">&para;</a></h2>
 <p><strong>Implements:</strong> FR-1 to FR-4 (as contract) | <strong>Satisfies:</strong> writes the failing end-to-end test for AC-1.1 to AC-1.4, AC-1.6, AC-2.1 to AC-2.8, AC-3.1 to AC-3.16, AC-4.1 to AC-4.6
@@ -3766,7 +3800,8 @@
 
 <span class="w">        </span><span class="nd">@ParameterizedTest</span>
 <span class="w">        </span><span class="nd">@CsvSource</span><span class="p">({</span><span class="s">"text/turtle, TURTLE"</span><span class="p">,</span><span class="w"> </span><span class="s">"application/n-triples, N-TRIPLES"</span><span class="p">,</span>
-<span class="w">                    </span><span class="s">"application/rdf+xml, RDF/XML"</span><span class="p">,</span><span class="w"> </span><span class="s">"application/ld+json, JSON-LD"</span><span class="p">})</span>
+<span class="w">                    </span><span class="s">"application/rdf+xml, RDF/XML"</span><span class="p">,</span><span class="w"> </span><span class="s">"application/ld+json, JSON-LD"</span><span class="p">,</span>
+<span class="w">                    </span><span class="s">"application/rdf+json, RDF/JSON"</span><span class="p">})</span>
 <span class="w">        </span><span class="nd">@DisplayName</span><span class="p">(</span><span class="s">"AC-3.1 each format by Accept, same graph"</span><span class="p">)</span>
 <span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">formatByAccept</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">lang</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
 <span class="w">            </span><span class="n">MvcResult</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="n">SITE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"/doc/organisatie/42"</span><span class="p">).</span><span class="na">header</span><span class="p">(</span><span class="s">"Accept"</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="p">))</span>
@@ -3778,7 +3813,8 @@
 
 <span class="w">        </span><span class="nd">@ParameterizedTest</span>
 <span class="w">        </span><span class="nd">@CsvSource</span><span class="p">({</span><span class="s">"ttl, text/turtle"</span><span class="p">,</span><span class="w"> </span><span class="s">"nt, application/n-triples"</span><span class="p">,</span>
-<span class="w">                    </span><span class="s">"rdf, application/rdf+xml"</span><span class="p">,</span><span class="w"> </span><span class="s">"jsonld, application/ld+json"</span><span class="p">})</span>
+<span class="w">                    </span><span class="s">"rdf, application/rdf+xml"</span><span class="p">,</span><span class="w"> </span><span class="s">"jsonld, application/ld+json"</span><span class="p">,</span>
+<span class="w">                    </span><span class="s">"rj, application/rdf+json"</span><span class="p">})</span>
 <span class="w">        </span><span class="nd">@DisplayName</span><span class="p">(</span><span class="s">"AC-3.2 a format suffix wins over Accept"</span><span class="p">)</span>
 <span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">formatBySuffix</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">suffix</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">type</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
 <span class="w">            </span><span class="n">mvc</span><span class="p">.</span><span class="na">perform</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="n">SITE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"/doc/organisatie/42."</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">suffix</span><span class="p">).</span><span class="na">header</span><span class="p">(</span><span class="s">"Accept"</span><span class="p">,</span><span class="w"> </span><span class="s">"text/turtle"</span><span class="p">))</span>
@@ -3843,7 +3879,8 @@
 <span class="w">                    </span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">"&lt;"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">BASE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"/doc/organisatie/42.ttl&gt;; rel=\"alternate\"; type=\"text/turtle\""</span><span class="p">)</span>
 <span class="w">                    </span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">"&lt;"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">BASE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"/doc/organisatie/42.nt&gt;; rel=\"alternate\"; type=\"application/n-triples\""</span><span class="p">)</span>
 <span class="w">                    </span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">"&lt;"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">BASE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"/doc/organisatie/42.rdf&gt;; rel=\"alternate\"; type=\"application/rdf+xml\""</span><span class="p">)</span>
-<span class="w">                    </span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">"&lt;"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">BASE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"/doc/organisatie/42.jsonld&gt;; rel=\"alternate\"; type=\"application/ld+json\""</span><span class="p">);</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">"&lt;"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">BASE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"/doc/organisatie/42.jsonld&gt;; rel=\"alternate\"; type=\"application/ld+json\""</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="s">"&lt;"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">BASE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"/doc/organisatie/42.rj&gt;; rel=\"alternate\"; type=\"application/rdf+json\""</span><span class="p">);</span>
 <span class="w">        </span><span class="p">}</span>
 
 <span class="w">        </span><span class="nd">@Test</span>
@@ -5804,7 +5841,8 @@
 <span class="w">    </span><span class="nd">@Test</span>
 <span class="w">    </span><span class="nd">@DisplayName</span><span class="p">(</span><span class="s">"AC-3.4 no Accept or */* gives every format in SPieGeL's order"</span><span class="p">)</span>
 <span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">noPreference</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">RdfFormat</span><span class="o">&gt;</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">RdfFormat</span><span class="p">.</span><span class="na">TURTLE</span><span class="p">,</span><span class="w"> </span><span class="n">RdfFormat</span><span class="p">.</span><span class="na">JSON_LD</span><span class="p">,</span><span class="w"> </span><span class="n">RdfFormat</span><span class="p">.</span><span class="na">N_TRIPLES</span><span class="p">,</span><span class="w"> </span><span class="n">RdfFormat</span><span class="p">.</span><span class="na">RDF_XML</span><span class="p">);</span>
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">RdfFormat</span><span class="o">&gt;</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">RdfFormat</span><span class="p">.</span><span class="na">TURTLE</span><span class="p">,</span><span class="w"> </span><span class="n">RdfFormat</span><span class="p">.</span><span class="na">JSON_LD</span><span class="p">,</span><span class="w"> </span><span class="n">RdfFormat</span><span class="p">.</span><span class="na">N_TRIPLES</span><span class="p">,</span>
+<span class="w">                </span><span class="n">RdfFormat</span><span class="p">.</span><span class="na">RDF_XML</span><span class="p">,</span><span class="w"> </span><span class="n">RdfFormat</span><span class="p">.</span><span class="na">RDF_JSON</span><span class="p">);</span>
 <span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">FormatNegotiator</span><span class="p">.</span><span class="na">select</span><span class="p">(</span><span class="n">Optional</span><span class="p">.</span><span class="na">empty</span><span class="p">(),</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">).</span><span class="na">candidates</span><span class="p">()).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="n">all</span><span class="p">);</span>
 <span class="w">        </span><span class="n">assertThat</span><span class="p">(</span><span class="n">FormatNegotiator</span><span class="p">.</span><span class="na">select</span><span class="p">(</span><span class="n">Optional</span><span class="p">.</span><span class="na">empty</span><span class="p">(),</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="s">"*/*"</span><span class="p">).</span><span class="na">candidates</span><span class="p">()).</span><span class="na">isEqualTo</span><span class="p">(</span><span class="n">all</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
@@ -6042,7 +6080,8 @@
 <span class="w">    </span><span class="n">TURTLE</span><span class="p">(</span><span class="s">"ttl"</span><span class="p">,</span><span class="w"> </span><span class="s">"text/turtle"</span><span class="p">,</span><span class="w"> </span><span class="n">Lang</span><span class="p">.</span><span class="na">TURTLE</span><span class="p">),</span>
 <span class="w">    </span><span class="n">JSON_LD</span><span class="p">(</span><span class="s">"jsonld"</span><span class="p">,</span><span class="w"> </span><span class="s">"application/ld+json"</span><span class="p">,</span><span class="w"> </span><span class="n">Lang</span><span class="p">.</span><span class="na">JSONLD</span><span class="p">),</span>
 <span class="w">    </span><span class="n">N_TRIPLES</span><span class="p">(</span><span class="s">"nt"</span><span class="p">,</span><span class="w"> </span><span class="s">"application/n-triples"</span><span class="p">,</span><span class="w"> </span><span class="n">Lang</span><span class="p">.</span><span class="na">NTRIPLES</span><span class="p">),</span>
-<span class="w">    </span><span class="n">RDF_XML</span><span class="p">(</span><span class="s">"rdf"</span><span class="p">,</span><span class="w"> </span><span class="s">"application/rdf+xml"</span><span class="p">,</span><span class="w"> </span><span class="n">Lang</span><span class="p">.</span><span class="na">RDFXML</span><span class="p">);</span>
+<span class="w">    </span><span class="n">RDF_XML</span><span class="p">(</span><span class="s">"rdf"</span><span class="p">,</span><span class="w"> </span><span class="s">"application/rdf+xml"</span><span class="p">,</span><span class="w"> </span><span class="n">Lang</span><span class="p">.</span><span class="na">RDFXML</span><span class="p">),</span>
+<span class="w">    </span><span class="n">RDF_JSON</span><span class="p">(</span><span class="s">"rj"</span><span class="p">,</span><span class="w"> </span><span class="s">"application/rdf+json"</span><span class="p">,</span><span class="w"> </span><span class="n">Lang</span><span class="p">.</span><span class="na">RDFJSON</span><span class="p">);</span>
 
 <span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">suffix</span><span class="p">;</span>
 <span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">MediaType</span><span class="w"> </span><span class="n">mediaType</span><span class="p">;</span>
@@ -6123,7 +6162,8 @@
 <span class="w">                </span><span class="p">.</span><span class="na">toList</span><span class="p">();</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">acceptable</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
 <span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ProblemException</span><span class="p">(</span><span class="n">ProblemType</span><span class="p">.</span><span class="na">NOT_ACCEPTABLE</span><span class="p">,</span>
-<span class="w">                    </span><span class="s">"SPieGeL offers text/turtle, application/ld+json, application/n-triples and application/rdf+xml."</span><span class="p">);</span>
+<span class="w">                    </span><span class="s">"SPieGeL offers text/turtle, application/ld+json, application/n-triples, application/rdf+xml"</span>
+<span class="w">                            </span><span class="o">+</span><span class="w"> </span><span class="s">" and application/rdf+json."</span><span class="p">);</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FormatSelection</span><span class="p">(</span><span class="n">acceptable</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
@@ -7044,7 +7084,7 @@
 <li><code>java -jar spiegel-app/target/spiegel-app-*.jar --spiegel.configuration.location=/path/to/tenant</code></li>
 <li>Check, with the host of the base:</li>
 <li><code>curl -si -H 'Host: data.example.org' http://localhost:8080/id/organisatie/42</code> → <code>303</code>, <code>Location: https://data.example.org/doc/organisatie/42</code></li>
-<li><code>curl -si -H 'Host: data.example.org' http://localhost:8080/doc/organisatie/42</code> → <code>200</code>, Turtle, <code>Vary: Accept</code>, four <code>Link</code> alternates</li>
+<li><code>curl -si -H 'Host: data.example.org' http://localhost:8080/doc/organisatie/42</code> → <code>200</code>, Turtle, <code>Vary: Accept</code>, five <code>Link</code> alternates</li>
 <li><code>curl -si -H 'Host: data.example.org' http://localhost:8080/doc/organisatie/42.jsonld</code> → JSON-LD, no <code>Vary</code></li>
 <li><code>curl -si -H 'Host: data.example.org' http://localhost:8080/doc/organisatie/43.rdf</code> → <code>406</code>, <code>application/problem+json</code>, the RDF/XML detail</li>
 <li><code>curl -si -H 'Host: data.example.org' http://localhost:8080/doc/organisatie/999</code> → <code>404</code> problem</li>

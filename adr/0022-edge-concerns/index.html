@@ -1573,6 +1573,8 @@
       
         
       
+        
+      
     
     
     
@@ -2554,6 +2556,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2952,6 +2982,7 @@
 <li>Moving to a shared store is a change of adapter, not of the core or the configuration.</li>
 <li>During migration, the predecessor's proxy rules for the <code>303</code>, CORS and input filtering must be removed for hosts served by SPieGeL. Otherwise CORS headers appear twice.</li>
 </ul>
+<p><em>Amended on 2026-12-17:</em> redirects are optional endpoints in the tenant configuration (<a href="../0031-configure-endpoints-by-kind/">ADR 0031</a>, decision 5). SPieGeL answering the <code>303</code> (decision 1) stays the default, but a deployment may leave it to its proxy, which then keeps its own copy of the URI templates. The proxy may also forward a tenant's requests to an internal path prefix (decision 6). The other decisions, on CORS among them, do not change.</p>
 
 
 

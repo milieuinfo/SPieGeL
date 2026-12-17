@@ -1573,6 +1573,8 @@
       
         
       
+        
+      
     
     
     
@@ -2554,6 +2556,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2941,6 +2971,7 @@
 <li>A description that combines different <em>kinds</em> of adapter, for example a SPARQL source and a search index, is not possible. When it is needed, a selector port in the core replaces the router, and merging moves into the core (approach B of the analysis). That needs a new ADR.</li>
 <li><code>SpResource</code> changes: the route key replaces <code>configid</code>. The web adapter must always fill it in.</li>
 </ul>
+<p><em>Amended on 2026-12-17:</em> the route is the tenant's <em>endpoint</em> (<a href="../0031-configure-endpoints-by-kind/">ADR 0031</a>), which takes the place of the URI template in this decision. The route key is the opaque endpoint key in the <code>Resource</code> (ADR 0031, decision 11). The repositories are the data sources under <code>spiegel.data-sources</code>, to which endpoints refer by name.</p>
 
 
 

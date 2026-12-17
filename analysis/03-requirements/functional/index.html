@@ -949,6 +949,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Endpoints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#resource-assembly" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1690,6 +1701,8 @@
       
         
           
+        
+      
         
       
         
@@ -2655,6 +2668,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2963,6 +3004,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Endpoints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#resource-assembly" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3110,7 +3162,7 @@
 
 <h1 id="functional-requirements">Functional requirements<a class="headerlink" href="#functional-requirements" title="Permanent link">&para;</a></h1>
 <p>Requirements say <strong>what</strong> users and client applications need, not how the predecessor does it. SPieGeL is not a copy of the predecessor: the predecessor and the <a href="../../04-landscape/comparison/">existing tools</a> are sources of inspiration for something new and better.</p>
-<p>Each requirement has a stable identifier, a priority and a phase (see <a href="../../01-context/scope/#phasing">Scope</a>). The <strong>priority</strong> reflects what is needed to replace the predecessor with a better service and to meet the requirements of the <a href="../../01-context/background/#x-cite">X-Cite</a> project. <strong>Source</strong> says where a requirement comes from: a function of the predecessor worth keeping (<em>P</em>), a gap found in the analysis (<em>G</em>), the X-Cite requirements (<em>C</em>, for catalogue), or an idea from the landscape reviews (<em>L</em>).</p>
+<p>Each requirement has a stable identifier, a priority and a phase (see <a href="../../01-context/scope/#phasing">Scope</a>). The <strong>priority</strong> reflects what is needed to replace the predecessor with a better service and to meet the requirements of the <a href="../../01-context/background/#x-cite">X-Cite</a> project. <strong>Source</strong> says where a requirement comes from: a function of the predecessor worth keeping (<em>P</em>), a gap found in the analysis (<em>G</em>), the X-Cite requirements (<em>C</em>, for catalogue), an idea from the landscape reviews (<em>L</em>), or the <a href="../../../spiegel-core/">core specification</a> (<em>CS</em>).</p>
 <h2 id="uri-policy">URI policy<a class="headerlink" href="#uri-policy" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3125,21 +3177,21 @@
 <tbody>
 <tr>
 <td>FR-URI-01</td>
-<td>Each domain defines its own URI structure: which URI patterns identify which kinds of resources (for example <code>/doc/{concept}/{id}</code>). The patterns are configuration, not code.</td>
+<td>Each domain defines its own URI structure: which URI patterns identify its resources, and at which URLs their documents are found. The patterns are configuration, not code. <code>/id/{concept}/{id}</code> and <code>/doc/{concept}/{id}</code>, the shape of the Flemish URI standard, are the defaults, not a rule (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>).</td>
 <td>M</td>
 <td>1</td>
-<td>P, C</td>
+<td>P, C, CS</td>
 </tr>
 <tr>
 <td>FR-URI-02</td>
-<td>A thing and the document that describes it have different URIs, as the Flemish URI standard requires. Requesting the thing's <code>id</code> URI redirects with <code>303 See Other</code> to its <code>doc</code> URI, whatever format is asked for.</td>
+<td>A thing and the document that describes it have different URIs, as the Flemish URI standard and <a href="https://www.w3.org/TR/cooluris/">Cool URIs</a> require. Either requesting the thing's URI redirects with <code>303 See Other</code> to its document, whatever format is asked for, or the thing has a hash URI (FR-URI-12). SPieGeL answers the redirect itself, unless the deployment leaves it to the reverse proxy (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>). A document can always be requested directly, and its URL can be bookmarked.</td>
 <td>M</td>
 <td>1</td>
-<td>P, G, L</td>
+<td>P, G, L, CS</td>
 </tr>
 <tr>
 <td>FR-URI-03</td>
-<td>Every term of a domain's vocabularies (classes, properties, shapes) can be looked up at its <code>ns</code> URI, in HTML and RDF. The HTML page links straight to the term.</td>
+<td>Every term of a domain's vocabularies (classes, properties, shapes) can be looked up at its <code>ns</code> URI, in HTML and RDF. The HTML page links straight to the term: a term with a hash URI has an anchor with its fragment, so that the browser goes to it.</td>
 <td>M</td>
 <td>2</td>
 <td>P</td>
@@ -3195,10 +3247,81 @@
 </tr>
 <tr>
 <td>FR-URI-11</td>
-<td><strong>Where moves and removals are recorded.</strong> A move or removal of a single URI is <strong>data</strong> in the store, managed by the data owner without a deployment. It describes the fact (<code>dct:isReplacedBy</code>, a status, a tombstone), not the HTTP response. A move of a whole URI pattern or host name is <strong>configuration</strong>: a rewrite rule per URI template. SPieGeL only looks for a move or a tombstone when a description comes back empty, so ordinary requests need no extra query. <code>301</code> and <code>410</code> responses are cacheable, with a lifetime configured per tenant (NFR-OPS-03). A move, withdrawal or removal is also published as an event in the domain's event stream, if it has one (FR-ES-01).</td>
+<td><strong>Where moves and removals are recorded.</strong> A move or removal of a single URI is <strong>data</strong> in the store, managed by the data owner without a deployment. It describes the fact (<code>dct:isReplacedBy</code>, a status, a tombstone), not the HTTP response. A move of a whole URI pattern or host name is <strong>configuration</strong>: a redirect endpoint with status <code>301</code>. SPieGeL only looks for a move or a tombstone when a description comes back empty, so ordinary requests need no extra query. <code>301</code> and <code>410</code> responses are cacheable, with a lifetime configured per tenant (NFR-OPS-03). A move, withdrawal or removal is also published as an event in the domain's event stream, if it has one (FR-ES-01).</td>
 <td>S</td>
 <td>2</td>
 <td>G, L</td>
+</tr>
+<tr>
+<td>FR-URI-12</td>
+<td><strong>Hash URIs.</strong> A resource can be identified by a URI with a fragment, as <a href="https://www.w3.org/TR/cooluris/#hashuri">Cool URIs §4.1</a> describes. The document at the URL before the <code>#</code> describes either one resource, with a fixed fragment (<code>/emissie/5</code> describes <code>/emissie/5#id</code>; phase 1), or a resource together with the document and every resource whose URI is a fragment of it, such as an ontology and its terms (phase 2). Which of the two applies is configured per endpoint. The server never receives the fragment, so it cannot answer <code>404</code>, <code>301</code> or <code>410</code> for a single one; a withdrawn term stays in the document with its status (FR-URI-09).</td>
+<td>M</td>
+<td>1, 2</td>
+<td>CS</td>
+</tr>
+<tr>
+<td>FR-URI-13</td>
+<td><strong>Any resource URI.</strong> A document endpoint declares, as a template, the URI of the resource it describes, filled in with the variables of its path. The URI may have any shape and any host, so that resources with different URI patterns in one dataset can all be described.</td>
+<td>M</td>
+<td>1</td>
+<td>CS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="endpoints">Endpoints<a class="headerlink" href="#endpoints" title="Permanent link">&para;</a></h2>
+<p>Everything SPieGeL serves for a domain is an endpoint of a configured kind. See <a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+<th>Phase</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-EP-01</td>
+<td><strong>Endpoints are configuration.</strong> A domain configures endpoints of these kinds: documents, redirects, SPARQL endpoints, home or portal pages and static content. Each endpoint has a URI template, which may hold variables and patterns, and the configuration needed to handle its requests, such as the data source, the profiles with their queries, HTML view and JSON-LD context, or the redirect's target. Several endpoints of one kind are possible.</td>
+<td>M</td>
+<td>1</td>
+<td>CS</td>
+</tr>
+<tr>
+<td>FR-EP-02</td>
+<td><strong>Every kind is optional.</strong> A deployment enables only the endpoints it needs. Document endpoints are the core of the service.</td>
+<td>M</td>
+<td>1</td>
+<td>CS</td>
+</tr>
+<tr>
+<td>FR-EP-03</td>
+<td><strong>One request, one endpoint.</strong> A request is mapped to at most one endpoint, the one with the most specific template. A configuration in which two endpoints match the same path equally well is refused at start-up.</td>
+<td>M</td>
+<td>1</td>
+<td>CS</td>
+</tr>
+<tr>
+<td>FR-EP-04</td>
+<td><strong>The same endpoints in every set-up.</strong> A domain's endpoints are configured in the same way whether SPieGeL is reached directly or through a reverse proxy, load balancer or Kubernetes ingress, and whether the domain is found by host name or by an internal path. Every URL in a response is the public one.</td>
+<td>M</td>
+<td>1</td>
+<td>CS</td>
+</tr>
+<tr>
+<td>FR-EP-05</td>
+<td>Static content, such as JSON-LD context files, can be served from the configuration.</td>
+<td>S</td>
+<td>1</td>
+<td>CS</td>
+</tr>
+<tr>
+<td>FR-EP-06</td>
+<td>A collection endpoint offers a list of resources that does not belong to one subject, unlike the paged lists of FR-RA-07. What it selects, and whether it can be filtered, is <a href="../../06-open-questions/#architecture-and-operations">open question 45</a>.</td>
+<td>C</td>
+<td>later</td>
+<td>CS</td>
 </tr>
 </tbody>
 </table>
@@ -3216,7 +3339,7 @@
 <tbody>
 <tr>
 <td>FR-RA-01</td>
-<td>What describes a resource is configured per kind of resource: one or more queries, possibly on different data sources, whose results form one description.</td>
+<td>What describes a resource is configured per document endpoint: one or more queries, possibly on different data sources, whose results form one description.</td>
 <td>M</td>
 <td>1</td>
 <td>P, C</td>
@@ -3251,7 +3374,7 @@
 </tr>
 <tr>
 <td>FR-RA-06</td>
-<td><strong>A description is bounded to its subject.</strong> It holds the subject's own properties. An object that is itself a resource appears by its IRI only, because it is described at its own URI or in its own event stream. Two exceptions are allowed: the label and type of a linked resource, for presentation (FR-HTML-10), and values without an identity of their own, such as a measurement with its unit (FR-RA-04). Incoming relations are not part of a description. See <a href="../../../adr/0006-resources-and-event-streams/">ADR 0006</a>.</td>
+<td><strong>A description is bounded to its subject.</strong> It holds the subject's own properties. An object that is itself a resource appears by its IRI only, because it is described at its own URI or in its own event stream. Two exceptions are allowed: the label and type of a linked resource, for presentation (FR-HTML-10), and values without an identity of their own, such as a measurement with its unit (FR-RA-04). Incoming relations are not part of a description. A document with hash URIs is the exception: it can describe all of them (FR-URI-12). See <a href="../../../adr/0006-resources-and-event-streams/">ADR 0006</a>.</td>
 <td>M</td>
 <td>1</td>
 <td>G</td>
@@ -3279,7 +3402,7 @@
 <tbody>
 <tr>
 <td>FR-CN-01</td>
-<td>Every <code>doc</code> and <code>ns</code> resource is available as HTML for people and as Turtle, RDF/XML, N-Triples and JSON-LD for machines, from the same URI, selected with the <code>Accept</code> header.</td>
+<td>Every <code>doc</code> and <code>ns</code> resource is available as HTML for people and as Turtle, RDF/XML, N-Triples, JSON-LD and RDF/JSON for machines, from the same URI, selected with the <code>Accept</code> header.</td>
 <td>M</td>
 <td>1</td>
 <td>P, C</td>
@@ -3503,7 +3626,7 @@
 <tbody>
 <tr>
 <td>FR-SPARQL-01</td>
-<td>Each domain offers a public, read-only SPARQL endpoint at <code>/sparql</code> that implements the SPARQL 1.1 Protocol for queries (GET, form-encoded POST and direct POST).</td>
+<td>Each domain offers a public, read-only SPARQL endpoint, by default at <code>/sparql</code>, that implements the SPARQL 1.1 Protocol for queries (GET, form-encoded POST and direct POST). A domain can have several, each on its own data source.</td>
 <td>M</td>
 <td>2</td>
 <td>P</td>
@@ -3573,7 +3696,7 @@
 <tbody>
 <tr>
 <td>FR-MT-01</td>
-<td>One deployment can serve one or several domains, each with its own data sources, URI templates and HTML. A request belongs to a domain through one of that domain's URI templates: per domain and URI template it is configured how a request that matches the template also matches the domain, either by host name or by a path variable. Only a request that matches both matches that template for that domain. Whether production runs one deployment for all domains or one per domain is <a href="../../06-open-questions/#product-and-scope">open question 1</a>; both use the same artefact and the same configuration.</td>
+<td>One deployment can serve one or several domains, each with its own endpoints and HTML. Data sources can be shared. The domain of a request is found first, by one rule per domain: its host name, or an internal path prefix to which the reverse proxy forwards. The endpoint is then found among that domain's endpoints. Whether production runs one deployment for all domains or one per domain is <a href="../../06-open-questions/#product-and-scope">open question 1</a>; both use the same artefact and the same configuration.</td>
 <td>M</td>
 <td>2</td>
 <td>P, C</td>
@@ -3673,7 +3796,7 @@
 <tbody>
 <tr>
 <td>FR-ES-01</td>
-<td>A domain's event streams can be discovered from what SPieGeL publishes: from the domain's front page and its dataset description, and from a resource to the stream that publishes it. The tenant configuration names the stream per URI template or resource type; SPieGeL sends it as <code>Link: &lt;stream&gt;; rel="collection"</code> with every format and shows it on the HTML page, without adding triples to the data. Version objects in a stream are described like any resource when the store holds them (<a href="../../../adr/0023-event-stream-discovery-and-versions/">ADR 0023</a>).</td>
+<td>A domain's event streams can be discovered from what SPieGeL publishes: from the domain's front page and its dataset description, and from a resource to the stream that publishes it. The tenant configuration names the stream per document endpoint; SPieGeL sends it as <code>Link: &lt;stream&gt;; rel="collection"</code> with every format and shows it on the HTML page, without adding triples to the data. Version objects in a stream are described like any resource when the store holds them (<a href="../../../adr/0023-event-stream-discovery-and-versions/">ADR 0023</a>).</td>
 <td>S</td>
 <td>2</td>
 <td>G</td>

@@ -1749,6 +1749,8 @@
       
         
       
+        
+      
     
     
     
@@ -2650,6 +2652,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -3102,6 +3132,7 @@
 <p><strong>Date:</strong> 2026-11-30
 <strong>Question:</strong> <a href="../../../specs/001-dereference-resource-as-rdf/adapter-selection-logic/">Adapter selection logic</a>, feature 001
 <strong>Decision proposed in:</strong> <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a></p>
+<p><em>Note of 2026-12-17:</em> since <a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>, a tenant has endpoints instead of resource types with a pair of templates. Where this page says "tenant and URI template", read "endpoint". The comparison and the recommendation do not change: the endpoint's key is the route key that replaces <code>configid</code>.</p>
 <h2 id="question">Question<a class="headerlink" href="#question" title="Permanent link">&para;</a></h2>
 <p>Several outbound adapters can be configured at start-up, each implementing the same outbound port:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">ResourceRepository</span><span class="w"> </span><span class="p">{</span>

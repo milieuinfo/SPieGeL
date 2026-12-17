@@ -1573,6 +1573,8 @@
       
         
       
+        
+      
     
     
     
@@ -2554,6 +2556,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2942,6 +2972,7 @@
 <li>The configuration version and the SPieGeL version must be known at run time; ADR 0013 already makes the configuration version visible.</li>
 <li>The <code>304</code> after step 13 needs no query and no serialisation: the tag is computed from versions and the negotiated variant alone.</li>
 </ul>
+<p><em>Amended on 2026-12-17:</em> the key also holds the endpoint that describes the resource, because two endpoints can describe the same resource with different queries (<a href="../0031-configure-endpoints-by-kind/">ADR 0031</a>, decision 12). It is (tenant, endpoint, resource URI, profile, access level), where the resource's URI is held as <code>namespace</code>, <code>pad</code> and <code>localid</code>. "Resource type" reads as "endpoint".</p>
 
 
 

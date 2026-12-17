@@ -1699,6 +1699,8 @@
       
         
       
+        
+      
     
     
     
@@ -2600,6 +2602,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -3126,7 +3156,7 @@
 </tr>
 <tr>
 <td>NFR-OPS-09</td>
-<td><strong>Bounded descriptions.</strong> Every description has a maximum number of triples, configurable per tenant, in addition to the query timeout. SPieGeL stops while it reads the result stream, so that one large resource never sits in memory as a whole. A description that reaches the ceiling, because its large properties are not configured for paging (FR-RA-07), is <strong>never cut off silently</strong>: the response says that it is incomplete, in the RDF and in a header, and the event is counted as a metric per tenant and resource type (NFR-OPS-05). Labels for linked IRIs (FR-HTML-10) are fetched in batches, with a cap on their number.</td>
+<td><strong>Bounded descriptions.</strong> Every description has a maximum number of triples, configurable per tenant, in addition to the query timeout. SPieGeL stops while it reads the result stream, so that one large resource never sits in memory as a whole. A description that reaches the ceiling, because its large properties are not configured for paging (FR-RA-07), is <strong>never cut off silently</strong>: the response says that it is incomplete, in the RDF and in a header, and the event is counted as a metric per tenant and endpoint (NFR-OPS-05). Labels for linked IRIs (FR-HTML-10) are fetched in batches, with a cap on their number.</td>
 <td>M</td>
 </tr>
 </tbody>

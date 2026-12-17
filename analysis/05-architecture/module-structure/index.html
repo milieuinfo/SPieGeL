@@ -1749,6 +1749,8 @@
       
         
       
+        
+      
     
     
     
@@ -2650,6 +2652,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -3105,15 +3135,15 @@
 ├── spiegel-application                        Use cases (i.e. inbound ports), outbound ports, services implementing use cases and using outbound ports. No Spring.
 ├── spiegel-adapter                            (packaging pom)
 │   ├── spiegel-adapter-in                     (packaging pom) adapters that drive the application
-│   │   └── spiegel-adapter-in-rest            web adapter, Spring MVC: dereferencing, 303, content negotiation,
+│   │   └── spiegel-adapter-in-rest            web adapter, Spring MVC: endpoints by kind, content negotiation,
 │   │                                          rendering (Jena RIOT for RDF formats; template engine, Flux and
 │   │                                          front-end build for HTML), authentication (Spring Security, OIDC,
 │   │                                          roles → AccessLevel; phase 2)
 │   └── spiegel-adapter-out                    (packaging pom) adapters behind the outbound ports
 │       ├── spiegel-adapter-out-sparqlendpoint ResourceRepository over SPARQL 1.1 using Apache Jena;
-│       │                                      knows the queries per resource type and profile
+│       │                                      knows the queries per endpoint and profile
 │       └── spiegel-adapter-out-virtuoso       ResourceRepository over SPARQL 1.1 against Virtuoso, using Apache Jena;
-│                                              knows the queries per resource type and profile
+│                                              knows the queries per endpoint and profile
 └── spiegel-bootstrap                          Spring Boot application: tenant configuration (YAML, @ConfigurationProperties),
                                                wiring, caching, health, packaging
 </code></pre></div>
@@ -3184,7 +3214,7 @@
 </tr>
 <tr>
 <td><code>adapter.in.rest.controller</code></td>
-<td>Web controllers that serve the configured REST endpoints through inbound ports</td>
+<td>One web controller per kind of endpoint, registered as a route per configured endpoint (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>)</td>
 </tr>
 <tr>
 <td><code>adapter.in.rest.mapper</code></td>
@@ -3284,7 +3314,7 @@
 <li><strong>The compiler guards the boundaries.</strong> A module can only use what its own POM declares. Jena's HTTP client is only in <code>spiegel-adapter-out-sparqlendpoint</code> and <code>spiegel-adapter-out-virtuoso</code>, Jena's serialisers (RIOT), the template engine, Spring MVC and Spring Security only in <code>spiegel-adapter-in-rest</code>. The model and application modules cannot import a Spring or Jena HTTP class by accident, because it would not compile. With packages in one module, such a boundary is only a convention.</li>
 <li><strong>A test guards what the compiler cannot see.</strong> <code>ArchitectureTest</code> (ArchUnit) checks on every build that the model and application modules stay free of frameworks and that adapters do not depend on each other.</li>
 <li><strong>Adapters can be replaced.</strong> A second store type is a second implementation of the same outbound port, without any change to the model or application modules. A relational source needs not even that: Ontop offers a SPARQL endpoint, so the SPARQL adapter reads it (<a href="../../../adr/0009-ontop-for-relational-sources/">ADR 0009</a>). The template engine, which is still to be chosen (<a href="../../06-open-questions/#front-end">open question 9</a>), is used only inside <code>spiegel-adapter-in-rest</code>, so choosing or replacing it changes no other module.</li>
-<li><strong>The model and use cases can be tested without infrastructure.</strong> The use cases and the domain model (<code>Resource</code>, <code>UserContext</code>, <code>Profile</code>, the checks on a description) are tested without a server, a store or a browser (NFR-Q-01, NFR-Q-02). URI templates are tested with the web adapter, and the choice of queries with the SPARQL adapter.</li>
+<li><strong>The model and use cases can be tested without infrastructure.</strong> The use cases and the domain model (<code>Resource</code>, <code>UserContext</code>, <code>Profile</code>, the checks on a description) are tested without a server, a store or a browser (NFR-Q-01, NFR-Q-02). Endpoints and their URI templates are tested with the web adapter, and the choice of queries with the SPARQL adapter.</li>
 <li><strong>Each technology stays in its own module.</strong> Rendering and authentication are part of the web adapter, not adapters of their own, so their technology stays in <code>spiegel-adapter-in-rest</code>. This matters especially for the front-end build (Node.js, pnpm, Flux; see <a href="../../03-requirements/design-system/#consequences-for-the-design">Design system: Flux</a>), which runs in that module and must not leak into the rest of the build.</li>
 <li><strong>Modules and dependencies arrive by phase.</strong> Modules are added when they are needed (<a href="../../../adr/0004-technology-baseline/">ADR 0004</a>), and so are dependencies within a module: phase 1 needs no authentication, so Spring Security is added to <code>spiegel-adapter-in-rest</code> in phase 2.</li>
 <li><strong>It prevents what the predecessor shows.</strong> There, caching, security and domain logic are mixed in scripts, and the query catalogue lives outside any type system or test (see <a href="../hexagonal-design/#mapping-from-the-predecessor">Mapping from the predecessor</a>). Module boundaries keep these concerns apart.</li>

@@ -1677,6 +1677,8 @@
       
         
       
+        
+      
     
     
     
@@ -2578,6 +2580,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2955,7 +2985,7 @@
 
 
 <h1 id="hexagonal-design">Hexagonal design<a class="headerlink" href="#hexagonal-design" title="Permanent link">&para;</a></h1>
-<p>SPieGeL uses a hexagonal architecture (ports and adapters). The domain core holds the rules of a request that depend neither on HTTP nor on SPARQL, in a domain model of its own. The predecessor spreads such rules over scripts, templates and an XML catalogue. Which URI template matches a request belongs to the web adapter, and which queries describe a resource belongs to the SPARQL adapter. The core depends only on interfaces (ports). Everything technology-specific lives in adapters.</p>
+<p>SPieGeL uses a hexagonal architecture (ports and adapters). The domain core holds the rules of a request that depend neither on HTTP nor on SPARQL, in a domain model of its own. The predecessor spreads such rules over scripts, templates and an XML catalogue. Which endpoint a request matches belongs to the web adapter, and which queries describe a resource belongs to the SPARQL adapter. The core depends only on interfaces (ports). Everything technology-specific lives in adapters.</p>
 <div class="admonition note">
 <p class="admonition-title">Status</p>
 <p>This is the design as proposed by the analysis. Choices that need a formal decision will be recorded as <a href="../../../adr/">ADRs</a>.</p>
@@ -2983,10 +3013,10 @@
 <h2 id="ports-and-adapters">Ports and adapters<a class="headerlink" href="#ports-and-adapters" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
     subgraph inbound [Inbound adapter: web, Spring MVC]
-        WEB[HTTP: /id /doc /ns /eli /.well-known/genid]
-        SPQ[HTTP: /sparql]
+        WEB[Endpoints: document, redirect, page, static]
+        SPQ[Endpoints: sparql]
         SRCH[HTTP: /keywordsearch]
-        TPL[URI templates: request → tenant and Resource]
+        TPL[Routing: request → tenant, endpoint and Resource]
         AUTH[Authentication: token → UserContext]
         NEG[Negotiation: media type and profile]
         REN[Rendering: RDF formats, HTML]
@@ -2999,7 +3029,7 @@
     end
     subgraph outbound [Outbound adapters]
         CACHE[Cache]
-        DS[(SPARQL data source: queries per resource type and profile, triple store or Ontop)]
+        DS[(SPARQL data source: queries per endpoint and profile, triple store or Ontop)]
         SI[Search: the store's full-text index]
     end
     BOOT[spiegel-bootstrap: tenant configuration in YAML, wiring] -.-&gt; inbound
@@ -3015,16 +3045,16 @@
 <p>Solid arrows are calls into or from a use case. The ports, in both directions, speak the core's own <a href="#domain-model">domain model</a>.</p>
 <p><strong>The web adapter turns a request into the domain model.</strong> <code>spiegel-adapter-in-rest</code> is implemented with Spring MVC. Before it calls a use case, it:</p>
 <ol>
-<li>matches the request against the tenants' URI templates. Per tenant and URI template, the configuration says how a request that matches the template also matches the tenant: by host name or by a path variable. Only a request that matches both matches that template for that tenant;</li>
-<li>follows the matching template to its specific configuration within the tenant, and answers the <code>303</code> from an <code>id</code> to its <code>doc</code> URI itself;</li>
-<li>creates a <code>Resource</code> from the match;</li>
+<li>finds the tenant, by host name or by an internal path prefix, and then the endpoint among that tenant's endpoints. Endpoints are registered as Spring MVC routes at start-up, with one controller class per kind (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>);</li>
+<li>handles a redirect endpoint itself;</li>
+<li>creates a <code>Resource</code> for a document endpoint: it fills in the endpoint's template for the resource's URI and splits the result into <code>namespace</code>, <code>pad</code> and <code>localid</code>;</li>
 <li>creates a <code>UserContext</code> with Spring Security, from the caller's token (phase 2);</li>
 <li>negotiates the media type and the profile, from a query parameter and/or a header.</li>
 </ol>
 <p>It then calls the use case with the <code>Resource</code>, the <code>Profile</code> and the <code>UserContext</code>, and renders the RDF description that comes back in the negotiated media type, with Jena RIOT for RDF formats and a template engine for HTML. Authentication and rendering are not ports of the core and not adapters of their own: they are part of the web adapter. The core knows no URI templates, no HTTP and no formats.</p>
-<p><strong>The SPARQL adapter knows the queries.</strong> For a <code>Resource</code> and a <code>Profile</code>, <code>spiegel-adapter-out-virtuoso</code> looks up in its configuration which queries describe that resource, binds the resource IRI into them, runs them on the configured data source and returns one RDF description. The core does not know the queries. They are query templates: trusted configuration, not checked against the query policy.</p>
+<p><strong>The SPARQL adapter knows the queries.</strong> For a <code>Resource</code> and a <code>Profile</code>, <code>spiegel-adapter-out-virtuoso</code> looks up in its configuration which queries the endpoint uses to describe that resource, binds the resource IRI into them, runs them on the configured data source and returns one RDF description. The core does not know the queries. They are query templates: trusted configuration, not checked against the query policy.</p>
 <p><strong>An adapter checks callers' queries.</strong> A query that arrives on <code>/sparql</code> is checked against the query policy (the allowed query forms, and no <code>SERVICE</code>) by an adapter, before it reaches a store. The core has no part in it. Whether the web adapter or the SPARQL adapter does it is decided when <code>/sparql</code> is built (<a href="../../../adr/0011-query-policy/">ADR 0011</a>).</p>
-<p><strong>The tenant configuration is not an adapter.</strong> <code>spiegel-bootstrap</code> binds it from YAML with Spring (<code>@ConfigurationProperties</code>) and gives each module the part it needs when it wires the application (the dotted arrows): the web adapter gets the tenants, their URI templates and profiles, and the SPARQL adapter gets the data sources and the queries per resource type and profile. Each adapter defines the configuration types it needs, because adapters do not depend on <code>spiegel-bootstrap</code>. The core neither reads the configuration nor calls a port for it (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>).</p>
+<p><strong>The tenant configuration is not an adapter.</strong> <code>spiegel-bootstrap</code> binds it from YAML with Spring (<code>@ConfigurationProperties</code>) and gives each module the part it needs when it wires the application (the dotted arrows): the web adapter gets the tenants, their endpoints and profiles, and the SPARQL adapter gets the data sources and the queries per endpoint and profile. Each adapter defines the configuration types it needs, because adapters do not depend on <code>spiegel-bootstrap</code>. The core neither reads the configuration nor calls a port for it (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>).</p>
 <p>The order in which these parts act on a request is described in <a href="../request-flow/">Request flow</a>.</p>
 <h2 id="domain-model">Domain model<a class="headerlink" href="#domain-model" title="Permanent link">&para;</a></h2>
 <p>The core has a domain model of its own: a set of Java classes used by the inbound ports (the use cases that adapters call) and by the outbound ports (the interfaces that adapters implement). It includes at least:</p>
@@ -3038,7 +3068,7 @@
 <tbody>
 <tr>
 <td><code>Resource</code></td>
-<td>A structured identifier of a resource (<code>SpResource</code>): <code>namespace</code>, <code>pad</code> and <code>localid</code>, which together identify the resource; <code>resourceType</code>, which the web adapter found through the URI template; and the values of the template's variables. It holds enough for an outbound adapter to map it back to the specific configuration within the tenant.</td>
+<td>A structured identifier of the resource that a document endpoint describes (<code>SpResource</code>): <code>namespace</code>, <code>pad</code> and <code>localid</code>, which together are the resource's URI, whatever the URI policy. It also holds the URI of the document that describes the resource; whether the document's fragments are included; the values of the template's variables; and an opaque key of the endpoint, which the core passes on and an outbound adapter uses to find its configuration (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>, decision 11).</td>
 </tr>
 <tr>
 <td><code>UserContext</code></td>
@@ -3058,11 +3088,11 @@
 </tr>
 </tbody>
 </table>
-<p>Tenants, URI templates, resource types, data sources and queries are not part of the domain model. They are configuration of the adapters that use them, bound by <code>spiegel-bootstrap</code> (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>).</p>
+<p>Tenants, endpoints, URI templates, data sources and queries are not part of the domain model. They are configuration of the adapters that use them, bound by <code>spiegel-bootstrap</code> (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>).</p>
 <p>Use cases (inbound ports):</p>
 <ul>
 <li><strong><code>GetResourceUseCase</code></strong>: given a <code>Resource</code>, a <code>Profile</code> and a <code>UserContext</code>, return the RDF description, a redirect for a moved resource (<code>301</code>), a tombstone (<code>410</code>), or "not found".</li>
-<li><strong><code>RunSparqlQuery</code></strong>: run a read-only query for a tenant on behalf of a <code>UserContext</code>, on the one data source the tenant names for <code>/sparql</code>. This is a guarded pass-through rather than domain logic: the core does not interpret the query, and applies the bounded pool, the timeout and the result limit.</li>
+<li><strong><code>RunSparqlQuery</code></strong>: run a read-only query on behalf of a <code>UserContext</code>, on the one data source that the SPARQL endpoint names. This is a guarded pass-through rather than domain logic: the core does not interpret the query, and applies the bounded pool, the timeout and the result limit.</li>
 <li><strong><code>Search</code></strong>: keyword search for a tenant on behalf of a <code>UserContext</code>.</li>
 </ul>
 <p>Outbound ports:</p>
@@ -3114,12 +3144,12 @@
 </tr>
 <tr>
 <td>Routes generated at runtime per domain</td>
-<td>URI templates in the web adapter, with the tenant matched by host name or by a path variable, per template</td>
+<td>Endpoints configured per tenant, registered as Spring MVC routes by the web adapter</td>
 <td>No per-domain code</td>
 </tr>
 <tr>
 <td>XML query catalogue and query templates</td>
-<td>Queries per resource type and profile, in the configuration of the SPARQL adapter</td>
+<td>Queries per endpoint and profile, in the configuration of the SPARQL adapter</td>
 <td>The most hidden business logic of the predecessor. Now configured and tested</td>
 </tr>
 <tr>

@@ -1573,6 +1573,8 @@
       
         
       
+        
+      
     
     
     
@@ -2554,6 +2556,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2914,7 +2944,7 @@
 <li><strong>Date:</strong> 2026-10-27</li>
 </ul>
 <h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
-<p>SPieGeL serves HTML pages for its resources, next to Turtle, N-Triples, RDF/XML and JSON-LD (FR-HTML-01). The analysis assumed that HTML is rendered on the server, with Flux components that upgrade in the browser (<a href="../../analysis/03-requirements/design-system/#constraints-for-spiegel">Design system: Flux</a>, constraint 2). The Flux team first suggested a one-page application in JavaScript instead, and the question was left open (<a href="../../analysis/06-open-questions/#front-end">open question 40</a>). The choice of template engine waited for it (open question 9).</p>
+<p>SPieGeL serves HTML pages for its resources, next to Turtle, N-Triples, RDF/XML, JSON-LD and RDF/JSON (FR-HTML-01). The analysis assumed that HTML is rendered on the server, with Flux components that upgrade in the browser (<a href="../../analysis/03-requirements/design-system/#constraints-for-spiegel">Design system: Flux</a>, constraint 2). The Flux team first suggested a one-page application in JavaScript instead, and the question was left open (<a href="../../analysis/06-open-questions/#front-end">open question 40</a>). The choice of template engine waited for it (open question 9).</p>
 <p>On 26 October 2026 the Flux team advised, for the successor of the CBB Linked Data site, a <strong>multi-page application rendered on the server</strong>, with interaction as bounded islands. Its reasons match what SPieGeL had already decided:</p>
 <ul>
 <li><strong>One pipeline.</strong> Content negotiation needs a server that decides per request whatever happens in the browser. A one-page application does not replace that server but adds to it: a second rendering path for HTML, a JSON API for it, and the risk that the HTML and the RDF drift apart. Rendered on the server, HTML is one more serialiser of the same description.</li>

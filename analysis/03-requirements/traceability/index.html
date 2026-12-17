@@ -1633,6 +1633,8 @@
       
         
       
+        
+      
     
     
     
@@ -2534,6 +2536,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2900,6 +2930,42 @@
 <td><code>spiegel-application</code></td>
 </tr>
 <tr>
+<td>Endpoints by kind, each optional, the same in every set-up</td>
+<td>routes generated per domain; fixed kinds</td>
+<td>—</td>
+<td>FR-EP-01 to 05</td>
+<td>M</td>
+<td>1</td>
+<td><code>spiegel-adapter-in-rest</code>, <code>spiegel-bootstrap</code> (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>)</td>
+</tr>
+<tr>
+<td>Collections as endpoints</td>
+<td>no</td>
+<td>—</td>
+<td>FR-EP-06</td>
+<td>C</td>
+<td>later</td>
+<td>to be decided</td>
+</tr>
+<tr>
+<td>Resource URIs of any shape</td>
+<td>no</td>
+<td>—</td>
+<td>FR-URI-13</td>
+<td>M</td>
+<td>1</td>
+<td><code>spiegel-adapter-in-rest</code></td>
+</tr>
+<tr>
+<td>Hash URIs: one fixed fragment (phase 1), or a document with all its fragments (phase 2)</td>
+<td><code>ns</code> pages only</td>
+<td>—</td>
+<td>FR-URI-12</td>
+<td>M</td>
+<td>1, 2</td>
+<td><code>spiegel-adapter-in-rest</code>, <code>spiegel-adapter-out-sparqlendpoint</code></td>
+</tr>
+<tr>
 <td>Content negotiation</td>
 <td>yes</td>
 <td>basic (M)</td>
@@ -3041,7 +3107,7 @@
 <td>FR-URI-02</td>
 <td>M</td>
 <td>1</td>
-<td><code>spiegel-adapter-in-rest</code> (moved from the proxy, <a href="../../../adr/0022-edge-concerns/">ADR 0022</a>)</td>
+<td><code>spiegel-adapter-in-rest</code> by default, or the proxy (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>)</td>
 </tr>
 <tr>
 <td><code>ns</code> vocabulary pages</td>

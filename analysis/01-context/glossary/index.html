@@ -1585,6 +1585,8 @@
       
         
       
+        
+      
     
     
     
@@ -2486,6 +2488,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2815,24 +2845,30 @@
 <dd>A coherent body of published data with its own host name, data source and URI space, for example <code>imjv</code> (the Integrated Environmental Annual Report).</dd>
 <dt><strong>ELI</strong></dt>
 <dd><a href="https://eur-lex.europa.eu/eli-register/about.html">European Legislation Identifier</a>. A URI scheme and ontology for legislation and legal decisions, with its own hierarchical path structure.</dd>
+<dt><strong>Endpoint</strong></dt>
+<dd>A URI template of a domain with the configuration to handle the requests that match it. Its <em>kind</em> says what it does: describe a resource (<em>document endpoint</em>), redirect, run SPARQL queries, show a page or serve static files. See <a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>. Not to be confused with a <em>SPARQL endpoint</em> that SPieGeL reads from, which is a data source.</dd>
 <dt><strong>Event stream</strong> (also <em>LDES</em>)</dt>
 <dd>A <a href="https://semiceu.github.io/LinkedDataEventStreams/">Linked Data Event Stream</a>: an append-only collection of versions of resources, fragmented so that a client can replicate it and stay in sync. Complementary to SPieGeL's resource endpoints, which serve the current state (see <a href="../../../adr/0006-resources-and-event-streams/">ADR 0006</a>).</dd>
+<dt><strong>Hash URI</strong></dt>
+<dd>A URI with a fragment, such as <code>/ns/cbb#Exploitatie</code>, that identifies a thing described in the document at the URL before the <code>#</code>. A client does not send the fragment to the server. See <a href="https://www.w3.org/TR/cooluris/#hashuri">Cool URIs §4.1</a>.</dd>
 <dt><strong>Hexagonal architecture</strong> (also <em>ports and adapters</em>)</dt>
 <dd>An architecture in which the domain core depends only on interfaces (<em>ports</em>). Technology-specific code (<em>adapters</em>) implements or calls those interfaces. See <a href="../../05-architecture/hexagonal-design/">Hexagonal design</a>.</dd>
 <dt><strong><code>id</code> / <code>doc</code> / <code>ns</code></strong></dt>
-<dd>The three URI types of the Flemish URI standard for data. <code>id</code> identifies a thing, <code>doc</code> is the web document about it, and <code>ns</code> is a vocabulary namespace. A request for an <code>id</code> URI is answered with <code>303 See Other</code> to the matching <code>doc</code> URI.</dd>
+<dd>The three URI types of the Flemish URI standard for data. <code>id</code> identifies a thing, <code>doc</code> is the web document about it, and <code>ns</code> is a vocabulary namespace. A request for an <code>id</code> URI is answered with <code>303 See Other</code> to the matching <code>doc</code> URI. They are SPieGeL's defaults; a domain can configure other patterns.</dd>
 <dt><strong>Predecessor</strong></dt>
 <dd>The NetKernel-based Linked Open Data platform that SPieGeL replaces.</dd>
 <dt><strong>Profile</strong></dt>
 <dd>A named specification that a representation conforms to, for example "summary" or "full", or "Data Cube" versus "SOSA observation".</dd>
 <dt><strong>R2RML</strong></dt>
 <dd><a href="https://www.w3.org/TR/r2rml/">RDB to RDF Mapping Language</a>. A W3C Recommendation (2012) for exposing relational data as RDF. Generalised by RML. Ontop uses R2RML to translate SPARQL queries into SQL per request.</dd>
+<dt><strong>Resource URI template</strong></dt>
+<dd>The template with which a document endpoint builds the URI of the resource it describes, from the variables of its own URI template.</dd>
 <dt><strong>RML</strong></dt>
 <dd><a href="https://rml.io/">RDF Mapping Language</a>. A declarative language for generating RDF from heterogeneous sources: relational databases, CSV, JSON, XML, Web APIs and streams. It generalises R2RML and is specified in modules (RML-Core, RML-IO, RML-CC, RML-FNML, RML-Star, RML-LV) by the W3C Knowledge Graph Construction Community Group.</dd>
 <dt><strong>Skolem IRI</strong></dt>
 <dd>An IRI that replaces a blank node, conventionally under <code>/.well-known/genid/</code>. See <a href="https://www.w3.org/TR/rdf11-concepts/#section-skolemization">RDF 1.1 Concepts §3.5</a>.</dd>
 <dt><strong>URI template</strong></dt>
-<dd>A pattern such as <code>/doc/{concept}/{id}</code> that SPieGeL matches against incoming requests. Each template is bound to the queries that describe resources matching it.</dd>
+<dd>A pattern such as <code>/doc/{concept}/{id}</code> that SPieGeL matches against incoming requests. It may hold variables and patterns. Each endpoint has one.</dd>
 </dl>
 
 

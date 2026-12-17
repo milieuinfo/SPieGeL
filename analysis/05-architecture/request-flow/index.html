@@ -1738,6 +1738,8 @@
       
         
       
+        
+      
     
     
     
@@ -2639,6 +2641,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -3084,7 +3114,7 @@
 </div>
 <h2 id="principles-behind-the-order">Principles behind the order<a class="headerlink" href="#principles-behind-the-order" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Cheap decisions first.</strong> Tenant, URI template, <code>303</code> and content negotiation need no data, so they come before any query.</li>
+<li><strong>Cheap decisions first.</strong> Tenant, endpoint, redirect and content negotiation need no data, so they come before any query.</li>
 <li><strong>Authorise before the cache.</strong> The caller's access level is known before the cache is consulted, and it is part of the cache key (NFR-SEC-03).</li>
 <li><strong>Data before format.</strong> The core returns a format-independent RDF description. Media type and HTML presentation are applied after the cache, so one cached description serves every format of the same profile.</li>
 <li><strong>Fail closed.</strong> A resource that does not exist and one the caller may not see give the same answer (NFR-SEC-07). A description with a failed query is never cached or served. One cut off at the ceiling says so (NFR-OPS-09).</li>
@@ -3101,10 +3131,10 @@
     Note over P: 0. TLS, HSTS, X-Forwarded-*&lt;br/&gt;flood protection per address
     P-&gt;&gt;W: GET /doc/{concept}/{id} (Accept, Accept-Profile)
     W-&gt;&gt;W: 1. receive: request id, timing, log
-    W-&gt;&gt;W: 2. match tenant and URI template → Resource
+    W-&gt;&gt;W: 2. find tenant, then endpoint → Resource
     W-&gt;&gt;W: 3. authenticate caller → UserContext (phase 2)
     W-&gt;&gt;W: 4. rate limit per client, tenant and kind (429)
-    alt id template
+    alt redirect endpoint
         W--&gt;&gt;P: 5. 303 See Other → doc URI
         P--&gt;&gt;C: 303
     end
@@ -3137,7 +3167,7 @@
 <tbody>
 <tr>
 <td>0</td>
-<td><strong>Edge.</strong> The reverse proxy terminates TLS, adds HSTS and passes the original host, scheme and client address in <code>X-Forwarded-*</code> headers. SPieGeL trusts those headers only from the proxy's configured addresses. The proxy also sets generic limits (sizes, connections, time-outs) and protects against floods with a generous limit per address. It does not filter on content, answer the <code>303</code> or set CORS headers: SPieGeL does (<a href="../../../adr/0022-edge-concerns/">ADR 0022</a>).</td>
+<td><strong>Edge.</strong> The reverse proxy terminates TLS, adds HSTS and passes the original host, scheme and client address in <code>X-Forwarded-*</code> headers. SPieGeL trusts those headers only from the proxy's configured addresses. The proxy also sets generic limits (sizes, connections, time-outs) and protects against floods with a generous limit per address. It may forward a tenant's requests to an internal path prefix. It does not filter on content or set CORS headers; SPieGeL sets those, and answers the <code>303</code> unless the deployment leaves it to the proxy (<a href="../../../adr/0022-edge-concerns/">ADR 0022</a>).</td>
 <td>reverse proxy</td>
 <td>NFR-OPS-08</td>
 </tr>
@@ -3149,9 +3179,9 @@
 </tr>
 <tr>
 <td>2</td>
-<td><strong>Match the tenant and the URI template</strong> in one step, among the tenants that <code>spiegel-bootstrap</code> gave the web adapter at start-up. Per tenant and URI template, the configuration says how a request that matches the template also matches the tenant: by host name or by a path variable. Only a request that matches both matches that template for that tenant. When several match, the most specific wins: more literal characters, then more variables. Variables are typed by a pattern, so an invalid value gives <code>404</code> (no match) without a query, not an error. No match gives <code>404</code>. A value that matches is not checked against a list: the data decides whether the resource exists (step 12), and a negative result is cached per data version (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>). The match leads to a specific configuration within the tenant, and the web adapter creates a <code>Resource</code> from it: <code>namespace</code>, <code>pad</code>, <code>localid</code>, <code>resourceType</code> and variable values. The match needs no data, so it comes first, and the steps after it always know the tenant.</td>
+<td><strong>Find the tenant, then the endpoint</strong>, among the tenants that <code>spiegel-bootstrap</code> gave the web adapter at start-up. The tenant is matched by its one rule: a host name, an internal path prefix to which the proxy forwards, or both. The prefix is dropped. The rest of the path is matched against the URI templates of that tenant's endpoints, which are registered as Spring MVC routes. When several match, the most specific wins: the fewest variables, then the longest template, with multi-segment variables last. Variables are typed by a pattern; a value that does not match its pattern does not match the template. No match gives <code>404</code>, without a query. A value that matches is not checked against a list: the data decides whether the resource exists (step 12), and a negative result is cached per data version. The endpoint's kind decides what follows: the steps below are for <code>document</code> and <code>redirect</code> endpoints. For a document endpoint, the web adapter fills in the template for the resource's URI and creates a <code>Resource</code>: the resource's <code>namespace</code>, <code>pad</code> and <code>localid</code>, the document's URI, whether the document's fragments are included, the variables and the endpoint's key. The match needs no data, so it comes first, and the steps after it always know the tenant and the endpoint (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>).</td>
 <td>web adapter</td>
-<td>FR-MT-01, FR-MT-02, FR-URI-01, FR-URI-03 to 05</td>
+<td>FR-EP-01 to 04, FR-MT-01, FR-MT-02, FR-URI-01, FR-URI-03 to 05, FR-URI-12, FR-URI-13</td>
 </tr>
 <tr>
 <td>3</td>
@@ -3167,9 +3197,9 @@
 </tr>
 <tr>
 <td>5</td>
-<td><strong><code>id</code> → <code>doc</code>.</strong> If the template is an <code>id</code> template, answer <code>303 See Other</code> with the matching <code>doc</code> URI in <code>Location</code>, for every media type. The data is not consulted, so the redirect reveals nothing about whether the resource exists or is visible.</td>
+<td><strong>Redirect.</strong> If the endpoint is a redirect, answer with its status, by default <code>303 See Other</code>, and its location, filled in with the variables and made absolute with the tenant's public base, for every media type. The data is not consulted, so the redirect reveals nothing about whether the resource exists or is visible. A deployment whose proxy answers the redirects has no such endpoint.</td>
 <td>web adapter</td>
-<td>FR-URI-02, NFR-SEC-07</td>
+<td>FR-URI-02, FR-URI-11, NFR-SEC-07</td>
 </tr>
 <tr>
 <td>6</td>
@@ -3179,7 +3209,7 @@
 </tr>
 <tr>
 <td>7</td>
-<td><strong>Negotiate the profile.</strong> <code>_profile</code> overrides <code>Accept-Profile</code>. If nothing is asked for, or the request cannot be met, the resource type's default profile <em>for this media type</em> applies, for example a lighter HTML profile. The response says which profile was used.</td>
+<td><strong>Negotiate the profile.</strong> <code>_profile</code> overrides <code>Accept-Profile</code>. If nothing is asked for, or the request cannot be met, the endpoint's default profile <em>for this media type</em> applies, for example a lighter HTML profile. The response says which profile was used.</td>
 <td>web adapter</td>
 <td>FR-CN-03</td>
 </tr>
@@ -3197,25 +3227,25 @@
 </tr>
 <tr>
 <td>9</td>
-<td><strong>Look up the cache</strong> under the <code>Resource</code> (<code>namespace</code>, <code>pad</code> and <code>localid</code>), the profile and the caller's access level (see open question 44). The media type is not part of the key, because the cache holds RDF: a read-only description that every format of the profile is serialised from (<a href="../../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>).</td>
+<td><strong>Look up the cache</strong> under the <code>Resource</code> (its <code>namespace</code>, <code>pad</code> and <code>localid</code>, and the endpoint that describes it), the profile and the caller's access level (see open question 44). The media type is not part of the key, because the cache holds RDF: a read-only description that every format of the profile is serialised from (<a href="../../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>).</td>
 <td>core → <code>CachePort</code></td>
 <td>NFR-SEC-03, NFR-OPS-03</td>
 </tr>
 <tr>
 <td>10</td>
-<td><strong>Select the queries</strong> on a cache miss: those configured for the <code>Resource</code>'s resource type whose conditions hold for the profile. The core does not know them.</td>
+<td><strong>Select the queries</strong> on a cache miss: those configured for the endpoint whose conditions hold for the profile. The core does not know them.</td>
 <td>SPARQL adapter, from its configuration</td>
 <td>FR-RA-01 to 03</td>
 </tr>
 <tr>
 <td>11</td>
-<td><strong>Run the queries</strong> on a miss, on the repository that the tenant and URI template refer to (<a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a>), with the credentials for the caller's access level. The resource IRI is bound as a term, not pasted into text. Queries run concurrently, within a bounded pool per data source and with a timeout.</td>
+<td><strong>Run the queries</strong> on a miss, on the data source that the endpoint names (<a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a>), with the credentials for the caller's access level. The resource IRI is bound as a term, not pasted into text. Queries run concurrently, within a bounded pool per data source and with a timeout.</td>
 <td>core → <code>ResourceRepository</code> (SPARQL adapter)</td>
 <td>FR-DS-01, FR-AC-03, NFR-SEC-02, NFR-SEC-04, NFR-OPS-02</td>
 </tr>
 <tr>
 <td>12</td>
-<td><strong>Merge and check.</strong> The SPARQL adapter merges the results into one RDF description, with blank nodes to the configured depth and <code>owl:unionOf</code> lists expanded for vocabularies. If a query failed or timed out, the request fails (step E2), and nothing is cached. A description that reaches the tenant's ceiling on triples is not a failure: it is served and cached, marked as incomplete in the RDF and in a header (NFR-OPS-09). The core then checks the description. If it is empty, SPieGeL looks for a recorded move or removal of this URI: a move gives <code>301</code> to the new URI, a removal gives <code>410</code> with its tombstone (FR-URI-08, FR-URI-10, FR-URI-11). Otherwise the result is <em>not found</em>: the resource does not exist, or the caller may not see it. Otherwise, add the links between the document and the thing it describes (<code>foaf:primaryTopic</code>, <code>foaf:page</code>).</td>
+<td><strong>Merge and check.</strong> The SPARQL adapter merges the results into one RDF description, with blank nodes to the configured depth and <code>owl:unionOf</code> lists expanded for vocabularies. If a query failed or timed out, the request fails (step E2), and nothing is cached. A description that reaches the tenant's ceiling on triples is not a failure: it is served and cached, marked as incomplete in the RDF and in a header (NFR-OPS-09). The core then checks the description. If it is empty, SPieGeL looks for a recorded move or removal of this URI: a move gives <code>301</code> to the new URI, a removal gives <code>410</code> with its tombstone (FR-URI-08, FR-URI-10, FR-URI-11). Otherwise the result is <em>not found</em>: the resource does not exist, or the caller may not see it. Otherwise, add the links between the document and the thing it describes (<code>foaf:primaryTopic</code>, <code>foaf:page</code>), unless both have the same URI. For an endpoint that also describes the document and its fragments, the description is empty only when it holds no triple about the resource, the document or any fragment.</td>
 <td>SPARQL adapter, then core</td>
 <td>FR-RA-01, FR-RA-04, FR-RA-05, FR-URI-06 to 08, FR-URI-10, FR-URI-11, NFR-OPS-09, NFR-SEC-07</td>
 </tr>
@@ -3252,7 +3282,7 @@
 <li><strong>Labels.</strong> Labels of the properties and of the linked resources, and their types, must be present, because every IRI on the page becomes a link labelled with its label (FR-HTML-10). Labels from the domain come from a query that the HTML profile declares for that purpose, not from whatever the main queries happen to return (see <a href="../../02-current-platform/html-rendering/#observations">Data-dependent HTML rendering</a>). That query is one of the profile's queries: the SPARQL adapter runs it in step 11, at the caller's access level, and caches its result with the description. Terms without a label in the domain's data get one from the index of vocabulary extracts that SPieGeL builds at start-up from the configuration (FR-HTML-11, <a href="../../../adr/0021-labels-of-external-vocabularies/">ADR 0021</a>), with no query. Rendering itself queries nothing.</li>
 <li><strong>Presentation rules.</strong> The tenant's rules, combined with the shared defaults, choose the presentation blocks and components: by type, by predicate, by the predicate's own type and by datatype. → FR-HTML-06. How the rules are expressed is <a href="../../06-open-questions/#front-end">open question 21</a>.</li>
 <li><strong>Geometries.</strong> WKT literals are written into the page as they are, with their CRS (the GeoSPARQL CRS IRI, or WGS84 when there is none). The geometry map component reads them from the page and reprojects them in the browser. The server does no conversion, and the map needs no follow-up request. → FR-HTML-07.</li>
-<li><strong>Template.</strong> A template per URI template or resource type, falling back to the generic subject page, writes Flux markup with the content inside the tags (in the light DOM or in slots), so that the page is readable without JavaScript. → FR-HTML-03, NFR-UI-01, NFR-UI-04, <a href="../../03-requirements/design-system/">Design system: Flux</a>. The template engine is <a href="../../06-open-questions/#front-end">open question 9</a>.</li>
+<li><strong>Template.</strong> A template per endpoint and profile, falling back to the generic subject page, writes Flux markup with the content inside the tags (in the light DOM or in slots), so that the page is readable without JavaScript. → FR-HTML-03, NFR-UI-01, NFR-UI-04, <a href="../../03-requirements/design-system/">Design system: Flux</a>. The template engine is <a href="../../06-open-questions/#front-end">open question 9</a>.</li>
 <li><strong>Interactive parts</strong> are placeholders that the browser fills later, with follow-up requests (see <a href="#follow-up-requests-from-the-browser">below</a>): incoming relations, trees, collection tables, and the map's interaction.</li>
 </ol>
 <h3 id="response-headers">Response headers<a class="headerlink" href="#response-headers" title="Permanent link">&para;</a></h3>
@@ -3334,7 +3364,7 @@
 </thead>
 <tbody>
 <tr>
-<td>E1. Unknown host, no matching template, or a resource that does not exist or may not be seen</td>
+<td>E1. Unknown tenant, no matching endpoint, or a resource that does not exist or may not be seen</td>
 <td><code>404</code></td>
 <td>One answer for all of these (NFR-SEC-07). HTML through <code>vl-http-error-message</code>. Problem type <code>not-found</code>.</td>
 </tr>
@@ -3371,8 +3401,9 @@
 </tbody>
 </table>
 <h2 id="sparql"><code>/sparql</code><a class="headerlink" href="#sparql" title="Permanent link">&para;</a></h2>
+<p>A <code>sparql</code> endpoint is by default at <code>/sparql</code>; a tenant can have several (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>).</p>
 <ol>
-<li>Steps 1 to 4 as above: receive, match the tenant, identify the caller, and check the rate limit, which is stricter for <code>/sparql</code> (NFR-OPS-08).</li>
+<li>Steps 1 to 4 as above: receive, find the tenant and the endpoint, identify the caller, and check the rate limit, which is stricter for <code>/sparql</code> (NFR-OPS-08).</li>
 <li><strong>Read the query</strong> from <code>query</code> (GET, or a <code>POST</code> form) or from a <code>POST</code> body of type <code>application/sparql-query</code>. A request without a query gets, by content negotiation, the SPARQL Service Description in an RDF format (FR-META-03), or for a browser the HTML editor opened on the tenant's default query (FR-SPARQL-03, FR-SPARQL-04).</li>
 <li><strong>Check it against the query policy.</strong> An adapter, not the core, parses the query with strict SPARQL 1.1 syntax, knowing the tenant's prefixes. Which adapter is decided when <code>/sparql</code> is built. An update fails as a parse error. Anything other than <code>SELECT</code>, <code>CONSTRUCT</code>, <code>ASK</code> or <code>DESCRIBE</code>, and any <code>SERVICE</code>, is rejected with <code>400</code>. Graphs are not checked: the store's account for the level decides what is visible. This is defence in depth: read-only access is guaranteed by the store's credentials (NFR-SEC-01). See <a href="../../../adr/0011-query-policy/">ADR 0011</a>. An example query that a visitor runs arrives here like any other query, and is checked in the same way; query templates (step 10 of dereferencing) are not checked. Besides any violations, the check gives the <strong>query form</strong>, which the next step needs.</li>
 <li>
@@ -3399,7 +3430,7 @@
 </tbody>
 </table>
 <p>No acceptable format for this form gives <code>406</code> (<code>not-acceptable</code>), and the store is not queried. A client that does not know the form in advance can accept both kinds, for example <code>application/sparql-results+json, text/turtle;q=0.9</code>.
-5. <strong>Run it</strong> on the data source the tenant names for <code>/sparql</code> (by default its triple store; an Ontop source for a tenant whose data is only relational), with the credentials for the caller's access level, within the same bounded pool, and with a timeout and a result limit (FR-AC-03, NFR-OPS-02). <strong>The store gets the query unchanged, but not the caller's <code>Accept</code>.</strong> The SPARQL adapter asks the store for a fixed format that it reads as a stream, such as N-Triples for graphs and SPARQL JSON for results. SPieGeL therefore offers the same formats on every store, can count against the result limit, and never passes on the store's own error bodies (<a href="../../../adr/0016-problem-details-for-errors/">ADR 0016</a>).
+5. <strong>Run it</strong> on the data source the endpoint names (by default the tenant's default data source; an Ontop source for a tenant whose data is only relational), with the credentials for the caller's access level, within the same bounded pool, and with a timeout and a result limit (FR-AC-03, NFR-OPS-02). <strong>The store gets the query unchanged, but not the caller's <code>Accept</code>.</strong> The SPARQL adapter asks the store for a fixed format that it reads as a stream, such as N-Triples for graphs and SPARQL JSON for results. SPieGeL therefore offers the same formats on every store, can count against the result limit, and never passes on the store's own error bodies (<a href="../../../adr/0016-problem-details-for-errors/">ADR 0016</a>).
 6. <strong>Serialise and respond.</strong> The core neither holds nor writes the results (<a href="../../../adr/0010-jena-graph-types-in-the-core/">ADR 0010</a>). <code>RunSparqlQuery</code> returns a handle from the SPARQL adapter that writes the results, as they arrive, in the negotiated media type to the response. CSV, TSV, SPARQL JSON, Turtle and N-Triples are streamed; JSON-LD and RDF/XML are written once the result is complete, within the result limit. JSON-LD from <code>CONSTRUCT</code> and <code>DESCRIBE</code> follows the JSON-LD <code>profile</code> parameter: without one, or with <code>compacted</code>, it is compacted with the tenant's context (<a href="../../../adr/0017-framed-json-ld-with-a-frozen-context/">ADR 0017</a>); <code>expanded</code> and <code>flattened</code> are written as asked, without context (<a href="../../../adr/0024-json-ld-from-sparql-construct/">ADR 0024</a>). A frame does not apply, because the result has no single subject. The response has <code>Vary: Accept</code> and CORS for public use (NFR-OPEN-01), and is not cached by default. A timeout gives <code>504</code> (<code>source-timeout</code>).</p>
 </li>
 </ol>
@@ -3409,7 +3440,7 @@
 <p>A list follows the same steps as dereferencing: tenant, identity, rate limit, cache under the data version with the access level in the key, and bounded queries with <code>LIMIT N+1</code>. Its queries are SPieGeL's default templates or the tenant's own queries, known to the SPARQL adapter. Nothing is queried through <code>/sparql</code> from the browser.</p>
 <h2 id="front-page-and-keyword-search">Front page and keyword search<a class="headerlink" href="#front-page-and-keyword-search" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Front page</strong> (FR-HTML-02, FR-HTML-09): <code>GET /</code> on a tenant's host name. Steps 1 and 2 select the tenant from the host, so every host name, such as <code>data.imjv.omgeving.vlaanderen.be</code> or <code>data.bodemenondergrond.vlaanderen.be</code>, gets its own front page. The page is built from <strong>discovery blocks</strong>: the tenant's block queries (by default DCAT catalogues with their datasets, SKOS concept schemes, and <code>rdfs:Class</code> and <code>owl:Class</code>) run like any other configured query, at the <em>public</em> access level, bounded, with a timeout, and cached (steps 9 to 13). The template renders the non-empty blocks after an optional configured introduction, example queries and search terms. If one block fails, the page shows the other blocks and says that one could not be loaded. Unlike a resource description, a front page is a list of independent blocks. An unknown host gets <code>404</code>, as in step 2.</li>
+<li><strong>Front page</strong> (FR-HTML-02, FR-HTML-09): a <code>page</code> endpoint, by default at <code>/</code>. Steps 1 and 2 find the tenant, so every tenant's public host name, such as <code>data.imjv.omgeving.vlaanderen.be</code> or <code>data.bodemenondergrond.vlaanderen.be</code>, gets its own front page. The page is built from <strong>discovery blocks</strong>: the tenant's block queries (by default DCAT catalogues with their datasets, SKOS concept schemes, and <code>rdfs:Class</code> and <code>owl:Class</code>) run like any other configured query, at the <em>public</em> access level, bounded, with a timeout, and cached (steps 9 to 13). The template renders the non-empty blocks after an optional configured introduction, example queries and search terms. If one block fails, the page shows the other blocks and says that one could not be loaded. Unlike a resource description, a front page is a list of independent blocks. An unknown host gets <code>404</code>, as in step 2.</li>
 <li><strong>Portal page</strong> (FR-HTML-08): the front page of the umbrella tenant (<code>algemeen</code>) also lists every published domain and links to its front page. The list is discovered from the tenant configuration (all tenants), from the actual publication (a query on the umbrella domain's open data catalogue), or from both, merged with configured entries for domains published elsewhere. Which source is used is <a href="../../06-open-questions/#front-end">open question 25</a>.</li>
 <li><strong>Keyword search</strong> (FR-SRCH-01): steps 1 to 4, then two queries through the search port (a count, then a page of results) with the same bounds and timeouts, rendered as a list. Whether it stays is <a href="../../06-open-questions/#product-and-scope">open question 4</a>.</li>
 </ul>

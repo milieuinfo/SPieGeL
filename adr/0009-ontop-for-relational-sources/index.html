@@ -1573,6 +1573,8 @@
       
         
       
+        
+      
     
     
     
@@ -2554,6 +2556,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2947,6 +2977,7 @@
 <li>RML mappings, processors and their schedule belong to the loading chain. Their choice depends on open question 15, not on SPieGeL.</li>
 <li>Existing R2RML mappings can be used by Ontop as they are. Moving a source from translation to materialisation needs an RML processor that reads R2RML, which RMLMapper and Morph-KGC do.</li>
 </ul>
+<p><em>Amended on 2026-12-17:</em> a tenant can have several SPARQL endpoints, each on a data source of its own (<a href="../0031-configure-endpoints-by-kind/">ADR 0031</a>). Decision 5 therefore holds per SPARQL endpoint: each names one data source, and SPieGeL does not federate a query over several.</p>
 
 
 

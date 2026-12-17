@@ -1571,6 +1571,8 @@
       
         
       
+        
+      
     
     
     
@@ -2472,6 +2474,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2814,10 +2844,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#fr-1-uri-templates-and-the-303" class="md-nav__link">
+  <a href="#fr-1-endpoints-and-the-303" class="md-nav__link">
     <span class="md-ellipsis">
       
-        FR-1: URI templates and the 303
+        FR-1: Endpoints and the 303
       
     </span>
   </a>
@@ -3208,10 +3238,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#fr-1-uri-templates-and-the-303" class="md-nav__link">
+  <a href="#fr-1-endpoints-and-the-303" class="md-nav__link">
     <span class="md-ellipsis">
       
-        FR-1: URI templates and the 303
+        FR-1: Endpoints and the 303
       
     </span>
   </a>
@@ -3367,18 +3397,19 @@
 <h1 id="feature-001-dereference-a-resource-as-rdf">Feature 001: Dereference a resource as RDF<a class="headerlink" href="#feature-001-dereference-a-resource-as-rdf" title="Permanent link">&para;</a></h1>
 <p><strong>Status:</strong> Approved
 <strong>Created:</strong> 2026-10-26
-<strong>Branch:</strong> <code>001-dereference-resource-as-rdf</code></p>
+<strong>Branch:</strong> <code>001-dereference-resource-as-rdf</code>
+<strong>Amended:</strong> 2026-12-17, RDF/JSON added as a fifth RDF format (Story 3, FR-3); endpoints replace resource types and pairs of templates (<a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>; Stories 1, 2 and 5, FR-1)</p>
 <hr />
 <h2 id="problem-statement">Problem Statement<a class="headerlink" href="#problem-statement" title="Permanent link">&para;</a></h2>
 <p>SPieGeL does not yet answer a single URI. A consumer, harvester or crawler that looks up a URI of a domain must get the description of that thing in a common RDF format, assembled from the domain's configuration, without code per domain. This feature is the walking skeleton of phase 1: the first path from a URI, through configuration and a data source, to a response. Later features add caching, limits, framed JSON-LD, paged lists and HTML on top of it.</p>
 <p>The decisions behind this feature are recorded in the ADRs; this spec states what the service must do, and refers to them for how.</p>
 <h2 id="goals">Goals<a class="headerlink" href="#goals" title="Permanent link">&para;</a></h2>
 <ul>
-<li>A request for an <code>id</code> URI is redirected with <code>303</code> to its <code>doc</code> URI, without consulting any data.</li>
-<li>A request for a <code>doc</code> URI returns the description of the thing, bounded to its subject, in Turtle, N-Triples, RDF/XML or JSON-LD.</li>
+<li>A request for an <code>id</code> URI is redirected with <code>303</code> to its <code>doc</code> URI, without consulting any data, where the domain configures that redirect.</li>
+<li>A request for a <code>doc</code> URI returns the description of the thing, bounded to its subject, in Turtle, N-Triples, RDF/XML, JSON-LD or RDF/JSON.</li>
 <li>A client chooses the format by <code>Accept</code>, by a format suffix or by the <code>_format</code> parameter, and every response says which other formats exist.</li>
 <li>Every error is answered as <code>application/problem+json</code> with a stable type, and never discloses a data source's message, a query text, or whether a hidden resource exists.</li>
-<li>A domain is described by configuration only: a new kind of resource needs a URI template and, optionally, query files, but no code.</li>
+<li>A domain is described by configuration only: a new kind of resource needs an endpoint and, optionally, queries, but no code.</li>
 </ul>
 <h2 id="non-goals">Non-Goals<a class="headerlink" href="#non-goals" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3388,6 +3419,7 @@
 <li><strong>Paged lists of large properties</strong> (FR-RA-07, <a href="../../../adr/0015-paged-lists-as-resources/">ADR 0015</a>): feature 004.</li>
 <li><strong>HTML pages and HTML error pages</strong> (FR-HTML-*, FR-CN-10 for browsers): feature 005, which also makes HTML the default format.</li>
 <li><strong>Profiles</strong> (FR-CN-03), <strong>several domains</strong> (FR-MT-01), <strong>authentication and access levels</strong> (FR-AC-*): phase 2.</li>
+<li><strong>Documents that describe all their hash URIs</strong> (the second form of FR-URI-12), and the endpoint kinds <code>sparql</code>, <code>page</code>, <code>static</code> and <code>collection</code>: later features. A fixed fragment in a resource URI template does work in this feature.</li>
 <li><strong><code>ns</code> pages, Skolem IRIs, ELI paths, moved and removed URIs</strong> (FR-URI-03 to 05, FR-URI-08 to 11): phase 2.</li>
 </ul>
 <h2 id="users-and-context">Users and Context<a class="headerlink" href="#users-and-context" title="Permanent link">&para;</a></h2>
@@ -3403,12 +3435,14 @@
 <strong>So that</strong> I can tell the thing apart from its description and still get its data</p>
 <p><strong>Acceptance criteria:</strong></p>
 <ul>
-<li>[ ] <strong>AC-1.1</strong> Given a URI template pair <code>/id/{concept}/{id}</code> and <code>/doc/{concept}/{id}</code> When a client requests <code>GET /id/organisatie/42</code> with any <code>Accept</code> header Then the response is <code>303 See Other</code> with <code>Location</code> set to the absolute <code>doc</code> URI <code>https://data.example.org/doc/organisatie/42</code>, formed from the domain's configured base</li>
+<li>[ ] <strong>AC-1.1</strong> Given a redirect endpoint with the path <code>/id/{concept}/{id}</code> and the location <code>/doc/{concept}/{id}</code> When a client requests <code>GET /id/organisatie/42</code> with any <code>Accept</code> header Then the response is <code>303 See Other</code> with <code>Location</code> set to the absolute <code>doc</code> URI <code>https://data.example.org/doc/organisatie/42</code>, formed from the domain's configured base</li>
 <li>[ ] <strong>AC-1.2</strong> Given the data source holds nothing about <code>/id/organisatie/999</code> When a client requests <code>GET /id/organisatie/999</code> Then the response is still <code>303</code> to <code>/doc/organisatie/999</code>, and no query is sent to the data source</li>
 <li>[ ] <strong>AC-1.3</strong> Given a request <code>GET /id/organisatie/42?_format=ttl</code> When the redirect is answered Then <code>Location</code> is <code>/doc/organisatie/42?_format=ttl</code></li>
-<li>[ ] <strong>AC-1.4</strong> Given the template variable <code>{id}</code> has the pattern <code>^[0-9]+$</code> When a client requests <code>GET /id/organisatie/abc</code> Then the response is <code>404</code> with problem type <code>not-found</code>, and no query is sent</li>
+<li>[ ] <strong>AC-1.4</strong> Given the redirect endpoint's path is <code>/id/{concept}/{id:[0-9]+}</code> and no other endpoint matches When a client requests <code>GET /id/organisatie/abc</code> Then the response is <code>404</code> with problem type <code>not-found</code>, and no query is sent</li>
 <li>[ ] <strong>AC-1.5</strong> Given the domain's configured base is <code>https://data.example.org</code> and the request reaches SPieGeL as <code>http://internal-node:8080/id/organisatie/42</code> through the reverse proxy When the redirect is answered Then <code>Location</code> is <code>https://data.example.org/doc/organisatie/42</code>, and a later request for that <code>doc</code> URI queries the subject <code>&lt;https://data.example.org/id/organisatie/42&gt;</code></li>
 <li>[ ] <strong>AC-1.6</strong> Given a path with a trailing slash, such as <code>/id/organisatie/42/</code> When it is requested Then the response is <code>404</code> with problem type <code>not-found</code></li>
+<li>[ ] <strong>AC-1.7</strong> Given a domain without a redirect endpoint, because its reverse proxy answers the redirects When <code>GET /id/organisatie/42</code> reaches SPieGeL Then the response is <code>404</code> with problem type <code>not-found</code>, and <code>GET /doc/organisatie/42</code> is answered as usual</li>
+<li>[ ] <strong>AC-1.8</strong> Given a domain matched by the path prefix <code>/example</code>, with the base <code>https://data.example.org</code> When the proxy forwards <code>https://data.example.org/id/organisatie/42</code> as <code>/example/id/organisatie/42</code> Then <code>Location</code> is <code>https://data.example.org/doc/organisatie/42</code>, without the prefix; the same holds for <code>Link</code> and <code>Content-Location</code> of a description</li>
 </ul>
 <h3 id="story-2-get-the-description-of-a-thing-in-rdf">Story 2: Get the description of a thing in RDF<a class="headerlink" href="#story-2-get-the-description-of-a-thing-in-rdf" title="Permanent link">&para;</a></h3>
 <p><strong>As a</strong> consumer of Linked Data
@@ -3423,7 +3457,9 @@
 <li>[ ] <strong>AC-2.5</strong> Given a description of <code>&lt;…/id/organisatie/42&gt;</code> at <code>&lt;…/doc/organisatie/42&gt;</code> When it is returned in any RDF format Then it contains <code>&lt;…/doc/organisatie/42&gt; foaf:primaryTopic &lt;…/id/organisatie/42&gt;</code> and <code>&lt;…/id/organisatie/42&gt; foaf:page &lt;…/doc/organisatie/42&gt;</code></li>
 <li>[ ] <strong>AC-2.6</strong> Given the data source holds no triples with <code>&lt;…/id/organisatie/999&gt;</code> as subject When a client requests <code>GET /doc/organisatie/999</code> Then the response is <code>404</code> with problem type <code>not-found</code></li>
 <li>[ ] <strong>AC-2.7</strong> <em>Deferred by <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/">ADR 0029</a>.</em> Given a resource type is configured with two queries on two different data sources When its description is returned Then it contains the triples of both results, merged into one graph</li>
-<li>[ ] <strong>AC-2.8</strong> Given a request for a host name that is not configured When any path is requested Then the response is <code>404</code> with problem type <code>not-found</code></li>
+<li>[ ] <strong>AC-2.8</strong> Given a request that matches no domain, by host name or by path prefix When any path is requested Then the response is <code>404</code> with problem type <code>not-found</code></li>
+<li>[ ] <strong>AC-2.9</strong> Given a document endpoint with the path <code>/doc/emissie/{id}</code> and the resource URI template <code>https://other.example/emissie/{id}#id</code> When <code>/doc/emissie/5</code> is requested Then the description is that of <code>&lt;https://other.example/emissie/5#id&gt;</code>, and <code>foaf:primaryTopic</code> points to it</li>
+<li>[ ] <strong>AC-2.10</strong> Given a path with a percent-encoded character, such as <code>/doc/organisatie/a%20b</code> When it is requested Then the subject queried is <code>&lt;…/id/organisatie/a%20b&gt;</code>, encoded as it was sent</li>
 </ul>
 <h3 id="story-3-choose-the-format">Story 3: Choose the format<a class="headerlink" href="#story-3-choose-the-format" title="Permanent link">&para;</a></h3>
 <p><strong>As a</strong> consumer of Linked Data
@@ -3431,17 +3467,17 @@
 <strong>So that</strong> both HTTP clients and people with only a link can get the format they need</p>
 <p><strong>Acceptance criteria:</strong></p>
 <ul>
-<li>[ ] <strong>AC-3.1</strong> Given a description exists When a client requests it with <code>Accept</code> set to <code>text/turtle</code>, <code>application/n-triples</code>, <code>application/rdf+xml</code> or <code>application/ld+json</code> Then the response has status <code>200</code>, that <code>Content-Type</code>, and a body that parses as that format into the same graph</li>
-<li>[ ] <strong>AC-3.2</strong> Given a description exists When a client requests <code>/doc/organisatie/42.ttl</code>, <code>.nt</code>, <code>.rdf</code> or <code>.jsonld</code> Then the response is in Turtle, N-Triples, RDF/XML or JSON-LD respectively, whatever <code>Accept</code> says</li>
+<li>[ ] <strong>AC-3.1</strong> Given a description exists When a client requests it with <code>Accept</code> set to <code>text/turtle</code>, <code>application/n-triples</code>, <code>application/rdf+xml</code>, <code>application/ld+json</code> or <code>application/rdf+json</code> Then the response has status <code>200</code>, that <code>Content-Type</code>, and a body that parses as that format into the same graph</li>
+<li>[ ] <strong>AC-3.2</strong> Given a description exists When a client requests <code>/doc/organisatie/42.ttl</code>, <code>.nt</code>, <code>.rdf</code>, <code>.jsonld</code> or <code>.rj</code> Then the response is in Turtle, N-Triples, RDF/XML, JSON-LD or RDF/JSON respectively, whatever <code>Accept</code> says</li>
 <li>[ ] <strong>AC-3.3</strong> Given a description exists When a client requests <code>/doc/organisatie/42?_format=nt</code> with <code>Accept: text/turtle</code> Then the response is in N-Triples</li>
 <li>[ ] <strong>AC-3.4</strong> Given a request with no <code>Accept</code> header, or with <code>Accept: */*</code> When the description is returned Then it is in Turtle</li>
 <li>[ ] <strong>AC-3.5</strong> Given <code>Accept: application/ld+json;q=0.5, text/turtle;q=0.9</code> When the description is returned Then it is in Turtle</li>
-<li>[ ] <strong>AC-3.6</strong> Given <code>Accept: application/rdf+xml, application/ld+json</code> with equal quality When the description is returned Then it is in JSON-LD, following SPieGeL's order of preference: Turtle, JSON-LD, N-Triples, RDF/XML</li>
+<li>[ ] <strong>AC-3.6</strong> Given <code>Accept: application/rdf+xml, application/ld+json</code> with equal quality When the description is returned Then it is in JSON-LD, following SPieGeL's order of preference: Turtle, JSON-LD, N-Triples, RDF/XML, RDF/JSON</li>
 <li>[ ] <strong>AC-3.7</strong> Given a request negotiated by <code>Accept</code> When the response is <code>200</code> Then it has <code>Vary: Accept</code> and <code>Content-Location</code> set to the format-specific URL, such as <code>/doc/organisatie/42.ttl</code></li>
 <li>[ ] <strong>AC-3.8</strong> Given a request for a format-specific URL (suffix or <code>_format</code>) When the response is <code>200</code> Then it has no <code>Vary: Accept</code> and no <code>Content-Location</code></li>
-<li>[ ] <strong>AC-3.9</strong> Given any <code>200</code> response for a description When its headers are read Then it has a <code>Link</code> header with <code>rel="alternate"</code> and the matching <code>type</code> for each of the four formats, pointing to their suffix URLs</li>
+<li>[ ] <strong>AC-3.9</strong> Given any <code>200</code> response for a description When its headers are read Then it has a <code>Link</code> header with <code>rel="alternate"</code> and the matching <code>type</code> for each of the five formats, pointing to their suffix URLs</li>
 <li>[ ] <strong>AC-3.10</strong> Given any URL of this feature When a client sends <code>HEAD</code> instead of <code>GET</code> Then the status and headers are the same as for <code>GET</code>, and the body is empty</li>
-<li>[ ] <strong>AC-3.11</strong> Given <code>Accept: text/html</code> only, or <code>Accept: application/json</code> only When a description is requested Then the response is <code>406</code> with problem type <code>not-acceptable</code></li>
+<li>[ ] <strong>AC-3.11</strong> Given <code>Accept: text/html</code> only, or <code>Accept: application/json</code> only When a description is requested Then the response is <code>406</code> with problem type <code>not-acceptable</code>; RDF/JSON is not offered as <code>application/json</code></li>
 <li>[ ] <strong>AC-3.12</strong> Given <code>_format=xyz</code> When a description is requested Then the response is <code>406</code> with problem type <code>not-acceptable</code></li>
 <li>[ ] <strong>AC-3.13</strong> Given a suffix and a <code>_format</code> that disagree, such as <code>/doc/organisatie/42.ttl?_format=nt</code> When the request is answered Then the response is <code>400</code> with problem type <code>invalid-request</code></li>
 <li>[ ] <strong>AC-3.14</strong> Given a description with a predicate that cannot be written as RDF/XML, such as <code>&lt;https://example.org/ns/eigenschap/123&gt;</code> When a client requests it with the suffix <code>.rdf</code>, with <code>_format=rdf</code>, or with <code>Accept: application/rdf+xml</code> only Then the response is <code>406</code> with problem type <code>not-acceptable</code> and a <code>detail</code> saying that the description cannot be expressed in RDF/XML, and no part of an RDF/XML body is sent</li>
@@ -3457,7 +3493,7 @@
 <li>[ ] <strong>AC-4.1</strong> Given any error of this feature When it is answered Then the body is <code>application/problem+json</code> with <code>type</code> under <code>https://w3id.org/spiegel/problem/</code>, <code>title</code>, <code>status</code>, and <code>instance</code> as a <code>urn:uuid:</code> request identifier, whatever format the client asked for</li>
 <li>[ ] <strong>AC-4.2</strong> Given the data source answers with an error message When a description is requested Then the response is <code>502</code> with problem type <code>source-error</code>, and the body contains neither the data source's message nor any query text</li>
 <li>[ ] <strong>AC-4.3</strong> Given the data source does not answer within the configured time-out When a description is requested Then the response is <code>504</code> with problem type <code>source-timeout</code></li>
-<li>[ ] <strong>AC-4.4</strong> Given a resource type with two queries, of which one fails When a description is requested Then the response is <code>502</code>, and no partial description is returned</li>
+<li>[ ] <strong>AC-4.4</strong> Given a document endpoint with two queries, of which one fails When a description is requested Then the response is <code>502</code>, and no partial description is returned</li>
 <li>[ ] <strong>AC-4.5</strong> Given any <code>502</code> or <code>504</code> response When its headers are read Then it has <code>Cache-Control: no-store</code></li>
 <li>[ ] <strong>AC-4.6</strong> Given a request with method <code>POST</code>, <code>PUT</code>, <code>PATCH</code> or <code>DELETE</code> When it is answered Then the response is <code>405</code> with <code>Allow: GET, HEAD</code> and problem type <code>method-not-allowed</code></li>
 <li>[ ] <strong>AC-4.7</strong> Given an error response When its request identifier is looked up in the service's log Then exactly one log entry has that identifier, with the status and the duration</li>
@@ -3469,28 +3505,33 @@
 <strong>So that</strong> no release of SPieGeL is needed for a domain's data</p>
 <p><strong>Acceptance criteria:</strong></p>
 <ul>
-<li>[ ] <strong>AC-5.1</strong> Given a domain configured with only the generic template pair <code>/id/{concept}/{id}</code> and <code>/doc/{concept}/{id}</code> and no query files When any concept in the data is requested Then its description is returned with SPieGeL's default description query</li>
-<li>[ ] <strong>AC-5.2</strong> Given a more specific template <code>/doc/emissie/{id}</code> with its own query file When <code>/doc/emissie/5</code> is requested Then its own query is used, and <code>/doc/organisatie/42</code> still uses the default query</li>
+<li>[ ] <strong>AC-5.1</strong> Given a domain configured without endpoints, and so with the defaults <code>/id/{concept}/{id}</code> and <code>/doc/{concept}/{id}</code>, and without queries When any concept in the data is requested Then its description is returned with SPieGeL's default description query</li>
+<li>[ ] <strong>AC-5.2</strong> Given a document endpoint with the more specific path <code>/doc/emissie/{id}</code> and its own query, next to the generic one When <code>/doc/emissie/5</code> is requested Then its own query is used, and <code>/doc/organisatie/42</code> still uses the default query</li>
 <li>[ ] <strong>AC-5.3</strong> <em>Withdrawn by <a href="../../../adr/0011-query-policy/">ADR 0011</a>, amended on 2026-12-17: query templates are trusted configuration and are not checked.</em> Given a description query file that contains an update operation, a <code>SERVICE</code> clause, a syntax error, or a query form other than <code>CONSTRUCT</code> or <code>DESCRIBE</code> When the service starts Then it refuses the configuration, names the file and the reason, and does not serve requests</li>
 <li>[ ] <strong>AC-5.4</strong> Given a configuration that does not conform to SPieGeL's configuration shapes When the service starts Then it refuses the configuration and names each violation</li>
 <li>[ ] <strong>AC-5.5</strong> Given a configuration without a blank-node depth and without a time-out When the service starts Then the depth is 3 and the time-out per data source is 10 seconds</li>
+<li>[ ] <strong>AC-5.6</strong> Given two endpoints of one domain that match the same path with equal precedence, such as <code>/x/{a}/c</code> and <code>/x/b/{z}</code> When the service starts Then it refuses the configuration and names both endpoints</li>
+<li>[ ] <strong>AC-5.7</strong> Given an endpoint that names a data source that is not configured When the service starts Then it refuses the configuration and names the endpoint</li>
 </ul>
 <h2 id="functional-requirements">Functional Requirements<a class="headerlink" href="#functional-requirements" title="Permanent link">&para;</a></h2>
-<h3 id="fr-1-uri-templates-and-the-303">FR-1: URI templates and the <code>303</code><a class="headerlink" href="#fr-1-uri-templates-and-the-303" title="Permanent link">&para;</a></h3>
-<p>URI templates come from the domain's configuration (FR-URI-01, <a href="../../../adr/0012-tenant-configuration-as-rdf/">ADR 0012</a>). Template variables are typed by a pattern. When several templates match, the most specific wins: more literal characters, then more variables.</p>
+<h3 id="fr-1-endpoints-and-the-303">FR-1: Endpoints and the <code>303</code><a class="headerlink" href="#fr-1-endpoints-and-the-303" title="Permanent link">&para;</a></h3>
+<p>Endpoints come from the domain's configuration (FR-EP-01, FR-URI-01, <a href="../../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>). This feature has two kinds: <code>redirect</code> and <code>document</code>. The domain is found first, by host name or by path prefix, then the endpoint. Template variables are typed by a pattern. When several templates match, the most specific wins: the fewest variables, then the longest template; a template that ends in a multi-segment variable comes last.</p>
 <p><strong>Must:</strong>
-- answer an <code>id</code> URI with <code>303 See Other</code> to the matching <code>doc</code> URI, for every media type, carrying over the query string (FR-URI-02);
-- answer a value that does not match its variable's pattern with <code>404</code>, without a query;
-- answer a host name that is not configured, and a path that matches no template, with <code>404</code>;
+- answer a request for a redirect endpoint with <code>303 See Other</code> to its location, for every media type, carrying over the query string (FR-URI-02);
+- build the URI of the resource that a document endpoint describes from the endpoint's resource URI template and the variables of the path (FR-URI-13);
+- treat a value that does not match its variable's pattern as no match for that template;
+- answer a request that matches no domain or no endpoint with <code>404</code>, without a query;
+- drop the domain's path prefix, if it has one, before matching, and never show it in a response (FR-EP-04);
+- refuse a configuration in which two endpoints of a domain match the same path with equal precedence (FR-EP-03);
 - form every IRI and URL it uses or sends (the subject IRI, <code>Location</code>, <code>Link</code> and <code>Content-Location</code>) as absolute URIs from the domain's configured base, never from the scheme, host or port of the request;
-- match patterns against the percent-decoded value of each path segment, and treat a trailing slash as a different path.</p>
+- match patterns against the percent-decoded value of each path segment, build URIs from the value as sent, and treat a trailing slash as a different path.</p>
 <p><strong>Must not:</strong>
 - consult the data to answer an <code>id</code> URI (<a href="../../../analysis/05-architecture/request-flow/#steps">request flow, step 5</a>);
 - check a matching value against a list of known resources: the data decides whether it exists.</p>
 <h3 id="fr-2-the-description-of-a-resource">FR-2: The description of a resource<a class="headerlink" href="#fr-2-the-description-of-a-resource" title="Permanent link">&para;</a></h3>
 <p><strong>Must:</strong>
 - describe a resource with <code>CONSTRUCT</code> or <code>DESCRIBE</code> queries. These are query templates in the configuration, and are not checked when it is loaded (<a href="../../../adr/0011-query-policy/">ADR 0011</a>);
-- run the queries configured for the resource type, or SPieGeL's default description query when none are configured, with the resource IRI bound as a term (FR-RA-01, FR-RA-02);
+- run the queries configured for the endpoint, or SPieGeL's default description query when none are configured, with the resource IRI bound as a term (FR-RA-01, FR-RA-02);
 - merge the results of all queries into one graph;
 - include the subject's own triples and blank nodes nested to the configured depth (3 by default): level 1 is a blank node that is the value of the subject's property, and the triple pointing to the first level beyond the depth is kept, but that level's own triples are not (FR-RA-04);
 - include the label (<code>rdfs:label</code>, <code>skos:prefLabel</code>, <code>dct:title</code>) and type of every IRI that is an object in the description, including inside nested blank nodes (FR-RA-06, <a href="../../../adr/0006-resources-and-event-streams/">ADR 0006</a>);
@@ -3501,9 +3542,9 @@
 - return a partial description when one of its queries failed or timed out.</p>
 <h3 id="fr-3-content-negotiation-over-rdf-formats">FR-3: Content negotiation over RDF formats<a class="headerlink" href="#fr-3-content-negotiation-over-rdf-formats" title="Permanent link">&para;</a></h3>
 <p><strong>Must:</strong>
-- offer Turtle (<code>text/turtle</code>, <code>.ttl</code>), N-Triples (<code>application/n-triples</code>, <code>.nt</code>), RDF/XML (<code>application/rdf+xml</code>, <code>.rdf</code>) and JSON-LD (<code>application/ld+json</code>, <code>.jsonld</code>) for every description (FR-CN-01);
+- offer Turtle (<code>text/turtle</code>, <code>.ttl</code>), N-Triples (<code>application/n-triples</code>, <code>.nt</code>), RDF/XML (<code>application/rdf+xml</code>, <code>.rdf</code>), JSON-LD (<code>application/ld+json</code>, <code>.jsonld</code>) and RDF/JSON (<code>application/rdf+json</code>, <code>.rj</code>) for every description (FR-CN-01);
 - recognise a format suffix before matching the URI template, so that a template value cannot end in a format suffix;
-- choose the format, in this order: a format suffix, then <code>_format</code>, then <code>Accept</code> weighed against SPieGeL's preference (Turtle, JSON-LD, N-Triples, RDF/XML) (FR-CN-02, FR-CN-08);
+- choose the format, in this order: a format suffix, then <code>_format</code>, then <code>Accept</code> weighed against SPieGeL's preference (Turtle, JSON-LD, N-Triples, RDF/XML, RDF/JSON) (FR-CN-02, FR-CN-08);
 - serve Turtle when there is no <code>Accept</code> header or only <code>*/*</code>, until HTML exists (feature 005);
 - send <code>Vary: Accept</code> and <code>Content-Location</code> on a response negotiated by <code>Accept</code>, and neither on a format-specific URL (FR-CN-06, FR-CN-07);
 - send a <code>Link</code> header with <code>rel="alternate"</code> and <code>type</code> for each format (FR-CN-04);
@@ -3552,16 +3593,20 @@
 </thead>
 <tbody>
 <tr>
-<td>Unknown host name</td>
+<td>No domain matches the host name or path prefix</td>
 <td><code>404</code>, <code>not-found</code></td>
 </tr>
 <tr>
-<td>No template matches the path</td>
+<td>No endpoint matches the path</td>
 <td><code>404</code>, <code>not-found</code></td>
 </tr>
 <tr>
-<td>Template variable does not match its pattern</td>
+<td>Template variable does not match its pattern, and no other endpoint matches</td>
 <td><code>404</code>, <code>not-found</code>, no query</td>
+</tr>
+<tr>
+<td><code>id</code> URI in a domain without a redirect endpoint</td>
+<td><code>404</code>, <code>not-found</code></td>
 </tr>
 <tr>
 <td>Empty description</td>

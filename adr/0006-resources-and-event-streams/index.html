@@ -1573,6 +1573,8 @@
       
         
       
+        
+      
     
     
     
@@ -2554,6 +2556,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2937,6 +2967,7 @@
 <li>Discovery between both forms needs a convention: from a domain to its streams, and from a resource to the stream that publishes it (FR-ES-01, open question 30).</li>
 <li>Integration across stores and domains on the consumer's side, for example with a federating query engine such as Comunica, is left for later (open question 31).</li>
 </ul>
+<p><em>Amended on 2026-12-17:</em> a document endpoint can be configured to describe its resource together with the document itself and every resource whose URI is a hash URI on that document, such as an ontology and its terms. Such a description has several subjects, an exception to decision 2, because a client never sends the fragment to the server. The ceiling on its size still applies (<a href="../0031-configure-endpoints-by-kind/">ADR 0031</a>, decision 4).</p>
 
 
 

@@ -1664,6 +1664,8 @@
       
         
       
+        
+      
     
     
     
@@ -2565,6 +2567,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../adr/template/" class="md-nav__link">
         
   
@@ -2996,6 +3026,7 @@
 <ol>
 <li><strong>Where does the list of valid concepts per domain come from?</strong> In the predecessor it is deployment configuration. Options: SPieGeL's tenant configuration, the data itself (<code>co:Collection</code> resources), or the vocabulary projects. <em>Answered by <a href="../../adr/0012-tenant-configuration-as-rdf/">ADR 0012</a>:</em> from the data. Template variables are typed by a pattern; a value that matches is looked up, and a negative result is cached per data version. A tenant that wants a closed list writes it as a pattern. This decision is restated in <a href="../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>.</li>
 <li><strong>Which domains publish legislative resources</strong> that need ELI paths (FR-URI-05)?</li>
+<li><strong>Which other ways to find a resource's URI are needed?</strong> A document endpoint builds it from a template (<a href="../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>). Two other resolvers were considered and left for later: a <code>?uri=</code> parameter, for URIs that fit no pattern, which needs a rule for the URIs it accepts; and a lookup in the data, for URLs with a code that is not part of the URI, which costs a query and can find several resources.</li>
 </ol>
 <h2 id="architecture-and-operations">Architecture and operations<a class="headerlink" href="#architecture-and-operations" title="Permanent link">&para;</a></h2>
 <ol>
@@ -3082,7 +3113,9 @@
 - <strong>Negotiate at the edge and rewrite internally to the suffix URL</strong>, as the Flux team suggests: the cache then holds one copy per format. Negotiation (quality values, SPieGeL's order of preference, <code>406</code>) then exists twice, and the edge cannot take over the fallback from RDF/XML to the next format (AC-3.15), which depends on the data.
 - <strong>Cache only the suffix URLs at the edge</strong>, and pass negotiated requests through to SPieGeL, or cache them briefly.</p>
 <p>This belongs with caching (feature 002) and the edge concerns of <a href="../../adr/0022-edge-concerns/">ADR 0022</a>. It does not change feature 001.
-44. <strong>Where is the caller's access level derived?</strong> The web adapter passes a <code>UserContext</code> (username and roles) to the core and determines no access level (<a href="../05-architecture/hexagonal-design/#domain-model">Hexagonal design</a>). Either the core derives the <code>AccessLevel</code> from the roles, as the highest level they grant, and passes it to the outbound ports; or the level means nothing to the core, and only the outbound adapter that needs it, such as the SPARQL adapter choosing the credentials for a level, maps the roles itself. The choice also decides how the cache key holds the caller's level (NFR-SEC-03, <a href="../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>): with a level in the core, the key holds the level; without one, the core must still key by something that separates what callers may see, such as the roles, or ask the adapter for the level.</p>
+44. <strong>Where is the caller's access level derived?</strong> The web adapter passes a <code>UserContext</code> (username and roles) to the core and determines no access level (<a href="../05-architecture/hexagonal-design/#domain-model">Hexagonal design</a>). Either the core derives the <code>AccessLevel</code> from the roles, as the highest level they grant, and passes it to the outbound ports; or the level means nothing to the core, and only the outbound adapter that needs it, such as the SPARQL adapter choosing the credentials for a level, maps the roles itself. The choice also decides how the cache key holds the caller's level (NFR-SEC-03, <a href="../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>): with a level in the core, the key holds the level; without one, the core must still key by something that separates what callers may see, such as the roles, or ask the adapter for the level.
+45. <strong>What does a collection endpoint offer?</strong> <a href="../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a> reserves the kind <code>collection</code> for a list of resources that does not belong to one subject, such as all emissions at <code>/doc/emissie</code>. Still open: whether a configured query selects its members, whether a client can filter and sort, and whether it reuses the pages and Hydra links of <a href="../../adr/0015-paged-lists-as-resources/">ADR 0015</a>. To be settled in a specification of its own.
+47. <strong>How do the queries of a document with its hash URIs find the fragments?</strong> <a href="../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>, decision 4, says what the description holds, not how it is queried. Still open: whether the default query selects the fragments by the start of their URI, which can make a store read every subject, or by <code>rdfs:isDefinedBy</code>, which the data must then have, or by both, as the <a href="../02-current-platform/request-flows/#nsmodel-vocabulary-page">predecessor</a> does; which values a tenant's own query gets besides <code>?resource</code>, such as the document's URI; and what is kept first when the description reaches its ceiling (NFR-OPS-09). To be settled in the specification of the feature that builds it (FR-URI-12, phase 2).</p>
 </li>
 </ol>
 

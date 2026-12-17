@@ -1585,6 +1585,8 @@
       
         
       
+        
+      
     
     
     
@@ -2486,6 +2488,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -2812,7 +2842,7 @@
 <tbody>
 <tr>
 <td>Flemish URI standard for data (Informatie Vlaanderen, v1.0, 2017)</td>
-<td><code>id</code> / <code>doc</code> / <code>ns</code> URI shape, <code>303</code> redirect</td>
+<td><code>id</code> / <code>doc</code> / <code>ns</code> URI shape, as the default, and the <code>303</code> redirect</td>
 <td>FR-URI-01 to 03</td>
 </tr>
 <tr>
@@ -2827,8 +2857,8 @@
 </tr>
 <tr>
 <td><a href="https://www.w3.org/TR/cooluris/">Cool URIs for the Semantic Web</a></td>
-<td><code>303</code> pattern, content negotiation, <code>Content-Location</code>, links between a thing and its document</td>
-<td>FR-URI-02, FR-URI-07, FR-CN-01, FR-CN-07, FR-CN-08</td>
+<td>Hash URIs (§4.1) and <code>303</code> URIs forwarding to one generic document (§4.2), not to different documents (§4.3); content negotiation, <code>Content-Location</code>, links between a thing and its document</td>
+<td>FR-URI-02, FR-URI-07, FR-URI-12, FR-CN-01, FR-CN-07, FR-CN-08</td>
 </tr>
 <tr>
 <td><a href="https://www.rfc-editor.org/rfc/rfc9110">RFC 9110: HTTP Semantics</a></td>
@@ -2844,6 +2874,11 @@
 <td><a href="https://www.w3.org/TR/json-ld11/">JSON-LD 1.1</a> and <a href="https://www.w3.org/TR/json-ld11-framing/">JSON-LD 1.1 Framing</a></td>
 <td>Framed JSON-LD with a context per domain, also as <code>application/json</code></td>
 <td>FR-CN-01, FR-CN-11</td>
+</tr>
+<tr>
+<td><a href="https://www.w3.org/TR/rdf-json/">RDF 1.1 JSON Alternate Serialization (RDF/JSON)</a> (W3C Working Group Note)</td>
+<td>RDF/JSON as <code>application/rdf+json</code>, for clients that already use it. The Note itself recommends JSON-LD for new work, so RDF/JSON comes last in SPieGeL's order of preference</td>
+<td>FR-CN-01</td>
 </tr>
 <tr>
 <td><a href="https://www.w3.org/TR/dx-prof-conneg/">Content Negotiation by Profile</a> (W3C draft)</td>
