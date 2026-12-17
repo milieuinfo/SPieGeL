@@ -23,7 +23,6 @@ SPieGeL implements or follows these standards. Where the predecessor deviates fr
 | [SPARQL 1.1 Service Description](https://www.w3.org/TR/sparql11-service-description/) | Description of the `/sparql` endpoint | FR-META-03 |
 | [RFC 8288: Web Linking](https://www.rfc-editor.org/rfc/rfc8288), relation type `license` | Licence link on every response | FR-META-02 |
 | [Hydra Core Vocabulary](https://www.hydra-cg.com/spec/latest/core/) (W3C Community Group draft) | Paged lists: the values of a large property, incoming relations and the levels of a hierarchy ([ADR 0015](../../adr/0015-paged-lists-as-resources.md)) | FR-RA-07 |
-| [SHACL](https://www.w3.org/TR/shacl/) `sh:SPARQLExecutable`, following the [SIB SPARQL examples](https://github.com/sib-swiss/sparql-examples) convention | Example queries as data, at `/.well-known/sparql-examples/` | FR-SPARQL-04 |
 | [GeoSPARQL](https://docs.ogc.org/is/22-047r1/22-047r1.html) (OGC) | WKT literals with their CRS, shown on a map | FR-HTML-07 |
 | [WCAG 2.1](https://www.w3.org/TR/WCAG21/) AA, and [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA as the target | Accessibility of the HTML | NFR-UI-02 |
 | [Sitemaps protocol](https://www.sitemaps.org/protocol.html) and [RFC 9309: Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309) | Sitemaps of entry points, `robots.txt` per domain | FR-HTML-16 |

@@ -19,21 +19,21 @@ UniProt has two separate front ends, built in opposite ways.
 - **The SPARQL page** (`sparql.uniprot.org`) is plain XHTML, rendered on the server by SIB's Java web application behind Apache. Query results also come back as a server-rendered HTML table. In the browser there are two style sheets, the YASQE editor (YASGUI 2.11) from a CDN, and one small script without a framework (`sparql.js`) for the prefix and clear buttons. That script reads the prefixes **from the endpoint itself**, as SHACL `sh:prefix` and `sh:namespace` declarations, the same convention as the examples: prefixes are data too. This is the approach SPieGeL takes: content rendered on the server, JavaScript only for the editor (NFR-UI-04).
 - **The main site** (`www.uniprot.org`) is a client-side application. Its HTML holds only an empty `<div id="root">`. Its [public code](https://github.com/ebi-uniprot/uniprot-website) (MIT) uses React 19 with TypeScript, React Router and webpack, with separate bundles for modern and older browsers, and its own design system (`franklin-sites`). The protein visualisations are web components (Nightingale and ProtVista, built with Lit), wrapped for React. Its data comes from a REST API (`rest.uniprot.org`), not from SPARQL. Like [data.vlaanderen.be](../03-requirements/design-system.md#the-same-house-style-elsewhere-datavlaanderenbe), it shows nothing without JavaScript.
 
-SIB also publishes a newer editor, [`@sib-swiss/sparql-editor`](https://github.com/sib-swiss/sparql-editor) (MIT, last change August 2026). It is a web component built on YASGUI. It takes autocompletion for classes and properties from the endpoint's VoID description, filtered by the class of the subject at the cursor, the example queries from their SHACL descriptions, and the prefixes from `sh:prefix`. It needs no configuration beyond that metadata, so it works on any store whose endpoint publishes it. SPieGeL publishes exactly that metadata (FR-META-03, FR-HTML-15, FR-SPARQL-04), which makes the component a candidate for SPieGeL's SPARQL editor ([open question 37](../06-open-questions.md#front-end)).
+SIB also publishes a newer editor, [`@sib-swiss/sparql-editor`](https://github.com/sib-swiss/sparql-editor) (MIT, last change August 2026). It is a web component built on YASGUI. It takes autocompletion for classes and properties from the endpoint's VoID description, filtered by the class of the subject at the cursor, the example queries from their SHACL descriptions, and the prefixes from `sh:prefix`. It needs no configuration beyond that metadata, so it works on any store whose endpoint publishes it. SPieGeL publishes that metadata (FR-META-03, FR-HTML-15, FR-SPARQL-03), except for the examples, which it keeps as `.rq` files (FR-SPARQL-04). That makes the component a candidate for SPieGeL's SPARQL editor ([open question 37](../06-open-questions.md#front-end)).
 
 ## What SPieGeL takes from it
 
 | UniProt | SPieGeL |
 |---|---|
-| Example queries as SHACL in git and in the endpoint, at `/.well-known/sparql-examples/` | FR-SPARQL-04 |
+| Example queries under version control, listed on the page and opened in the editor through a URL; as `.rq` files, not as SHACL in the endpoint | FR-SPARQL-04 |
 | Service Description with VoID statistics per named graph | FR-META-03, FR-META-01, FR-HTML-15 |
 | Key facts (size, version, timeout, graphs, licence) readable on the page | FR-META-01, FR-META-02 |
 | Entity tag per data release | NFR-OPS-03, [Performance and availability](../03-requirements/performance.md) |
 | Withdrawn entries still described | FR-URI-09 |
 | A URL per query; common prefixes in the editor, read from `sh:prefix` declarations | FR-SPARQL-03 |
 | Content rendered on the server, JavaScript only for the editor | NFR-UI-04 |
-| An editor that autocompletes from VoID and lists the SHACL examples (`@sib-swiss/sparql-editor`) | FR-SPARQL-03, [open question 37](../06-open-questions.md#front-end) |
+| An editor that autocompletes from VoID (`@sib-swiss/sparql-editor`) | FR-SPARQL-03, [open question 37](../06-open-questions.md#front-end) |
 
 What SPieGeL does **not** copy is the 45-minute timeout for anonymous queries. UniProt's store and hardware can afford it; SPieGeL keeps a configured timeout per tenant (NFR-PERF-03, NFR-OPS-02).
 
-Example queries as data also serve a purpose beyond the editor: a set of questions in plain language with their correct SPARQL is ready-made context for applications that translate questions into queries ([open question 34](../06-open-questions.md#architecture-and-operations)).
+Example queries with a description also serve a purpose beyond the editor: a set of questions in plain language with their correct SPARQL is ready-made context for applications that translate questions into queries ([open question 34](../06-open-questions.md#architecture-and-operations)).

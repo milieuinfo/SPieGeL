@@ -7,6 +7,9 @@
 !!! warning "Outdated module layout"
     This plan was written for the earlier modules (`spiegel-core`, `spiegel-adapter-config`, `spiegel-adapter-sparql`, `spiegel-adapter-web`, `spiegel-app`). The modules have since been restructured (see [Module structure](../../analysis/05-architecture/module-structure.md) and ADR 0004, amendment of 2026-10-28). Revise the plan before executing it.
 
+!!! warning "Description queries are no longer checked"
+    [ADR 0011](../../adr/0011-query-policy.md), amended on 2026-12-17, applies the query policy to callers' queries only, in an adapter. AC-5.3 is withdrawn. The tasks for `QueryInspector`, `QueryPolicy` and the check of description queries when the configuration loads no longer apply, nor does the planned amendment of ADR 0011.
+
 ## Context
 
 SPieGeL is still an empty skeleton: six Maven modules with only `package-info.java`, `AccessLevel` and an `ArchitectureTest`. Spec 001 (approved) asks for the walking skeleton of phase 1: an `id` URI answers `303` to its `doc` URI, and a `doc` URI returns the bounded description of the thing in Turtle, N-Triples, RDF/XML or JSON-LD, with problem details for every error. Everything comes from a tenant configuration in Turtle; nothing is specific to a domain. This plan builds the first path through core, configuration adapter, SPARQL adapter, web adapter and application.

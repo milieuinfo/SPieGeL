@@ -20,7 +20,7 @@ This matrix links every function of the predecessor, and every requirement of th
 | Dataset description per domain (DCAT, VoID) | no | — | FR-META-01 | S | 1 | `spiegel-application`, `spiegel-adapter-in-rest`, `spiegel-bootstrap` |
 | Licence findable in data, headers and pages | no | — | FR-META-02 | M | 1 | `spiegel-bootstrap`, `spiegel-adapter-in-rest` |
 | SPARQL Service Description | no | — | FR-META-03 | S | 2 | `spiegel-adapter-in-rest` |
-| Example queries as data (SHACL), tested against the store | example queries in the editor component | — | FR-SPARQL-04 | S | 2 | `spiegel-adapter-in-rest`, tenant configuration |
+| Example queries as `.rq` files, tested against the store | example queries in the editor component | — | FR-SPARQL-04 | S | 2 | `spiegel-adapter-in-rest`, tenant configuration |
 | `id` → `doc` 303 | at the reverse proxy | — | FR-URI-02 | M | 1 | `spiegel-adapter-in-rest` (moved from the proxy, [ADR 0022](../../adr/0022-edge-concerns.md)) |
 | `ns` vocabulary pages | yes | — | FR-URI-03, FR-RA-05 | M | 2 | `spiegel-application` |
 | Skolem IRIs | **missing** | — | FR-URI-04 | M | 2 | `spiegel-application` |
