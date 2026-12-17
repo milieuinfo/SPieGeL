@@ -185,3 +185,10 @@ flowchart LR
 - The split of a resource's URI loses nothing, so an outbound adapter can always rebuild it. One that does not speak RDF can use the parts by themselves, for example `localid` as a key.
 - The code does not follow this decision yet: `ResourceController` catches every path, and `SpResource` lacks the document's URI, the choice about fragments and the endpoint's key.
 - This decision amends ADRs 0006, 0009, 0020, 0022, 0028 and 0029, and changes feature 001. The earlier plan of that feature is withdrawn; a new one is written before it is built.
+
+*Amended on 2026-12-17*, with choices made for the [plan of feature 001](../specs/001-dereference-resource-as-rdf/plan.md). Each can be revised without changing the model of this decision:
+
+- **A format suffix is a route of its own** (decision 9). SPieGeL registers a document or redirect endpoint once as configured, and once per format, such as `/doc/{concept}/{id}.ttl`. No filter changes the path before it is matched, and other kinds of endpoint never see suffixes. After a multi-segment variable Spring allows nothing, so there the controller takes the suffix off.
+- **A template variable takes a whole path segment.** The URI of the resource is built from the segment as it was sent, which is then simple and exact. `/{name}-{version}` is refused at start-up. To be revised when a dataset needs two variables in one segment.
+- **The overlap check is cautious** (decision 9). Two templates of equal precedence are refused unless a literal segment tells them apart. Two different patterns in the same place count as overlapping, because whether two patterns can match the same value is not checked. This can refuse a configuration that is in fact sound. To be revised when that gets in the way.
+- **Without a configured tenant, SPieGeL does not start.** The packaged configuration holds no tenant and no address, so that a forgotten configuration shows at once. Local development has a configuration of its own.

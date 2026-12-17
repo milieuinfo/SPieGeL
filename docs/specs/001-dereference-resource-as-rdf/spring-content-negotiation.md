@@ -123,3 +123,5 @@ Every limit can be worked around inside Spring, and the second application shows
 The plan therefore keeps its own negotiation, uses Spring MVC for routing, `ResponseEntity` and the exception handlers, and uses Spring's `MediaType` for parsing (decision 11).
 
 *Superseded on 2026-12-17:* [ADR 0030](../../adr/0030-coding-conventions.md) prefers Spring's own features, so Spring MVC negotiates the format, with the work-arounds above where the specification needs them. The results remain valid as the list of what has to be extended and tested.
+
+*Added on 2026-12-17:* a third application showed that most of the work-arounds are not needed when each format suffix is a route of its own and the controller writes the description before it answers, with a `ContentNegotiationStrategy` that it calls itself. The [plan](plan.md) follows that set-up.

@@ -48,3 +48,10 @@ One earlier choice pulls the other way. The earlier plan of feature 001 (since w
 - Tests do not start the services by default (`spring.docker.compose.skip.in-tests` is `true`), so `mvn verify` still works without Docker.
 - Fuseki speaks standard SPARQL 1.1, so local development covers the generic SPARQL adapter, but not what is specific to Virtuoso (`spiegel-adapter-out-virtuoso`). That needs a Virtuoso instance.
 - The conventions are checked in review. `ArchitectureTest` enforces only the boundaries of decision 3.
+
+*Amended on 2026-12-17:* **descriptions are an exception to "an `HttpMessageConverter` per kind of result" in decision 1.** The controller of a document endpoint writes the description itself, to memory, in the first acceptable format that works, and answers only then.
+
+- **Why:** Spring chooses the format before the converter runs. Some descriptions cannot be written as RDF/XML, which shows only while writing. Spring then answers `500`, or a `200` that breaks off halfway, where feature 001 asks for the next acceptable format (AC-3.14, AC-3.15). The [study](../specs/001-dereference-resource-as-rdf/spring-content-negotiation.md) shows the work-arounds that a converter needs.
+- **What stays:** the acceptable formats still come from a `ContentNegotiationStrategy`, Spring's own extension point.
+- **The price:** every description is in memory as a whole before it is sent.
+- **When to look at it again:** when descriptions have to be streamed (feature 002), or when HTML is added (feature 005). The choice is confined to `spiegel-adapter-in-rest`, and the tests per acceptance criterion do not depend on it.

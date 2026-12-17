@@ -28,6 +28,7 @@ This replaces decision 2 of ADR 0006, and its consequence that incoming relation
 - A domain decides what its descriptions hold, without a change to SPieGeL. The depth of blank nodes is no longer a setting: it is part of a query.
 - The size and the content of a description are no longer predictable from a general rule. Whoever writes the queries keeps them in proportion, for example with a `LIMIT`. The time-out and the ceiling are the safety net.
 - A query that fetches too much or too little is not noticed by SPieGeL. Tests on the configuration have to catch it.
+- **A blank node and what hangs under it must come from one query.** Blank nodes have no identity across query results, so two queries that return the same one give two nodes after merging.
 - **A resource that others only refer to can have a description.** If an endpoint's queries fetch incoming relations, a URI without triples of its own is answered with `200` as long as something refers to it. A query that should not do so has to require a triple of the resource itself. What this means for removed resources is [open question 49](../analysis/06-open-questions.md#architecture-and-operations).
 - Incoming relations in a description do not replace the paged lists of [ADR 0015](0015-paged-lists-as-resources.md), which remain the way to go through a large number of them.
 - A description can have more than one subject. JSON-LD is therefore an array of objects, with the resource first ([ADR 0017](0017-framed-json-ld-with-a-frozen-context.md), amended).
