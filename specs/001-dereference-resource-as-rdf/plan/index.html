@@ -1569,6 +1569,8 @@
       
         
       
+        
+      
     
     
     
@@ -2442,6 +2444,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0030-coding-conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0030 Coding conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -3211,6 +3241,10 @@
 <div class="admonition warning">
 <p class="admonition-title">Description queries are no longer checked</p>
 <p><a href="../../../adr/0011-query-policy/">ADR 0011</a>, amended on 2026-12-17, applies the query policy to callers' queries only, in an adapter. AC-5.3 is withdrawn. The tasks for <code>QueryInspector</code>, <code>QueryPolicy</code> and the check of description queries when the configuration loads no longer apply, nor does the planned amendment of ADR 0011.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Spring MVC negotiates the format</p>
+<p><a href="../../../adr/0030-coding-conventions/">ADR 0030</a> of 2026-12-17 reverses decision 11 below: the format is negotiated by Spring MVC, extended through its extension points, not by a <code>FormatNegotiator</code> of our own. Loggers are declared with Lombok's <code>@Slf4j</code>.</p>
 </div>
 <h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
 <p>SPieGeL is still an empty skeleton: six Maven modules with only <code>package-info.java</code>, <code>AccessLevel</code> and an <code>ArchitectureTest</code>. Spec 001 (approved) asks for the walking skeleton of phase 1: an <code>id</code> URI answers <code>303</code> to its <code>doc</code> URI, and a <code>doc</code> URI returns the bounded description of the thing in Turtle, N-Triples, RDF/XML or JSON-LD, with problem details for every error. Everything comes from a tenant configuration in Turtle; nothing is specific to a domain. This plan builds the first path through core, configuration adapter, SPARQL adapter, web adapter and application.</p>

@@ -1571,6 +1571,8 @@
       
         
       
+        
+      
     
     
     
@@ -2524,6 +2526,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../0030-coding-conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0030 Coding conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../template/" class="md-nav__link">
         
   
@@ -2934,6 +2964,7 @@
 <p><em>Amended on 2026-10-28:</em> the modules are restructured along the hexagonal layers: <code>spiegel-core</code> is split into <code>spiegel-model</code> and <code>spiegel-application</code>, adapters are grouped under <code>spiegel-adapter-in</code> and <code>spiegel-adapter-out</code> (<code>spiegel-adapter-web</code> becomes <code>spiegel-adapter-in-rest</code>, <code>spiegel-adapter-sparql</code> becomes <code>spiegel-adapter-out-virtuoso</code>), and <code>spiegel-app</code> becomes <code>spiegel-bootstrap</code>. <code>spiegel-adapter-config</code> and <code>spiegel-adapter-html</code> are removed until they are needed. See <a href="../../analysis/05-architecture/module-structure/">Module structure</a>.</p>
 <p><em>Amended on 2026-10-30:</em> HTML rendering and authentication are not adapters of their own in the hexagonal design. They belong to the web adapter, so <code>spiegel-adapter-html</code> and <code>spiegel-adapter-security</code> will not be added: rendering (Jena RIOT, the template engine and the front-end build) and authentication (Spring Security) live in <code>spiegel-adapter-in-rest</code>. See <a href="../../analysis/05-architecture/hexagonal-design/#ports-and-adapters">Hexagonal design</a>.</p>
 <p><em>Amended on 2026-11-01:</em> reading the tenant configuration is not an adapter either, so <code>spiegel-adapter-config</code> will not be added. The configuration is YAML, bound with Spring in <code>spiegel-bootstrap</code> (<a href="../0028-tenant-configuration-in-yaml/">ADR 0028</a>).</p>
+<p><em>Amended on 2026-12-17:</em> Lombok is added to the baseline, for logging only. How the code uses Spring, records and Lombok is decided in <a href="../0030-coding-conventions/">ADR 0030</a>.</p>
 <h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>spiegel-core</code> inherits Spring Boot's plug-in and dependency management through the parent POM, but has no Spring dependency. <code>ArchitectureTest</code> checks this on every build.</li>

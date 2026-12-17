@@ -1567,6 +1567,8 @@
       
         
       
+        
+      
     
     
     
@@ -2440,6 +2442,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../adr/0030-coding-conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0030 Coding conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../adr/template/" class="md-nav__link">
         
   
@@ -3278,6 +3308,7 @@
 <h2 id="conclusion">Conclusion<a class="headerlink" href="#conclusion" title="Permanent link">&para;</a></h2>
 <p>Every limit can be worked around inside Spring, and the second application shows that this was done. It takes 385 lines over six extension points, against 61 for the plain application, and two of the work-arounds lean on how Spring behaves internally rather than on a documented contract: the second negotiation, and the <code>produces</code> condition that swallows an exception. The strategy at the centre computes the quality of each format and the order of preference, which is what <code>FormatNegotiator</code> does. The result is <code>FormatNegotiator</code> rebuilt, spread over six extension points instead of one class with a unit test per acceptance criterion.</p>
 <p>The plan therefore keeps its own negotiation, uses Spring MVC for routing, <code>ResponseEntity</code> and the exception handlers, and uses Spring's <code>MediaType</code> for parsing (decision 11).</p>
+<p><em>Superseded on 2026-12-17:</em> <a href="../../../adr/0030-coding-conventions/">ADR 0030</a> prefers Spring's own features, so Spring MVC negotiates the format, with the work-arounds above where the specification needs them. The results remain valid as the list of what has to be extended and tested.</p>
 
 
 
