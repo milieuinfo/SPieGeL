@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2633,6 +2633,8 @@
       
         
       
+        
+      
     
     
     
@@ -2690,6 +2692,34 @@
     
   
     Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
   
 
     
@@ -3340,6 +3370,7 @@
 <p>Every limit can be worked around inside Spring, and the second application shows that this was done. It takes 385 lines over six extension points, against 61 for the plain application, and two of the work-arounds lean on how Spring behaves internally rather than on a documented contract: the second negotiation, and the <code>produces</code> condition that swallows an exception. The strategy at the centre computes the quality of each format and the order of preference, which is what <code>FormatNegotiator</code> does. The result is <code>FormatNegotiator</code> rebuilt, spread over six extension points instead of one class with a unit test per acceptance criterion.</p>
 <p>The plan therefore keeps its own negotiation, uses Spring MVC for routing, <code>ResponseEntity</code> and the exception handlers, and uses Spring's <code>MediaType</code> for parsing (decision 11).</p>
 <p><em>Superseded on 2026-12-17:</em> <a href="../../../adr/0030-coding-conventions/">ADR 0030</a> prefers Spring's own features, so Spring MVC negotiates the format, with the work-arounds above where the specification needs them. The results remain valid as the list of what has to be extended and tested.</p>
+<p><em>Added on 2026-12-17:</em> a third application showed that most of the work-arounds are not needed when each format suffix is a route of its own and the controller writes the description before it answers, with a <code>ContentNegotiationStrategy</code> that it calls itself. The <a href="../plan/">plan</a> follows that set-up.</p>
 
 
 

@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2730,6 +2730,8 @@
       
         
       
+        
+      
     
     
     
@@ -2787,6 +2789,34 @@
     
   
     Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
   
 
     
@@ -3247,6 +3277,13 @@
 <li>The split of a resource's URI loses nothing, so an outbound adapter can always rebuild it. One that does not speak RDF can use the parts by themselves, for example <code>localid</code> as a key.</li>
 <li>The code does not follow this decision yet: <code>ResourceController</code> catches every path, and <code>SpResource</code> lacks the document's URI, the choice about fragments and the endpoint's key.</li>
 <li>This decision amends ADRs 0006, 0009, 0020, 0022, 0028 and 0029, and changes feature 001. The earlier plan of that feature is withdrawn; a new one is written before it is built.</li>
+</ul>
+<p><em>Amended on 2026-12-17</em>, with choices made for the <a href="../../specs/001-dereference-resource-as-rdf/plan/">plan of feature 001</a>. Each can be revised without changing the model of this decision:</p>
+<ul>
+<li><strong>A format suffix is a route of its own</strong> (decision 9). SPieGeL registers a document or redirect endpoint once as configured, and once per format, such as <code>/doc/{concept}/{id}.ttl</code>. No filter changes the path before it is matched, and other kinds of endpoint never see suffixes. After a multi-segment variable Spring allows nothing, so there the controller takes the suffix off.</li>
+<li><strong>A template variable takes a whole path segment.</strong> The URI of the resource is built from the segment as it was sent, which is then simple and exact. <code>/{name}-{version}</code> is refused at start-up. To be revised when a dataset needs two variables in one segment.</li>
+<li><strong>The overlap check is cautious</strong> (decision 9). Two templates of equal precedence are refused unless a literal segment tells them apart. Two different patterns in the same place count as overlapping, because whether two patterns can match the same value is not checked. This can refuse a configuration that is in fact sound. To be revised when that gets in the way.</li>
+<li><strong>Without a configured tenant, SPieGeL does not start.</strong> The packaged configuration holds no tenant and no address, so that a forgotten configuration shows at once. Local development has a configuration of its own.</li>
 </ul>
 
 

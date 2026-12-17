@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2713,6 +2713,8 @@
       
         
       
+        
+      
     
     
     
@@ -2770,6 +2772,34 @@
     
   
     Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
   
 
     
@@ -2966,6 +2996,7 @@
 <li>A domain decides what its descriptions hold, without a change to SPieGeL. The depth of blank nodes is no longer a setting: it is part of a query.</li>
 <li>The size and the content of a description are no longer predictable from a general rule. Whoever writes the queries keeps them in proportion, for example with a <code>LIMIT</code>. The time-out and the ceiling are the safety net.</li>
 <li>A query that fetches too much or too little is not noticed by SPieGeL. Tests on the configuration have to catch it.</li>
+<li><strong>A blank node and what hangs under it must come from one query.</strong> Blank nodes have no identity across query results, so two queries that return the same one give two nodes after merging.</li>
 <li><strong>A resource that others only refer to can have a description.</strong> If an endpoint's queries fetch incoming relations, a URI without triples of its own is answered with <code>200</code> as long as something refers to it. A query that should not do so has to require a triple of the resource itself. What this means for removed resources is <a href="../../analysis/06-open-questions/#architecture-and-operations">open question 49</a>.</li>
 <li>Incoming relations in a description do not replace the paged lists of <a href="../0015-paged-lists-as-resources/">ADR 0015</a>, which remain the way to go through a large number of them.</li>
 <li>A description can have more than one subject. JSON-LD is therefore an array of objects, with the resource first (<a href="../0017-framed-json-ld-with-a-frozen-context/">ADR 0017</a>, amended).</li>

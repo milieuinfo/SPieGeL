@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2713,6 +2713,8 @@
       
         
       
+        
+      
     
     
     
@@ -2770,6 +2772,34 @@
     
   
     Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/001-dereference-resource-as-rdf/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
   
 
     
@@ -3014,6 +3044,13 @@
 <li>Tests do not start the services by default (<code>spring.docker.compose.skip.in-tests</code> is <code>true</code>), so <code>mvn verify</code> still works without Docker.</li>
 <li>Fuseki speaks standard SPARQL 1.1, so local development covers the generic SPARQL adapter, but not what is specific to Virtuoso (<code>spiegel-adapter-out-virtuoso</code>). That needs a Virtuoso instance.</li>
 <li>The conventions are checked in review. <code>ArchitectureTest</code> enforces only the boundaries of decision 3.</li>
+</ul>
+<p><em>Amended on 2026-12-17:</em> <strong>descriptions are an exception to "an <code>HttpMessageConverter</code> per kind of result" in decision 1.</strong> The controller of a document endpoint writes the description itself, to memory, in the first acceptable format that works, and answers only then.</p>
+<ul>
+<li><strong>Why:</strong> Spring chooses the format before the converter runs. Some descriptions cannot be written as RDF/XML, which shows only while writing. Spring then answers <code>500</code>, or a <code>200</code> that breaks off halfway, where feature 001 asks for the next acceptable format (AC-3.14, AC-3.15). The <a href="../../specs/001-dereference-resource-as-rdf/spring-content-negotiation/">study</a> shows the work-arounds that a converter needs.</li>
+<li><strong>What stays:</strong> the acceptable formats still come from a <code>ContentNegotiationStrategy</code>, Spring's own extension point.</li>
+<li><strong>The price:</strong> every description is in memory as a whole before it is sent.</li>
+<li><strong>When to look at it again:</strong> when descriptions have to be streamed (feature 002), or when HTML is added (feature 005). The choice is confined to <code>spiegel-adapter-in-rest</code>, and the tests per acceptance criterion do not depend on it.</li>
 </ul>
 
 
