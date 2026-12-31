@@ -1,0 +1,5068 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Open-source, configurable Linked Data publishing server">
+      
+      
+      
+        <link rel="canonical" href="https://milieuinfo.github.io/SPieGeL/specs/002-cache-and-limits/spec/">
+      
+      
+        <link rel="prev" href="../../001-dereference-resource-as-rdf/spring-content-negotiation/">
+      
+      
+        <link rel="next" href="../plan/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Specification - SPieGeL</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#feature-002-cache-descriptions-and-bound-the-load" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="SPieGeL" class="md-header__button md-logo" aria-label="SPieGeL" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            SPieGeL
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Specification
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/milieuinfo/SPieGeL" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    milieuinfo/SPieGeL
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="SPieGeL" class="md-nav__button md-logo" aria-label="SPieGeL" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    SPieGeL
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/milieuinfo/SPieGeL" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    milieuinfo/SPieGeL
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../hexagonal-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hexagonal architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../json-ld-contexts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JSON-LD contexts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../names-and-labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Names and labels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../sparql-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SPARQL endpoint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../vocabulary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vocabulary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../analysis/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analysis
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Analysis
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Context
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/01-context/background/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/01-context/scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scope
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/01-context/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_3" id="__nav_7_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Current platform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Current platform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/02-current-platform/functional-overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functional overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/02-current-platform/data-domains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data domains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/02-current-platform/uri-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    URI patterns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/02-current-platform/request-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Request flows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/02-current-platform/query-catalogue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query catalogue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/02-current-platform/client-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/02-current-platform/html-rendering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data-dependent HTML rendering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Requirements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/03-requirements/functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/03-requirements/non-functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Non-functional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/03-requirements/standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/03-requirements/traceability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traceability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/03-requirements/performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and availability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/03-requirements/design-system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design system (Flux)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Landscape
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Landscape
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/04-landscape/comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/04-landscape/lodview-code-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LodView code review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/04-landscape/trifid-code-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trifid code review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/04-landscape/prez-code-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prez code review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/04-landscape/elda-code-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ELDA code review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/04-landscape/uniprot-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UniProt SPARQL service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_6" id="__nav_7_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/05-architecture/hexagonal-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hexagonal design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/05-architecture/request-flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Request flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/05-architecture/module-structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/05-architecture/data-source-selection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Selecting the outbound adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../analysis/06-open-questions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../adr/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0001-record-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0001 Record architecture decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0002-documentation-as-markdown-with-mkdocs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0002 Documentation with MkDocs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0003-build-with-jenkins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 Build with Jenkins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0004-technology-baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0004 Technology baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0005-flux-design-system-for-html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0005 Flux design system for HTML
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0006-resources-and-event-streams/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0006 Resources and event streams
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0007-uri-as-shared-identifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007 URI as shared identifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0008-neo4j-not-a-data-source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0008 Neo4j not a data source
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0009-ontop-for-relational-sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0009 Ontop for relational sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0010-jena-graph-types-in-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0010 Jena graph types in the core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0011-query-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0011 Query policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0012-tenant-configuration-as-rdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0012 Tenant configuration as RDF
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0013-tenant-configuration-delivery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0013 Tenant configuration delivery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0014-placement-of-linked-data-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0014 Placement of Linked Data components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0015-paged-lists-as-resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0015 Paged lists as resources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0016-problem-details-for-errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0016 Problem details for errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0017-framed-json-ld-with-a-frozen-context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0017 Framed JSON-LD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0018-personal-data-in-requests-and-caches/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0018 Personal data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0019-findability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0019 Findability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0020-cache-key-and-entity-tag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0020 Cache key and entity tag
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0021-labels-of-external-vocabularies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0021 Labels of external vocabularies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0022-edge-concerns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0022 Edge concerns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0023-event-stream-discovery-and-versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0023 Event stream discovery and versions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0024-json-ld-from-sparql-construct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0024 JSON-LD from SPARQL CONSTRUCT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0025-federated-query-in-the-portal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0025 Federated query in the portal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0026-system-boundary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0026 System boundary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0027-html-rendered-on-the-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0027 HTML rendered on the server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0028-tenant-configuration-in-yaml/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0028 Tenant configuration in YAML
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0029-route-resources-to-repositories-outside-the-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0029 Routing resources to repositories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0030-coding-conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0030 Coding conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0031-configure-endpoints-by-kind/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0031 Endpoints by kind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0032-configured-queries-define-a-description/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0032 Queries define a description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/0033-data-version-from-the-store-and-incomplete-mark/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0033 Data version and incomplete mark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Template
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specifications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specifications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_1" id="__nav_9_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    001 Dereference a resource as RDF
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    001 Dereference a resource as RDF
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../001-dereference-resource-as-rdf/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../001-dereference-resource-as-rdf/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../001-dereference-resource-as-rdf/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../001-dereference-resource-as-rdf/spring-content-negotiation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Content negotiation by Spring MVC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9_2" id="__nav_9_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    002 Cache descriptions and bound the load
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    002 Cache descriptions and bound the load
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#problem-statement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problem Statement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users-and-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users and Context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#user-stories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        User Stories
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="User Stories">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#story-1-check-whether-my-copy-is-still-current" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 1: Check whether my copy is still current
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#story-2-get-a-description-fast-and-never-an-outdated-one-for-long" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 2: Get a description fast, and never an outdated one for long
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#story-3-know-that-a-description-is-not-complete" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 3: Know that a description is not complete
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#story-4-keep-a-slow-data-source-from-taking-everything-down" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 4: Keep a slow data source from taking everything down
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#story-5-get-a-fair-share" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 5: Get a fair share
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#story-6-set-the-limits-by-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 6: Set the limits by configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functional Requirements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functional Requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fr-1-the-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-1: The cache
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fr-2-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-2: Versions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fr-3-entity-tags-and-freshness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-3: Entity tags and freshness
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fr-4-the-ceiling-on-a-description" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-4: The ceiling on a description
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fr-5-bounded-queries-per-data-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-5: Bounded queries per data source
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fr-6-limits-per-client" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-6: Limits per client
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-Functional Requirements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Non-Functional Requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reliability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#error-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error Scenarios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#questions-and-answers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Questions and answers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#out-of-scope-future-considerations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Out of Scope (Future Considerations)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_3" id="__nav_9_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    003 JSON-LD that a web developer can use
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    003 JSON-LD that a web developer can use
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../003-json-ld-with-a-context/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../003-json-ld-with-a-context/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../003-json-ld-with-a-context/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_4" id="__nav_9_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    004 Page through large properties
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    004 Page through large properties
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../004-paged-lists/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../004-paged-lists/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../004-paged-lists/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_5" id="__nav_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    005 HTML pages for people
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    005 HTML pages for people
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../005-html-pages/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../005-html-pages/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../005-html-pages/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_6" id="__nav_9_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    006 The house style, with Flux
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    006 The house style, with Flux
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../006-house-style/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_7" id="__nav_9_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    007 The place of a concept in its hierarchy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    007 The place of a concept in its hierarchy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../007-concept-tree/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_8" id="__nav_9_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    008 Query a domain with SPARQL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    008 Query a domain with SPARQL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../008-sparql-endpoint/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../008-sparql-endpoint/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#problem-statement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problem Statement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users-and-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users and Context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#user-stories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        User Stories
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="User Stories">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#story-1-check-whether-my-copy-is-still-current" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 1: Check whether my copy is still current
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#story-2-get-a-description-fast-and-never-an-outdated-one-for-long" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 2: Get a description fast, and never an outdated one for long
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#story-3-know-that-a-description-is-not-complete" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 3: Know that a description is not complete
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#story-4-keep-a-slow-data-source-from-taking-everything-down" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 4: Keep a slow data source from taking everything down
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#story-5-get-a-fair-share" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 5: Get a fair share
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#story-6-set-the-limits-by-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Story 6: Set the limits by configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functional Requirements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functional Requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fr-1-the-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-1: The cache
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fr-2-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-2: Versions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fr-3-entity-tags-and-freshness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-3: Entity tags and freshness
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fr-4-the-ceiling-on-a-description" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-4: The ceiling on a description
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fr-5-bounded-queries-per-data-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-5: Bounded queries per data source
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fr-6-limits-per-client" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FR-6: Limits per client
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-Functional Requirements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Non-Functional Requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reliability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatibility
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#error-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error Scenarios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#questions-and-answers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Questions and answers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#out-of-scope-future-considerations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Out of Scope (Future Considerations)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/milieuinfo/SPieGeL/edit/main/docs/specs/002-cache-and-limits/spec.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="feature-002-cache-descriptions-and-bound-the-load">Feature 002: Cache descriptions and bound the load<a class="headerlink" href="#feature-002-cache-descriptions-and-bound-the-load" title="Permanent link">&para;</a></h1>
+<p><strong>Status:</strong> Approved on 2026-12-24, with the proposed answers to the four <a href="#questions-and-answers">questions</a>. See the <a href="../plan/">plan</a>
+<strong>Created:</strong> 2026-12-24
+<strong>Branch:</strong> <code>002-cache-and-limits</code></p>
+<hr />
+<h2 id="problem-statement">Problem Statement<a class="headerlink" href="#problem-statement" title="Permanent link">&para;</a></h2>
+<p>Since feature 001, SPieGeL describes every resource by querying its data source again for each request. The data of most domains changes once a night or a few times a year, so most of that work repeats itself. A client that already has a description cannot ask whether it is still current, and has to download it again.</p>
+<p>Nothing limits the load either. A single resource with a million triples is read into memory as a whole. A burst of requests starts as many queries at once, and a slow data source then holds up every request that needs it. One crawler can take the capacity of everyone else.</p>
+<p>This feature makes SPieGeL do the work once per version of the data, and refuse work in time when there is too much of it. The decisions behind it are mostly recorded in the ADRs; this spec states what the service must do, and refers to them for how.</p>
+<h2 id="goals">Goals<a class="headerlink" href="#goals" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A description is fetched from the data source once per version of the data, and serves every RDF format.</li>
+<li>A client that has a description can check with one cheap request whether it is still current, and gets <code>304 Not Modified</code> if so.</li>
+<li>New data shows within a minute after the loading chain has published it, without a restart and without anyone emptying a cache.</li>
+<li>No single resource, client or slow data source can exhaust SPieGeL's memory or keep other clients from being served.</li>
+<li>Work that SPieGeL refuses is refused at once, with a status that says why and when to try again. A description that is not complete always says so.</li>
+</ul>
+<h2 id="non-goals">Non-Goals<a class="headerlink" href="#non-goals" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>A cache shared between nodes</strong> and <strong>counters shared between nodes</strong> (<a href="../../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>, <a href="../../../adr/0022-edge-concerns/">ADR 0022</a>): each node has its own. The ports for them exist after this feature.</li>
+<li><strong>A cache of serialised responses</strong> (<a href="../../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>, decision 6).</li>
+<li><strong>Making the loading chain publish its data version.</strong> That is outside SPieGeL (<a href="../../../adr/0026-system-boundary/">ADR 0026</a>); this spec only states what SPieGeL needs from it.</li>
+<li><strong>Paging large properties</strong> (FR-RA-07): feature 004. Until then, a resource above the ceiling is incomplete, and only its own queries or a higher ceiling can change that.</li>
+<li><strong>Metrics</strong> (NFR-OPS-05) and <strong>health checks</strong> (NFR-OPS-04): a later feature of phase 1. Until then, what this feature would count is in the log.</li>
+<li><strong>Limits for <code>/sparql</code></strong> and <strong>per authenticated client</strong>: with the features that build those (phase 2).</li>
+<li><strong>A cache in front of SPieGeL</strong> and how it handles negotiated responses: <a href="../../../analysis/06-open-questions/#architecture-and-operations">open question 43</a>.</li>
+<li><strong><code>Last-Modified</code> and <code>If-Modified-Since</code></strong>: the entity tag does the same without a date that SPieGeL does not know.</li>
+<li><strong>Changes to CORS preflight requests.</strong> Feature 001 answers them, and allows any header, so a script may send <code>If-None-Match</code>.</li>
+</ul>
+<h2 id="users-and-context">Users and Context<a class="headerlink" href="#users-and-context" title="Permanent link">&para;</a></h2>
+<p><strong>Primary users:</strong> harvesters, crawlers and applications that look up many resources, often the same ones again after a while.</p>
+<p><strong>Secondary users:</strong> operators, who need the service and the data sources to stay up under a burst; the Linked Data team, who set the limits per domain; and whoever runs a domain's loading chain.</p>
+<p><strong>Usage context:</strong> the load is low on average and comes in bursts, each mostly from one domain. Requests are spread over many different resources: in the predecessor's logs, only 22 % asked for a resource that had been asked for before (<a href="../../../analysis/03-requirements/performance/#the-predecessor-today">Performance and availability</a>). The cache therefore helps returning clients and repeated look-ups most; the limits matter for everyone else.</p>
+<p><strong>Terms:</strong></p>
+<ul>
+<li>the <em>data version</em> is a value that identifies the state of a domain's data, such as a release number or the time of the last load;</li>
+<li>a <em>stored description</em> is one that SPieGeL keeps in its cache;</li>
+<li>the <em>ceiling</em> is the highest number of triples that a description may have.</li>
+</ul>
+<h2 id="user-stories">User Stories<a class="headerlink" href="#user-stories" title="Permanent link">&para;</a></h2>
+<h3 id="story-1-check-whether-my-copy-is-still-current">Story 1: Check whether my copy is still current<a class="headerlink" href="#story-1-check-whether-my-copy-is-still-current" title="Permanent link">&para;</a></h3>
+<p><strong>As a</strong> consumer that keeps descriptions
+<strong>I want</strong> to ask whether my copy is still current
+<strong>So that</strong> I only download what has changed</p>
+<p><strong>Acceptance criteria:</strong></p>
+<ul>
+<li>[x] <strong>AC-1.1</strong> Given any <code>200</code> response for a description When its headers are read Then it has a weak <code>ETag</code> (<code>W/"…"</code>) and <code>Cache-Control: public, max-age=300, must-revalidate</code>, where the number of seconds is configurable per domain</li>
+<li>[x] <strong>AC-1.2</strong> Given a client got a description with an <code>ETag</code> When it repeats the request with <code>If-None-Match</code> set to that tag, and the data version has not changed Then the response is <code>304</code> with an empty body, with the same <code>ETag</code>, <code>Cache-Control</code>, <code>Vary</code> and <code>Content-Location</code> as the <code>200</code> would have</li>
+<li>[x] <strong>AC-1.3</strong> Given a domain with a data version, and a description that SPieGeL no longer has stored When a client sends its current tag in <code>If-None-Match</code> Then the response is <code>304</code>, and no description query is sent</li>
+<li>[x] <strong>AC-1.4</strong> Given the data version has changed When a client sends its old tag Then the response is <code>200</code> with the new description and another <code>ETag</code></li>
+<li>[x] <strong>AC-1.5</strong> Given one description in two formats When their tags are compared Then they differ; and <code>/doc/organisatie/42.ttl</code> with the tag of the N-Triples response gives <code>200</code></li>
+<li>[x] <strong>AC-1.6</strong> Given the domain's configuration changes, such as a query of an endpoint, but the data does not When SPieGeL has restarted Then the old tag gives <code>200</code> with a new <code>ETag</code>; given nothing changed, in a domain with a data version Then the tag is the same after a restart and on every node</li>
+<li>[x] <strong>AC-1.7</strong> Given <code>If-None-Match</code> with several tags, with a tag without <code>W/</code>, or with <code>*</code> When the description exists and one of them matches Then the response is <code>304</code>; given <code>*</code> for a resource that does not exist Then it is <code>404</code></li>
+<li>[x] <strong>AC-1.8</strong> Given a description that cannot be written as RDF/XML When it is requested with <code>Accept: application/rdf+xml, text/turtle;q=0.5</code> and the tag of the Turtle response Then the response is <code>304</code></li>
+<li>[x] <strong>AC-1.9</strong> Given a <code>HEAD</code> request When it is answered, with or without <code>If-None-Match</code> Then its status and headers are those of the same <code>GET</code></li>
+<li>[x] <strong>AC-1.10</strong> Given a script in a browser on another host When it reads the response Then <code>ETag</code> and <code>Retry-After</code> are among the headers that <code>Access-Control-Expose-Headers</code> names</li>
+</ul>
+<h3 id="story-2-get-a-description-fast-and-never-an-outdated-one-for-long">Story 2: Get a description fast, and never an outdated one for long<a class="headerlink" href="#story-2-get-a-description-fast-and-never-an-outdated-one-for-long" title="Permanent link">&para;</a></h3>
+<p><strong>As a</strong> consumer of Linked Data
+<strong>I want</strong> descriptions to come quickly and to follow the data
+<strong>So that</strong> I can rely on them without knowing when the domain is loaded</p>
+<p><strong>Acceptance criteria:</strong></p>
+<ul>
+<li>[x] <strong>AC-2.1</strong> Given a description was returned in Turtle When it is requested again, in Turtle or in another format Then no query is sent to the data source, and the graph is the same</li>
+<li>[x] <strong>AC-2.2</strong> Given a domain whose data version is read every 60 seconds When the loading chain publishes a new version Then a request more than 60 seconds later returns the new data</li>
+<li>[x] <strong>AC-2.3</strong> Given a domain without a configured data version When a description has been stored for longer than the configured lifetime (10 minutes by default) Then the next request fetches it again; and <code>If-None-Match</code> gives <code>304</code> only while the same stored description is there</li>
+<li>[x] <strong>AC-2.4</strong> Given a resource about which the data source holds nothing When it is requested twice within one data version Then both responses are <code>404</code>, and the second sends no query; after a new data version it is looked up again</li>
+<li>[x] <strong>AC-2.5</strong> Given a description request that failed with <code>502</code>, <code>503</code> or <code>504</code> When it is repeated Then it is tried again: a failure is never stored</li>
+<li>[x] <strong>AC-2.6</strong> Given ten requests for the same resource at the same time, and nothing stored When they are answered Then each query of the endpoint is sent once, and all ten get the result; if it fails, all ten get the same status</li>
+<li>[x] <strong>AC-2.7</strong> Given two endpoints that describe the same resource with different queries When both are requested Then each returns its own description</li>
+<li>[x] <strong>AC-2.8</strong> Given the data version changes while a description is being fetched When that description is complete Then it is not used for requests under the new version</li>
+<li>[x] <strong>AC-2.9</strong> Given the data source is down When a stored description is requested Then the response is <code>200</code>; the data version last read stays in use until it can be read again</li>
+<li>[x] <strong>AC-2.10</strong> Given a data source that is down when SPieGeL starts, so that the data version cannot be read When requests arrive Then SPieGeL has started, and works as in AC-2.3 until the version has been read</li>
+<li>[x] <strong>AC-2.11</strong> Given more descriptions are requested than the cache may hold When it is full Then the ones that were not used recently make room, and the memory in use stays bounded; the same holds for requests for a million resources that do not exist</li>
+<li>[x] <strong>AC-2.12</strong> Given an answered request When its log entry is read Then it says whether the description came from the cache</li>
+</ul>
+<h3 id="story-3-know-that-a-description-is-not-complete">Story 3: Know that a description is not complete<a class="headerlink" href="#story-3-know-that-a-description-is-not-complete" title="Permanent link">&para;</a></h3>
+<p><strong>As a</strong> consumer of Linked Data
+<strong>I want</strong> to be told when a description leaves something out
+<strong>So that</strong> I never take part of the data for all of it</p>
+<p><strong>Acceptance criteria:</strong></p>
+<ul>
+<li>[x] <strong>AC-3.1</strong> Given a ceiling of 100 triples and a resource with 1,000 When its description is requested Then the response is <code>200</code> with 100 triples from the data source, plus the links between document and resource and the mark of AC-3.2</li>
+<li>[x] <strong>AC-3.2</strong> Given an incomplete description When it is returned in any RDF format Then its graph contains <code>&lt;…/doc/organisatie/42&gt; a &lt;https://w3id.org/spiegel/ns#IncompleteDescription&gt;</code>, and the response has the header <code>Link: &lt;https://w3id.org/spiegel/ns#IncompleteDescription&gt;; rel="type"</code></li>
+<li>[x] <strong>AC-3.3</strong> Given a resource with exactly as many triples as the ceiling When its description is requested Then it is complete, without the mark</li>
+<li>[x] <strong>AC-3.4</strong> Given a profile with two queries that return some of the same triples When their number is compared with the ceiling Then a triple that both return counts once, and the ceiling holds for the two together</li>
+<li>[x] <strong>AC-3.5</strong> Given a data source that keeps sending triples without end When the ceiling is reached Then SPieGeL stops reading and closes the connection, and the memory in use does not depend on how much the data source would have sent</li>
+<li>[x] <strong>AC-3.6</strong> Given an incomplete description When it is requested again Then it comes from the cache, still marked, and <code>HEAD</code> and <code>304</code> have the <code>Link</code> header too when the description is stored</li>
+<li>[x] <strong>AC-3.7</strong> Given an incomplete description is fetched When the log is read Then the entry of that request names the endpoint and says that the ceiling was reached</li>
+</ul>
+<h3 id="story-4-keep-a-slow-data-source-from-taking-everything-down">Story 4: Keep a slow data source from taking everything down<a class="headerlink" href="#story-4-keep-a-slow-data-source-from-taking-everything-down" title="Permanent link">&para;</a></h3>
+<p><strong>As an</strong> operator
+<strong>I want</strong> the number of queries on a data source to be bounded
+<strong>So that</strong> a burst or a slow store does not take the service or the store down</p>
+<p><strong>Acceptance criteria:</strong></p>
+<ul>
+<li>[x] <strong>AC-4.1</strong> Given a data source with at most 10 queries at the same time When 50 different descriptions are requested at once Then the data source never has more than 10 queries running, and all 50 are answered with <code>200</code> if it is fast enough</li>
+<li>[x] <strong>AC-4.2</strong> Given all places are taken and the queue is full When another description is requested Then the response is <code>503</code> with problem type <code>overloaded</code>, <code>Retry-After</code> and <code>Cache-Control: no-store</code>, within 100 ms, and no query is sent</li>
+<li>[x] <strong>AC-4.3</strong> Given a request whose query has been in the queue for longer than the configured wait (2 seconds by default) When the wait ends Then the response is <code>503</code> as in AC-4.2, and the query leaves the queue</li>
+<li>[x] <strong>AC-4.4</strong> Given one data source that does not answer, with a full queue When a description from another data source, a stored description, a <code>304</code> or an <code>id</code> redirect is requested Then it is answered as usual</li>
+<li>[x] <strong>AC-4.5</strong> Given a profile with three queries that take 200 ms each, and free places When its description is requested Then the queries run at the same time, and the response takes well under 600 ms</li>
+<li>[x] <strong>AC-4.6</strong> Given a profile with more queries than the data source has places When its description is requested Then it is answered: the queries take turns</li>
+<li>[x] <strong>AC-4.7</strong> Given a profile with several queries of which one fails, times out or is refused When the request ends Then its other queries are cancelled and give their places back</li>
+<li>[x] <strong>AC-4.8</strong> Given a full queue When SPieGeL reads the data version Then that query is not held up by the queue</li>
+</ul>
+<h3 id="story-5-get-a-fair-share">Story 5: Get a fair share<a class="headerlink" href="#story-5-get-a-fair-share" title="Permanent link">&para;</a></h3>
+<p><strong>As a</strong> consumer of Linked Data
+<strong>I want</strong> other clients not to use up the capacity
+<strong>So that</strong> I am served while someone else harvests the whole domain</p>
+<p><strong>Acceptance criteria:</strong></p>
+<ul>
+<li>[x] <strong>AC-5.1</strong> Given a limit of 60 requests per minute with a burst of 10 When a client sends 11 description requests within a second Then the first 10 are answered as usual, and the 11th gets <code>429</code> with problem type <code>rate-limited</code>, <code>Retry-After: 1</code> and <code>Cache-Control: no-store</code>, and causes no query</li>
+<li>[x] <strong>AC-5.2</strong> Given a client that got <code>429</code> When it waits as long as <code>Retry-After</code> says and tries again Then it is answered as usual</li>
+<li>[x] <strong>AC-5.3</strong> Given one client is over its limit When another client sends a request Then it is answered as usual</li>
+<li>[x] <strong>AC-5.4</strong> Given a client is over its limit for descriptions When it requests an <code>id</code> URI, or a description of another domain Then it is answered as usual: each domain and each kind of endpoint has its own limit</li>
+<li>[x] <strong>AC-5.5</strong> Given requests through the configured reverse proxy When clients are told apart Then the address that the proxy reports counts, not that of the proxy; an <code>X-Forwarded-For</code> that the client sent itself does not change who it is</li>
+<li>[x] <strong>AC-5.6</strong> Given two IPv6 addresses in the same <code>/64</code> network When both send requests Then they count as one client</li>
+<li>[x] <strong>AC-5.7</strong> Given a request that matches no domain or no endpoint, or a request to the health endpoint When it is answered Then it does not count</li>
+<li>[x] <strong>AC-5.8</strong> Given a limit of 600 per minute and a deployment configured with 3 nodes When one node counts Then it allows 200 per minute</li>
+<li>[x] <strong>AC-5.9</strong> Given a request that is answered from the cache, with <code>304</code> or with <code>HEAD</code> When requests are counted Then it counts like any other</li>
+<li>[x] <strong>AC-5.10</strong> Given a request with <code>X-Forwarded-For</code> from an address that is not a configured proxy When it is the first one Then the log warns that all clients behind that address count as one, without the client's address</li>
+<li>[x] <strong>AC-5.11</strong> Given any request, refused or not When the log is read Then no counter is in it, and no full IP address</li>
+</ul>
+<h3 id="story-6-set-the-limits-by-configuration">Story 6: Set the limits by configuration<a class="headerlink" href="#story-6-set-the-limits-by-configuration" title="Permanent link">&para;</a></h3>
+<p><strong>As a</strong> member of the Linked Data team or an operator
+<strong>I want</strong> to set the cache and the limits per domain and per data source
+<strong>So that</strong> they fit the domain, without a release of SPieGeL</p>
+<p><strong>Acceptance criteria:</strong></p>
+<ul>
+<li>[x] <strong>AC-6.1</strong> Given a configuration of feature 001, without any of the new settings When SPieGeL starts Then it starts, with the defaults of <a href="#settings">Settings</a></li>
+<li>[x] <strong>AC-6.2</strong> Given shared defaults and a domain that sets one of the values itself When it is used Then the domain's value holds for that setting, and the shared defaults for the others</li>
+<li>[x] <strong>AC-6.3</strong> Given a setting that cannot be used, such as a ceiling of zero, a negative lifetime or a data version without a query When the service starts Then it refuses the configuration and names each violation, as in feature 001</li>
+<li>[x] <strong>AC-6.4</strong> Given a data version query that returns no row, several rows or an error When it is read Then the last known version stays in use, and the log says so once until it works again, without the query text</li>
+<li>[x] <strong>AC-6.5</strong> Given a started service, and later a new data version When the log is read Then it holds, per domain, the configuration version at the start and each change of the data version</li>
+</ul>
+<h2 id="functional-requirements">Functional Requirements<a class="headerlink" href="#functional-requirements" title="Permanent link">&para;</a></h2>
+<h3 id="fr-1-the-cache">FR-1: The cache<a class="headerlink" href="#fr-1-the-cache" title="Permanent link">&para;</a></h3>
+<p><strong>Must:</strong></p>
+<ul>
+<li>store the description as the core returns it, not its serialisation, as a read-only graph that several requests can use at the same time (<a href="../../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>);</li>
+<li>store it under the domain, the endpoint, the URIs of the resource and of its document, and the profile, together with the versions of FR-2 (NFR-SEC-03). Every caller has the public access level in this phase; the key has a place for it;</li>
+<li>store the outcome "nothing found" in the same way, and never a failure;</li>
+<li>fetch a description once when several requests need it at the same time;</li>
+<li>bound the cache by the total number of triples it holds, counting every entry, also an empty one, so that neither large descriptions nor requests for unknown resources can fill the memory;</li>
+<li>keep serving stored descriptions when their data source is down.</li>
+</ul>
+<p><strong>Must not:</strong></p>
+<ul>
+<li>serve a description that was fetched under another data version than the current one;</li>
+<li>wait for the data source, or for a place in its queue, when the answer is stored.</li>
+</ul>
+<h3 id="fr-2-versions">FR-2: Versions<a class="headerlink" href="#fr-2-versions" title="Permanent link">&para;</a></h3>
+<p>A stored description and an entity tag hold for one data version, one configuration version and one version of SPieGeL.</p>
+<p><strong>Must:</strong></p>
+<ul>
+<li>read a domain's data version with a configured <code>SELECT</code> query on its default data source, which returns one row with one value, every 60 seconds unless configured otherwise (<a href="../../../adr/0033-data-version-from-the-store-and-incomplete-mark/">ADR 0033</a>);</li>
+<li>use the text of that value as it is, without giving it a meaning: any other value is a new version;</li>
+<li>fall back on a fixed lifetime for a domain without such a query, or as long as its version has never been read (NFR-OPS-03);</li>
+<li>derive the configuration version from the domain's configuration itself, so that nobody has to raise a number, and equal configurations give equal versions on every node. Credentials are not part of it.</li>
+</ul>
+<p><strong>What SPieGeL needs from the loading chain:</strong> the new version must appear in the store <em>after</em> the new data, or in the same transaction. If it comes first, old data can be stored under the new version, and then stays until the next one. The version must also change with every change of the data, and never come back for other data.</p>
+<h3 id="fr-3-entity-tags-and-freshness">FR-3: Entity tags and freshness<a class="headerlink" href="#fr-3-entity-tags-and-freshness" title="Permanent link">&para;</a></h3>
+<p><strong>Must:</strong></p>
+<ul>
+<li>send with every <code>200</code> for a description a weak <code>ETag</code>: a short hash of the data version, the configuration version, the version of SPieGeL, the resource with its document, and the media type. For a domain on the fixed lifetime, the moment at which the description was fetched takes the place of the data version;</li>
+<li>answer a <code>GET</code> or <code>HEAD</code> whose <code>If-None-Match</code> matches with <code>304</code>, comparing weakly, before any description query where the versions and the negotiated format are enough to decide. Where they are not, because the format in the end depends on the data (AC-1.8), decide after the description is known;</li>
+<li>send <code>Cache-Control: public, max-age=…, must-revalidate</code> with <code>200</code> and <code>304</code>, and <code>public, max-age=…</code> with <code>303</code>, which depends on configuration only. A <code>404</code> gets the same as a <code>303</code>, whatever its cause, so that it does not show why nothing was found (NFR-SEC-07);</li>
+<li>keep <code>Cache-Control: no-store</code> on <code>429</code> and every <code>5xx</code> (<a href="../../../adr/0016-problem-details-for-errors/">ADR 0016</a>).</li>
+</ul>
+<p><strong>Must not:</strong></p>
+<ul>
+<li>show a version in a header: the hash hides it.</li>
+</ul>
+<p>How old a response can be is the sum of its parts: with the defaults, up to 1 minute until SPieGeL sees a new version, plus up to 5 minutes in a cache outside SPieGeL. For a domain on the fixed lifetime it is 10 plus 5 minutes.</p>
+<h3 id="fr-4-the-ceiling-on-a-description">FR-4: The ceiling on a description<a class="headerlink" href="#fr-4-the-ceiling-on-a-description" title="Permanent link">&para;</a></h3>
+<p><strong>Must:</strong></p>
+<ul>
+<li>count the distinct triples of the merged result of all queries of the profile, and stop reading when there is one more than the ceiling (NFR-OPS-09);</li>
+<li>serve and store such a description with the mark of AC-3.2, in the RDF and in a header;</li>
+<li>add the links between document and resource, and the mark, on top of the ceiling.</li>
+</ul>
+<p><strong>Must not:</strong></p>
+<ul>
+<li>cut off a description without saying so;</li>
+<li>promise which triples are kept: that depends on the order in which the data source sends them. Two nodes can keep different ones, each marked as incomplete.</li>
+</ul>
+<h3 id="fr-5-bounded-queries-per-data-source">FR-5: Bounded queries per data source<a class="headerlink" href="#fr-5-bounded-queries-per-data-source" title="Permanent link">&para;</a></h3>
+<p><strong>Must:</strong></p>
+<ul>
+<li>bound, per data source and per node, the number of queries that run at the same time, the number of descriptions that wait for a place, and how long they wait (NFR-OPS-02). Domains that share a data source share these bounds;</li>
+<li>run the queries of one description at the same time, as far as there are places;</li>
+<li>answer <code>503</code> with <code>overloaded</code> and <code>Retry-After</code> when the queue is full or the wait is over;</li>
+<li>count the time-out of a query (feature 001) from the moment it is sent, not while it waits;</li>
+<li>read the data version outside the queue, with the same time-out.</li>
+</ul>
+<h3 id="fr-6-limits-per-client">FR-6: Limits per client<a class="headerlink" href="#fr-6-limits-per-client" title="Permanent link">&para;</a></h3>
+<p><strong>Must:</strong></p>
+<ul>
+<li>count requests per client, per domain and per kind of endpoint, here <code>document</code> and <code>redirect</code>, after the endpoint is found and before the cache and any query (<a href="../../../analysis/05-architecture/request-flow/#steps">request flow, step 4</a>);</li>
+<li>allow a steady number per minute and, on top of a pause, a burst; <code>Retry-After</code> is the number of whole seconds until the next request would be allowed;</li>
+<li>tell clients apart by the address that a trusted proxy reports, or else the address of the connection; for IPv6 by its <code>/64</code> network, because one client usually has a whole network;</li>
+<li>divide the limits by the configured number of nodes, with at least one request per minute left (<a href="../../../adr/0022-edge-concerns/">ADR 0022</a>, decision 7);</li>
+<li>keep the counters in memory only, for minutes, in a bounded number, and out of the log (<a href="../../../adr/0018-personal-data-in-requests-and-caches/">ADR 0018</a>, decision 3).</li>
+</ul>
+<p><strong>Must not:</strong></p>
+<ul>
+<li>answer <code>429</code> for what concerns the service as a whole, or <code>503</code> for what concerns one client.</li>
+</ul>
+<h3 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h3>
+<p>The names are in the <a href="../plan/#settings">plan</a>. The defaults are estimates, to be adjusted when there are measurements.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Set per</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data version: query, and how often it is read</td>
+<td>domain</td>
+<td>no query; 60 seconds</td>
+</tr>
+<tr>
+<td>Lifetime without a data version</td>
+<td>domain</td>
+<td>10 minutes</td>
+</tr>
+<tr>
+<td><code>max-age</code> for clients and shared caches</td>
+<td>domain</td>
+<td>5 minutes</td>
+</tr>
+<tr>
+<td>Ceiling</td>
+<td>domain</td>
+<td>10,000 triples</td>
+</tr>
+<tr>
+<td>Limit for <code>document</code>: per minute, burst</td>
+<td>domain</td>
+<td>600, 100</td>
+</tr>
+<tr>
+<td>Limit for <code>redirect</code>: per minute, burst</td>
+<td>domain</td>
+<td>1,200, 200</td>
+</tr>
+<tr>
+<td>Queries at the same time, descriptions in the queue, longest wait</td>
+<td>data source</td>
+<td>10, 50, 2 seconds</td>
+</tr>
+<tr>
+<td>Size of the cache</td>
+<td>deployment</td>
+<td>500,000 triples</td>
+</tr>
+<tr>
+<td>Number of nodes</td>
+<td>deployment</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>What is set per domain can also be set for all domains at once, under <code>spiegel.defaults</code> (<a href="../../../adr/0028-tenant-configuration-in-yaml/">ADR 0028</a>).</p>
+<div class="highlight"><pre><span></span><code><span class="nt">spiegel</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">defaults</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">max-triples</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20000</span>
+<span class="w">  </span><span class="nt">tenants</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">example</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">base</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://data.example.org</span>
+<span class="w">      </span><span class="nt">default-data-source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">store</span>
+<span class="w">      </span><span class="nt">data-version</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60s</span>
+<span class="w">        </span><span class="nt">query</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="w">          </span><span class="no">PREFIX owl: &lt;http://www.w3.org/2002/07/owl#&gt;</span>
+<span class="w">          </span><span class="no">SELECT ?version</span>
+<span class="w">          </span><span class="no">WHERE { &lt;https://data.example.org/id/dataset/example&gt; owl:versionInfo ?version }</span>
+</code></pre></div>
+<h2 id="non-functional-requirements">Non-Functional Requirements<a class="headerlink" href="#non-functional-requirements" title="Permanent link">&para;</a></h2>
+<h3 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A stored description of up to 1,000 triples is answered within 50 ms at the 95th percentile, in each format, and a <code>304</code> within 20 ms (NFR-PERF-01).</li>
+<li>The limits of feature 001 still hold: at most 50 ms added to an uncached description, 20 ms for a <code>303</code>, at the 95th percentile.</li>
+<li>Both hold at 16 description requests per second, twice the peak in the predecessor's log (NFR-PERF-04), measured over at least 1,000 requests.</li>
+<li>With the default settings, SPieGeL runs in a heap of 1 GB, also with a full cache and full queues.</li>
+</ul>
+<h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The cache is only consulted after the domain and the endpoint are known, with a key that holds everything that determines the description (NFR-SEC-03).</li>
+<li>The data version query comes from the configuration, and nothing from a request enters it (NFR-SEC-04).</li>
+<li>Neither a tag, a header nor an error shows a version, a limit's counter or the state of a data source, other than through <code>Retry-After</code>.</li>
+</ul>
+<h3 id="reliability">Reliability<a class="headerlink" href="#reliability" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The cache, the counters and the reading of the data version are aids: when one of them fails, the description is fetched as in feature 001, and the failure is logged.</li>
+<li>A data source that is overloaded or down affects only the requests that need it.</li>
+</ul>
+<h3 id="compatibility">Compatibility<a class="headerlink" href="#compatibility" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The URLs, formats and descriptions of feature 001 do not change. What is new for a client is <code>ETag</code>, <code>Cache-Control</code>, <code>304</code>, <code>429</code>, <code>503</code>, and the mark of an incomplete description.</li>
+</ul>
+<h2 id="error-scenarios">Error Scenarios<a class="headerlink" href="#error-scenarios" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Expected Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>If-None-Match</code> matches the current description</td>
+<td><code>304</code>, no body</td>
+</tr>
+<tr>
+<td><code>If-None-Match</code> cannot be parsed</td>
+<td>ignored: as without the header</td>
+</tr>
+<tr>
+<td>Client over its limit</td>
+<td><code>429</code>, <code>rate-limited</code>, <code>Retry-After</code>, <code>Cache-Control: no-store</code>, no query</td>
+</tr>
+<tr>
+<td>Queue of the data source full, or the wait is over</td>
+<td><code>503</code>, <code>overloaded</code>, <code>Retry-After</code>, <code>Cache-Control: no-store</code></td>
+</tr>
+<tr>
+<td>Same, but the description is stored</td>
+<td><code>200</code> or <code>304</code></td>
+</tr>
+<tr>
+<td>Description above the ceiling</td>
+<td><code>200</code>, marked as incomplete in the RDF and in <code>Link</code></td>
+</tr>
+<tr>
+<td>Data source down, description stored</td>
+<td><code>200</code> from the cache</td>
+</tr>
+<tr>
+<td>Data source down, description not stored</td>
+<td><code>502</code> or <code>504</code> as in feature 001; not stored</td>
+</tr>
+<tr>
+<td>Data version cannot be read</td>
+<td>last known version, or the fixed lifetime if there is none; one warning in the log</td>
+</tr>
+<tr>
+<td>Data version published before the data</td>
+<td>old data under the new version until the next one: to be prevented in the loading chain</td>
+</tr>
+<tr>
+<td>Proxy not configured as trusted</td>
+<td>all its clients count as one; a warning in the log</td>
+</tr>
+<tr>
+<td>A new setting that cannot be used</td>
+<td>service refuses to start and names each violation</td>
+</tr>
+</tbody>
+</table>
+<h2 id="questions-and-answers">Questions and answers<a class="headerlink" href="#questions-and-answers" title="Permanent link">&para;</a></h2>
+<p>Answered on 2026-12-24.</p>
+<ol>
+<li><strong>How does SPieGeL learn that a domain has a new data version?</strong> SPieGeL asks: a configured query reads the version from the store at an interval, and the loading chain writes it there as its last step (<a href="../../../adr/0033-data-version-from-the-store-and-incomplete-mark/">ADR 0033</a>, with the alternative). Whether each loading chain can do that is still to be checked with whoever runs it. A domain for which it is not certain uses the fixed lifetime.</li>
+<li><strong>How does a description say that it is incomplete?</strong> With a term of SPieGeL's own, <code>https://w3id.org/spiegel/ns#IncompleteDescription</code>, as the type of the document and in a <code>Link</code> header with the relation <code>type</code> (ADR 0033).</li>
+<li><strong>What are the defaults?</strong> Those in <a href="#settings">Settings</a>. They are estimates. The predecessor allowed 5 queries at the same time with a queue of 500, and had up to 214 description requests per minute over all domains. Nobody has measured how many triples its largest resources have.</li>
+<li><strong>Do SPieGeL's limits apply to the department's own applications?</strong> Yes, without exception. The predecessor's log suggests that most requests for the domain <code>algemeen</code> come from inside, from pages that look up labels. Such an application has one address, and so one limit. The domain's limit is raised where needed, because an exception list is one more thing to keep safe. The numbers of <a href="../../../analysis/06-open-questions/#architecture-and-operations">open question 36</a> can change this.</li>
+</ol>
+<h2 id="out-of-scope-future-considerations">Out of Scope (Future Considerations)<a class="headerlink" href="#out-of-scope-future-considerations" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Feature 003: JSON-LD framed with a frozen context per domain. The context then becomes part of the configuration version.</li>
+<li>Feature 004: paged lists of large properties, whose pages and counts are stored under the same versions. Fewer descriptions then reach the ceiling.</li>
+<li>Feature 005: HTML pages. The interface language becomes part of the entity tag.</li>
+<li>A later feature of phase 1: metrics for cache hits, refusals and incomplete descriptions, and health checks that show the configuration version.</li>
+<li>Phase 2: the access level in the cache key and in the entity tag, <code>Cache-Control: private</code> for what is not public, limits for <code>/sparql</code> and per authenticated client.</li>
+<li>Later: a cache and counters shared between nodes; serving an outdated description while a new one is being fetched.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../001-dereference-resource-as-rdf/spring-content-negotiation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Content negotiation by Spring MVC">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Content negotiation by Spring MVC
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../plan/" class="md-footer__link md-footer__link--next" aria-label="Next: Plan">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Plan
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Vlaamse Overheid, Departement Omgeving · EUPL 1.2
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
