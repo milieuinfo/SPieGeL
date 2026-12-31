@@ -2824,6 +2824,8 @@
       
         
       
+        
+      
     
     
     
@@ -4090,6 +4092,155 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_10" id="__nav_9_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    010 Look up the terms of a vocabulary
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    010 Look up the terms of a vocabulary
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/010-vocabularies/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/010-vocabularies/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/010-vocabularies/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4490,6 +4641,12 @@
 <ul>
 <li><strong>A document endpoint can have a location for its HTML</strong> (decision 2), in another application. This is not the forwarding to different documents of Cool URIs §4.3: the <code>id</code> URI still leads to one document, whatever the client accepts.</li>
 <li><strong>A value cannot change where a location on another host leads</strong> (decision 5): it stays one value in a query, and a segment <code>.</code> or <code>..</code> gives <code>404</code>. The host of a location can have a variable, if at least two fixed names follow it, as in <code>https://{concept}.example.org/</code>. Its value is then letters, digits and hyphens only; anything else gives <code>404</code>.</li>
+</ul>
+<p><em>Amended on 2026-12-31</em>, with <a href="../../specs/010-vocabularies/spec/#questions-and-answers">feature 010</a>, for documents with their hash URIs (decision 4):</p>
+<ul>
+<li><strong>A fragment is found by what the data says about it</strong>: <code>rdfs:isDefinedBy</code>, with the resource of the template or the document as its value, or a class of RDFS, OWL or SHACL. Only then does the start of its URI count. A fragment with neither is not in the description.</li>
+<li><strong>A query of the configuration gets <code>?document</code></strong>, the document's own URL, next to <code>?resource</code>, on these endpoints only.</li>
+<li><strong>The <code>Resource</code> does not say whether the fragments are included</strong> (decision 11). The adapters know it from the configuration of the endpoint, and the core has no use for it.</li>
 </ul>
 
 

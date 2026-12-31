@@ -2727,6 +2727,8 @@
       
         
       
+        
+      
     
     
     
@@ -4313,6 +4315,155 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_10" id="__nav_9_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    010 Look up the terms of a vocabulary
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    010 Look up the terms of a vocabulary
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../010-vocabularies/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../010-vocabularies/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../010-vocabularies/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4797,7 +4948,7 @@
 - merge the results of all queries into one graph;
 - return that graph as the description, whatever it holds: the configured queries decide, incoming relations included (<a href="../../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>, FR-RA-06);
 - ship default queries that fetch the subject's own triples and blank nodes nested to three levels: level 1 is a blank node that is the value of the subject's property, and the triple pointing to the first level beyond the third is kept, but that level's own triples are not (FR-RA-04);
-- fetch with those default queries also the label (<code>rdfs:label</code>, <code>skos:prefLabel</code>, <code>dct:title</code>) and type of every IRI that is an object in the description, including inside nested blank nodes, but no incoming relations. An endpoint's own queries have to fetch the labels they need;
+- fetch with those default queries also the label (<code>rdfs:label</code>, <code>skos:prefLabel</code>, <code>dct:title</code>) and type of every IRI that is an object in the description, including inside nested blank nodes, but no incoming relations. A type of such an IRI that is itself a blank node is left out, since <a href="../../010-vocabularies/plan/#after-the-code-review">feature 010</a>. An endpoint's own queries have to fetch the labels they need;
 - add <code>foaf:primaryTopic</code> from the <code>doc</code> URI to the <code>id</code> URI and <code>foaf:page</code> back, unless both have the same URI (FR-URI-07);
 - answer <code>404</code> when the queries return no triples at all; the links of FR-URI-07 do not count (FR-URI-06).</p>
 <p><strong>Must not:</strong>

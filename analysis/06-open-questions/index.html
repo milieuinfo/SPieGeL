@@ -2818,6 +2818,8 @@
       
         
       
+        
+      
     
     
     
@@ -4084,6 +4086,155 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_10" id="__nav_9_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    010 Look up the terms of a vocabulary
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    010 Look up the terms of a vocabulary
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/010-vocabularies/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/010-vocabularies/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/010-vocabularies/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4341,7 +4492,7 @@
 <p>This belongs with caching (feature 002) and the edge concerns of <a href="../../adr/0022-edge-concerns/">ADR 0022</a>. It does not change feature 001.
 44. <strong>Where is the caller's access level derived?</strong> The web adapter passes a <code>UserContext</code> (username and roles) to the core and determines no access level (<a href="../05-architecture/hexagonal-design/#domain-model">Hexagonal design</a>). Either the core derives the <code>AccessLevel</code> from the roles, as the highest level they grant, and passes it to the outbound ports; or the level means nothing to the core, and only the outbound adapter that needs it, such as the SPARQL adapter choosing the credentials for a level, maps the roles itself. The choice also decides how the cache key holds the caller's level (NFR-SEC-03, <a href="../../adr/0020-cache-key-and-entity-tag/">ADR 0020</a>): with a level in the core, the key holds the level; without one, the core must still key by something that separates what callers may see, such as the roles, or ask the adapter for the level.
 45. <strong>What does a collection endpoint offer?</strong> <a href="../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a> reserves the kind <code>collection</code> for a list of resources that does not belong to one subject, such as all emissions at <code>/doc/emissie</code>. Still open: whether a configured query selects its members, whether a client can filter and sort, and whether it reuses the pages and Hydra links of <a href="../../adr/0015-paged-lists-as-resources/">ADR 0015</a>. To be settled in a specification of its own.
-47. <strong>How do the queries of a document with its hash URIs find the fragments?</strong> <a href="../../adr/0031-configure-endpoints-by-kind/">ADR 0031</a>, decision 4, says what the default queries must fetch, not how. Still open: whether they select the fragments by the start of their URI, which can make a store read every subject, or by <code>rdfs:isDefinedBy</code>, which the data must then have, or by both, as the <a href="../02-current-platform/request-flows/#nsmodel-vocabulary-page">predecessor</a> does; which values a tenant's own query gets besides <code>?resource</code>, such as the document's URI; and what is kept first when the description reaches its ceiling (NFR-OPS-09). To be settled in the specification of the feature that builds it (FR-URI-12, phase 2).
+47. <strong>How do the queries of a document with its hash URIs find the fragments?</strong> <em>Answered with <a href="../../specs/010-vocabularies/spec/#questions-and-answers">feature 010</a>:</em> by <code>rdfs:isDefinedBy</code> or by their class, and then by the start of their URI, because the start alone makes a store read all its data. A tenant's own query also gets <code>?document</code>, the URL of the document. At the ceiling, the description of the ontology itself is kept first, and then terms in no fixed order.
 48. <strong>How does framed JSON-LD show a description with several subjects?</strong> Since <a href="../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>, queries can also fetch incoming relations and properties of other resources. The frame of <a href="../../adr/0017-framed-json-ld-with-a-frozen-context/">ADR 0017</a> has the resource as its only root, and framing drops what cannot be reached from it, without a warning. The options are: the other subjects next to the resource in one <code>@graph</code>; incoming relations under the resource with <code>@reverse</code>; or a frame per profile, in the configuration. Whatever is chosen, JSON-LD must hold the same triples as the other formats. <em>Answered by <a href="../../adr/0017-framed-json-ld-with-a-frozen-context/">ADR 0017</a>, amended on 2026-12-17:</em> a description is always an array of objects in <code>@graph</code>, with the resource first and the other subjects after it.
 49. <strong>When is a resource gone, if others still refer to it?</strong> SPieGeL looks for a move or a tombstone only when a description is empty (FR-URI-11). If an endpoint's queries fetch incoming relations (<a href="../../adr/0032-configured-queries-define-a-description/">ADR 0032</a>), a removed resource to which others still refer has a description, and gets <code>200</code> instead of <code>301</code> or <code>410</code>. The options are: such queries require a triple of the resource itself; the configuration says which query decides whether the resource exists; or SPieGeL always looks for a move or a tombstone, at the cost of a query. To be settled with moved and removed URIs (phase 2).</p>
 </li>

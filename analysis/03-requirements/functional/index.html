@@ -2919,6 +2919,8 @@
       
         
       
+        
+      
     
     
     
@@ -4185,6 +4187,155 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_10" id="__nav_9_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    010 Look up the terms of a vocabulary
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    010 Look up the terms of a vocabulary
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../specs/010-vocabularies/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../specs/010-vocabularies/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../specs/010-vocabularies/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4417,7 +4568,7 @@
 </tr>
 <tr>
 <td>FR-URI-03</td>
-<td>Every term of a domain's vocabularies (classes, properties, shapes) can be looked up at its <code>ns</code> URI, in HTML and RDF. The HTML page links straight to the term: a term with a hash URI has an anchor with its fragment, so that the browser goes to it.</td>
+<td>Every term of a domain's vocabularies (classes, properties, shapes) can be looked up at its <code>ns</code> URI, in HTML and RDF. The HTML page links straight to the term: a term with a hash URI has an anchor with its fragment, so that the browser goes to it. Built for RDF (<a href="../../../specs/010-vocabularies/spec/">feature 010</a>); the anchors are still to come.</td>
 <td>M</td>
 <td>2</td>
 <td>P</td>
@@ -4480,7 +4631,7 @@
 </tr>
 <tr>
 <td>FR-URI-12</td>
-<td><strong>Hash URIs.</strong> A resource can be identified by a URI with a fragment, as <a href="https://www.w3.org/TR/cooluris/#hashuri">Cool URIs §4.1</a> describes. The document at the URL before the <code>#</code> describes either one resource, with a fixed fragment (<code>/emissie/5</code> describes <code>/emissie/5#id</code>; phase 1), or a resource together with the document and every resource whose URI is a fragment of it, such as an ontology and its terms (phase 2). Which of the two applies is configured per endpoint. The server never receives the fragment, so it cannot answer <code>404</code>, <code>301</code> or <code>410</code> for a single one; a withdrawn term stays in the document with its status (FR-URI-09).</td>
+<td><strong>Hash URIs.</strong> A resource can be identified by a URI with a fragment, as <a href="https://www.w3.org/TR/cooluris/#hashuri">Cool URIs §4.1</a> describes. The document at the URL before the <code>#</code> describes either one resource, with a fixed fragment (<code>/emissie/5</code> describes <code>/emissie/5#id</code>; phase 1), or a resource together with the document and every resource whose URI is a fragment of it, such as an ontology and its terms (phase 2). Which of the two applies is configured per endpoint. For the second form, see <a href="../../../specs/010-vocabularies/spec/">feature 010</a>. The server never receives the fragment, so it cannot answer <code>404</code>, <code>301</code> or <code>410</code> for a single one; a withdrawn term stays in the document with its status (FR-URI-09).</td>
 <td>M</td>
 <td>1, 2</td>
 <td>CS</td>

@@ -2839,6 +2839,8 @@
       
         
       
+        
+      
     
     
     
@@ -4105,6 +4107,155 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_10" id="__nav_9_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    010 Look up the terms of a vocabulary
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    010 Look up the terms of a vocabulary
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/010-vocabularies/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/010-vocabularies/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/010-vocabularies/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4247,7 +4398,7 @@
 <li><code>@graph</code> is always an array, and the resource is always its first object. What refers to the resource, if the domain includes that, comes after it.</li>
 <li>A property that the resource does not have is absent, so use <code>?.</code>.</li>
 <li>Values are in arrays, also when there is one, unless the context says otherwise. Text is grouped by language. Text without a language is under <code>@none</code>.</li>
-<li>A link is an object with an <code>id</code>. Within ten levels, and as long as the document does not grow too much, it also holds what the description says about that resource. If there is only an <code>id</code>, look in the rest of <code>@graph</code>, or fetch it.</li>
+<li>A link is an object with an <code>id</code>. Within ten levels, and as long as the document does not grow too much, it also holds what the description says about that resource. If there is only an <code>id</code>, look in the rest of <code>@graph</code>, or fetch it. In the document of a <a href="../specs/010-vocabularies/contracts/api/#json-ld-and-json">vocabulary</a>, a term is never nested: it has an object of its own in <code>@graph</code>.</li>
 <li>Numbers, dates and booleans are text, so that nothing is rounded. Note that <code>"false"</code> counts as true in JavaScript.</li>
 <li><strong>Only the names in the context are stable.</strong> A name with a colon, such as <code>ex:oppervlakte</code>, belongs to a property that has no short name yet. It can get one later.</li>
 </ul>

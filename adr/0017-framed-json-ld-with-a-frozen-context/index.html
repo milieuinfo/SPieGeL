@@ -2807,6 +2807,8 @@
       
         
       
+        
+      
     
     
     
@@ -4073,6 +4075,155 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_10" id="__nav_9_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    010 Look up the terms of a vocabulary
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    010 Look up the terms of a vocabulary
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/010-vocabularies/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/010-vocabularies/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/010-vocabularies/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4240,6 +4391,7 @@
 <li><strong>The generator comes later</strong>, with <code>spiegel-tools</code>. Until then contexts are written by hand. A tenant without one gets the same structure with prefixed names, and no <code>application/json</code>.</li>
 <li><strong>Contexts have a setting of their own</strong>, and are not served by an endpoint of the kind <code>static</code> (<a href="../0031-configure-endpoints-by-kind/">ADR 0031</a>), because SPieGeL has to understand them.</li>
 </ul>
+<p><em>Amended on 2026-12-31</em>, with <a href="../../specs/010-vocabularies/spec/#questions-and-answers">feature 010</a>: <strong>in a document with its hash URIs, every term has an object of its own in <code>@graph</code></strong>, after the resource and ordered by IRI. Elsewhere it has only its <code>id</code>. Nesting (decision 1) suits one resource with its details. In a vocabulary, where terms refer to each other, it wrote 300 terms 816 times, and nine of them only deep inside another.</p>
 
 
 
