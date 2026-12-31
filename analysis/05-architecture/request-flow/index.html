@@ -2890,6 +2890,8 @@
       
         
       
+        
+      
     
     
     
@@ -4007,6 +4009,155 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_9" id="__nav_9_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    009 Send people to another application
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    009 Send people to another application
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../specs/009-html-elsewhere/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../specs/009-html-elsewhere/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../specs/009-html-elsewhere/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4278,9 +4429,9 @@
 </tr>
 <tr>
 <td>6</td>
-<td><strong>Negotiate the media type.</strong> A format suffix (recognised in step 2) or <code>_format</code> overrides <code>Accept</code>. Otherwise the client's quality values are weighed against SPieGeL's quality per format; no <code>Accept</code>, or only <code>*/*</code>, gives HTML. Nothing acceptable gives <code>406</code>.</td>
+<td><strong>Negotiate the media type.</strong> A format suffix (recognised in step 2) or <code>_format</code> overrides <code>Accept</code>. Otherwise the client's quality values are weighed against SPieGeL's quality per format; no <code>Accept</code>, or only <code>*/*</code>, gives HTML. Nothing acceptable gives <code>406</code>. If the endpoint has a location for its HTML and HTML is what the client prefers, the answer is a <code>303</code> to that location, with <code>Vary: Accept</code>, and the steps below are skipped. There, no <code>Accept</code>, or only <code>*/*</code>, gives Turtle (<a href="../../../specs/009-html-elsewhere/spec/">feature 009</a>).</td>
 <td>web adapter</td>
-<td>FR-CN-01, FR-CN-02, FR-CN-05, FR-CN-08</td>
+<td>FR-CN-01, FR-CN-02, FR-CN-05, FR-CN-08, FR-HTML-18</td>
 </tr>
 <tr>
 <td>7</td>

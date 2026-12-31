@@ -2822,6 +2822,8 @@
       
         
       
+        
+      
     
     
     
@@ -3939,6 +3941,155 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_9" id="__nav_9_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    009 Send people to another application
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    009 Send people to another application
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/009-html-elsewhere/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/009-html-elsewhere/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../specs/009-html-elsewhere/contracts/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4335,6 +4486,11 @@
 <p><em>Amended on 2026-12-26:</em> the shared defaults of <a href="../0028-tenant-configuration-in-yaml/">ADR 0028</a>, <code>spiegel.defaults</code>, came with <a href="../../specs/002-cache-and-limits/plan/#settings">feature 002</a>, for the settings of the cache and the limits.</p>
 <p><em>Amended on 2026-12-28:</em> a tenant's JSON-LD contexts are not served by an endpoint of the kind <code>static</code>, as in the sketch, but have a setting of their own (<a href="../0017-framed-json-ld-with-a-frozen-context/">ADR 0017</a>, amended). The path <code>/context/</code> belongs to SPieGeL for every tenant, like the paths that a standard fixes.</p>
 <p><em>Amended on 2026-12-29</em>, with <a href="../../specs/008-sparql-endpoint/spec/#questions-and-answers">feature 008</a>: a tenant without endpoints gets no SPARQL endpoint (decision 13). It opens everything that the account of the data source can read, so somebody has to ask for it.</p>
+<p><em>Amended on 2026-12-31</em>, with <a href="../../specs/009-html-elsewhere/spec/#questions-and-answers">feature 009</a>:</p>
+<ul>
+<li><strong>A document endpoint can have a location for its HTML</strong> (decision 2), in another application. This is not the forwarding to different documents of Cool URIs §4.3: the <code>id</code> URI still leads to one document, whatever the client accepts.</li>
+<li><strong>A value cannot change where a location on another host leads</strong> (decision 5): it stays one value in a query, and a segment <code>.</code> or <code>..</code> gives <code>404</code>. The host of a location can have a variable, if at least two fixed names follow it, as in <code>https://{concept}.example.org/</code>. Its value is then letters, digits and hyphens only; anything else gives <code>404</code>.</li>
+</ul>
 
 
 

@@ -368,4 +368,16 @@
          <loc>https://milieuinfo.github.io/SPieGeL/specs/008-sparql-endpoint/contracts/api/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
+    <url>
+         <loc>https://milieuinfo.github.io/SPieGeL/specs/009-html-elsewhere/plan/</loc>
+         <lastmod>2026-12-31</lastmod>
+    </url>
+    <url>
+         <loc>https://milieuinfo.github.io/SPieGeL/specs/009-html-elsewhere/spec/</loc>
+         <lastmod>2026-12-31</lastmod>
+    </url>
+    <url>
+         <loc>https://milieuinfo.github.io/SPieGeL/specs/009-html-elsewhere/contracts/api/</loc>
+         <lastmod>2026-12-31</lastmod>
+    </url>
 </urlset>
