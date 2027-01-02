@@ -444,6 +444,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#links-in-a-test-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Links in a test environment
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2847,6 +2858,8 @@
       
         
       
+        
+      
     
     
     
@@ -4411,6 +4424,125 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_10_12" id="__nav_10_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    013 Links that stay in the environment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    013 Links that stay in the environment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/013-links-in-the-environment/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/013-links-in-the-environment/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4482,6 +4614,17 @@
     <span class="md-ellipsis">
       
         Label files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#links-in-a-test-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Links in a test environment
       
     </span>
   </a>
@@ -4568,6 +4711,28 @@
 <li>The files are read when SPieGeL starts. If one cannot be read, SPieGeL names it and does not start.</li>
 <li><strong>Labels from files are only on pages</strong>, never in Turtle, JSON or another RDF format.</li>
 <li>After a change, browsers get new pages. The RDF formats keep their entity tags, so nobody has to download those again.</li>
+</ul>
+<h2 id="links-in-a-test-environment">Links in a test environment<a class="headerlink" href="#links-in-a-test-environment" title="Permanent link">&para;</a></h2>
+<p>Every link on a page leads to the URI of the resource. A test environment often holds the data of production, so there the first click would leave it. Say how the URIs in the data start, and links to them stay in the environment:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">spiegel</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">tenants</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">example</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">base</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://test.example.org</span><span class="w">         </span><span class="c1"># where SPieGeL runs</span>
+<span class="w">      </span><span class="nt">data-base</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://data.example.org</span><span class="w">    </span><span class="c1"># how the URIs in the data start</span>
+<span class="w">      </span><span class="nt">endpoints</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">thing</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> kind</span><span class="p">:</span><span class="w"> </span><span class="nv">redirect</span><span class="p p-Indicator">,</span><span class="nt"> path</span><span class="p">:</span><span class="w"> </span><span class="s">"/id/{concept}/{id}"</span><span class="p p-Indicator">,</span><span class="nt"> location</span><span class="p">:</span><span class="w"> </span><span class="s">"/doc/{concept}/{id}"</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">        </span><span class="nt">description</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">document</span>
+<span class="w">          </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/doc/{concept}/{id}</span>
+<span class="w">          </span><span class="nt">resource</span><span class="p">:</span><span class="w"> </span><span class="s">"https://data.example.org/id/{concept}/{id}"</span>
+</code></pre></div>
+<ul>
+<li>A link to <code>https://data.example.org/id/product/5</code> then leads to <code>https://test.example.org/id/product/5</code>. The page still shows the URI of the data: at the top for the resource itself, and for a link when the pointer rests on it.</li>
+<li><strong>Write <code>data-base</code> exactly as in the data</strong>, in small letters and without the default port. SPieGeL refuses another way to write it.</li>
+<li><strong>Only links on pages change.</strong> Every format for data and the results of SPARQL queries have the URIs as they are.</li>
+<li>Links to other hosts do not change, and neither do those to another port or scheme.</li>
+<li><strong>A link stays in the environment even if nothing answers there</strong>, and then gives <code>404</code>. For terms of a vocabulary, such as <code>https://data.example.org/ns/product#Product</code>, <a href="https://github.com/milieuinfo/SPieGeL#vocabularies">configure an endpoint</a>, with a <code>resource</code> that starts like the URIs in the data. SPieGeL then looks for the terms below <code>data-base</code>.</li>
+<li>In production, leave <code>data-base</code> out.</li>
 </ul>
 
 

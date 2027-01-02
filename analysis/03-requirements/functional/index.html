@@ -2950,6 +2950,8 @@
       
         
       
+        
+      
     
     
     
@@ -4514,6 +4516,125 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_10_12" id="__nav_10_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    013 Links that stay in the environment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    013 Links that stay in the environment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../specs/013-links-in-the-environment/spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../specs/013-links-in-the-environment/plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -5111,7 +5232,7 @@
 </tr>
 <tr>
 <td>FR-HTML-10</td>
-<td><strong>Every IRI on a page is a link to that IRI, shown by its label where one exists.</strong> The link points to the IRI itself, so that <code>id</code> URIs redirect to their <code>doc</code> page (FR-URI-02) and terms in a domain's vocabularies open their <code>ns</code> page (FR-URI-03). What is shown as the link text depends on the position:<br>• <strong>properties</strong> (and types): the label from the data or the vocabulary (<code>rdfs:label</code>, <code>skos:prefLabel</code>), or from the label sources of FR-HTML-11; without one, a prefixed name if a prefix for its namespace is known (from the configuration or the data); otherwise the full IRI;<br>• <strong>objects that are resources</strong> (IRI values): preferably the resource's label (<code>rdfs:label</code>, <code>skos:prefLabel</code>, <code>dct:title</code>), if it is present in the store; without one, the full IRI;<br>• objects that are literals are shown as values, with their language or datatype; blank nodes are shown nested (FR-RA-04).<br><strong>Language:</strong> when a resource or property has labels in several languages, one label is chosen by a language priority list configured per tenant, for example <code>nl</code>, then <code>en</code>, then a label without language tag, then any other language. The page title follows the same list. The link text is never empty.</td>
+<td><strong>Every IRI on a page is a link to that IRI, shown by its label where one exists.</strong> The link points to the IRI itself, so that <code>id</code> URIs redirect to their <code>doc</code> page (FR-URI-02) and terms in a domain's vocabularies open their <code>ns</code> page (FR-URI-03). In an environment that holds the data of another one, it can point to the same path there, and the page still shows the IRI itself. What is shown as the link text depends on the position:<br>• <strong>properties</strong> (and types): the label from the data or the vocabulary (<code>rdfs:label</code>, <code>skos:prefLabel</code>), or from the label sources of FR-HTML-11; without one, a prefixed name if a prefix for its namespace is known (from the configuration or the data); otherwise the full IRI;<br>• <strong>objects that are resources</strong> (IRI values): preferably the resource's label (<code>rdfs:label</code>, <code>skos:prefLabel</code>, <code>dct:title</code>), if it is present in the store; without one, the full IRI;<br>• objects that are literals are shown as values, with their language or datatype; blank nodes are shown nested (FR-RA-04).<br><strong>Language:</strong> when a resource or property has labels in several languages, one label is chosen by a language priority list configured per tenant, for example <code>nl</code>, then <code>en</code>, then a label without language tag, then any other language. The page title follows the same list. The link text is never empty.</td>
 <td>M</td>
 <td>1</td>
 <td>P</td>

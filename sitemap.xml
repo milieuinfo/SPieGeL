@@ -408,4 +408,12 @@
          <loc>https://milieuinfo.github.io/SPieGeL/specs/011-access-levels/contracts/api/</loc>
          <lastmod>2027-01-02</lastmod>
     </url>
+    <url>
+         <loc>https://milieuinfo.github.io/SPieGeL/specs/013-links-in-the-environment/plan/</loc>
+         <lastmod>2027-01-02</lastmod>
+    </url>
+    <url>
+         <loc>https://milieuinfo.github.io/SPieGeL/specs/013-links-in-the-environment/spec/</loc>
+         <lastmod>2027-01-02</lastmod>
+    </url>
 </urlset>
