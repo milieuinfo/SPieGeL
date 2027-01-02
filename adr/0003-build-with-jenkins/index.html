@@ -4497,6 +4497,7 @@
 <ul>
 <li><strong>Status:</strong> Accepted</li>
 <li><strong>Date:</strong> 2026-10-01</li>
+<li><strong>Amended:</strong> 2027-01-02: added the container image</li>
 </ul>
 <h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
 <p>SPieGeL is hosted on GitHub but built and released by the Department of Environment and Spatial Development. The department's other public repositories on GitHub are built by its own Jenkins, using a shared pipeline library. That library covers Maven builds, releases, static analysis and vulnerability scanning. Some of these repositories also publish GitHub Pages from Jenkins.</p>
@@ -4504,6 +4505,8 @@
 <ul>
 <li>SPieGeL is built by the departmental Jenkins with the shared pipeline library, through <code>Jenkinsfile.groovy</code> in the repository root.</li>
 <li>The pipeline builds the documentation with MkDocs and, on the <code>main</code> branch, pushes the result to the <code>gh-pages</code> branch.</li>
+<li>The pipeline builds a container image from the <code>Dockerfile</code> in the repository root, and scans it. Only the primary branch pushes it: a release under its version, and any other build as <code>latest</code> among the snapshots.</li>
+<li>The image holds the jar that Maven has built, and does not build it again. What is deployed is then what was tested, and the image needs no access to a Maven repository.</li>
 <li>No GitHub Actions workflows for now.</li>
 </ul>
 <h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
