@@ -2,12 +2,13 @@
 
 // Builds the image from a jar that Maven has already built, and looks for known vulnerabilities in it.
 // It stays in a file: pushing it is a step of its own.
+// Each scan in a build needs a scanId of its own: without one the library accepts only a single scan.
 def buildAndScanImage(String jar) {
   buildkit.buildImage([
     fileName : env.IMAGE_FILE,
     buildArgs: [JAR: jar]
   ])
-  trivy.scanImage([fileName: env.IMAGE_FILE])
+  trivy.scanImage([fileName: env.IMAGE_FILE, scanId: 'image'])
 }
 
 pipeline {
@@ -128,7 +129,7 @@ pipeline {
               }
               steps {
                 script {
-                  trivy.scanFilesystem([targetPath: 'pom.xml'])
+                  trivy.scanFilesystem([targetPath: 'pom.xml', scanId: 'dependencies'])
                 }
               }
             }
