@@ -4638,6 +4638,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4732,6 +4743,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4770,9 +4792,9 @@
 <h2 id="choices">Choices<a class="headerlink" href="#choices" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong><code>DescriptionLayout</code> gets the start of the URIs of the terms</strong>, from the controller, which computes the same for JSON-LD already. Only for endpoints that describe a vocabulary; otherwise it is <code>null</code>, and nothing changes.</li>
-<li><strong><code>Section.anchor</code> is the fragment</strong> for a subject that starts with it. An empty fragment, as in <code>/ns/model#</code>, gives none.</li>
+<li><strong><code>Section.anchor</code> is the fragment</strong> for a subject that starts with it. An empty fragment, as in <code>/ns/model#</code>, gives none. If it has both a letter outside ASCII and a percent-encoded character, the letter is percent-encoded too, because a browser only finds that form.</li>
 <li><strong><code>isOnlyNamed</code> does not hold for a term</strong>, so that each has its section.</li>
-<li><strong>SPieGeL's own anchors give way.</strong> The numbers of blank nodes skip a name that a term has. <code>content</code> is in the frame of every page, so there the page gets another name for it if a term is called that, for the link and the main part alike.</li>
+<li><strong>SPieGeL's own anchors give way.</strong> On a page with terms they begin with <code>^</code>, as in <code>^b1</code> and <code>^content</code>. No IRI can have that character, so no term has such a name. At first SPieGeL only avoided the names of the terms on the page, but it does not know those that are missing (see the review below).</li>
 <li><strong>The template puts the anchor on the <code>section</code></strong>, and the style sheet marks <code>section:target</code> like <code>dl:target</code>. A term gets some room above it, because the browser puts it against the edge of the window, where the top of the mark is out of sight.</li>
 </ol>
 <h2 id="steps-each-with-its-tests-and-a-commit">Steps, each with its tests and a commit<a class="headerlink" href="#steps-each-with-its-tests-and-a-commit" title="Permanent link">&para;</a></h2>
@@ -4787,6 +4809,12 @@
 <li>A page of a resource and of a list, byte for byte the same as before.</li>
 <li>By hand, with the image and the vocabularies of a real store.</li>
 </ul>
+<h2 id="review">Review<a class="headerlink" href="#review" title="Permanent link">&para;</a></h2>
+<p>A review on 2027-01-02 reported two findings. Both were reproduced with a failing test, in Chromium and Firefox, and are solved:</p>
+<ol>
+<li>A link to a term that is not on the page, such as <code>#b1</code>, could open the page at a blank node with that name, or at the main part for <code>#content</code>. This also happened when nothing on the page refers to that term.</li>
+<li>A term with both a letter outside ASCII and a percent-encoded character in its fragment was not found.</li>
+</ol>
 
 
 
